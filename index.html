@@ -112,6 +112,15 @@ button:focus-visible{outline:4px solid #ffd34d}
 #suara:not(.bisu) .mati,#suara.bisu .nyala{display:none}
 #namaMap{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 26px;font-size:32px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 #namaMap.tampil{opacity:1}
+/* Peta kecil. Ukurannya di layar HP dibuat lebih kecil */
+#minimap{position:fixed;right:84px;top:82px;width:176px;height:112px;border:3px solid #3a2115;opacity:.84;pointer-events:none;z-index:4}
+.judul #minimap{display:none}
+/* Tulisan "Memasuki: ..." yang memudar sendiri */
+#masukArea{position:fixed;left:50%;top:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);font-size:38px;line-height:1.1;text-align:center;color:#fff6dc;text-shadow:3px 0 #2b1a17,-3px 0 #2b1a17,0 3px #2b1a17,0 -3px #2b1a17,2px 2px #2b1a17,-2px 2px #2b1a17,2px -2px #2b1a17,-2px -2px #2b1a17;opacity:0;transition:opacity .5s;pointer-events:none;z-index:4}
+#masukArea.tampil{opacity:.95}
+@media(max-width:1000px){#masukArea{top:216px;font-size:32px}}
+@media(max-width:600px){#minimap{right:16px;top:274px;width:110px;height:70px}#masukArea{top:360px;font-size:30px}}
+@media(max-height:450px){#minimap{right:116px;top:146px;width:110px;height:70px}#masukArea{top:172px;right:auto;font-size:28px}}
 /* Tombol sentuh, muncul otomatis di HP/tablet (kelas layarSentuh dipasang di bagian 5) */
 .sentuh{display:none;position:fixed;opacity:.88;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .layarSentuh:not(.judul) .sentuh{display:block}
@@ -136,6 +145,8 @@ button:focus-visible{outline:4px solid #ffd34d}
 <button id="tombolTas" aria-label="Buka tas (I)" title="Tas (I)"><canvas id="ikonTas" width="16" height="16"></canvas></button>
 <button id="tombolBuku" aria-label="Buka buku misi (Q)" title="Buku misi (Q)"><canvas id="ikonBuku" width="16" height="16"></canvas></button>
 
+<canvas id="minimap" width="176" height="112" role="img" aria-label="Peta kecil"></canvas>
+<div id="masukArea" role="status"></div>
 <div id="namaMap" class="papan" role="status"></div>
 
 <div id="pad" class="sentuh" aria-hidden="true"><svg viewBox="0 0 48 48" shape-rendering="crispEdges">
@@ -291,6 +302,7 @@ const PANEN = {
   batu:    {bahan:"Batu Kali",     jumlah:2},
   kristal: {bahan:"Kristal Hutan", jumlah:1}
 };
+const LAMA_NAMA_AREA = 2;        // berapa detik tulisan "Memasuki: ..." tampil
 const TUMBUH_LAGI = 120;         // detik sampai bahan bisa diambil lagi dari tempat yang sama
 
 const JUMLAH_KAYU = 5;           // harus sama dengan jumlah "kayu" yang ditaruh di peta
@@ -1025,7 +1037,7 @@ $("suara").onclick=()=>{aturBisu(!bisu);$("suara").blur();bunyi.tombol()};
 $("tombolMulai").onclick=()=>{
   nyalakanSuara(); bunyi.tombol();
   $("mulai").hidden=true; $("petunjuk").hidden=false; document.body.classList.remove("judul");
-  bermain=true; kebal=1.5; $("tombolMulai").blur(); window.focus(); simpan(); $("reset").hidden=!bisaSimpan;
+  bermain=true; kebal=1.5; $("tombolMulai").blur(); window.focus(); sambutArea(); simpan(); $("reset").hidden=!bisaSimpan;
 };
 // Bereaksi begitu jari menempel, jadi bisa jalan dan menyerang bersamaan dengan dua jempol
 function tombolSentuh(id,jalankan){
@@ -1085,6 +1097,7 @@ function cekKeluar(dx){
   pindah={ke:k.ke,sisi,t:0,sudah:false}; bunyi.pindah();
 }
 function prosesPindah(dt){
+  if(lamaArea>0&&(lamaArea-=dt)<=.5) $("masukArea").classList.remove("tampil"),lamaArea=0;   // setengah detik terakhir untuk memudar
   if(lamaNama>0&&(lamaNama-=dt)<=0) $("namaMap").classList.remove("tampil");
   if(!pindah) return;
   pindah.t+=dt;
@@ -1096,7 +1109,7 @@ function prosesPindah(dt){
     pemain.x=pindah.sisi==="kanan"?12:LEBAR*K-12;      // keluar kanan = muncul di kiri, dan sebaliknya
     pemain.y=jepit(pemain.y,13*K+10,15*K-6);           // selalu muncul di jalan
     }
-    pengumuman(DUNIA[mapAktif].nama);
+    sambutArea();
     for(const m of adaMonster()) if(m.bos&&!sudahKalah(m)) Object.assign(m,monsterBaru(m));   // boss pulih tiap kali kamu datang lagi
     tampilStatus();
   }
@@ -1127,6 +1140,8 @@ function tambahXp(n){
     pengumuman(`Naik level ${level}! HP ${nyawaMaks()}, serangan ${serangan()}`);
   }
 }
+let lamaArea=0;
+function sambutArea(){$("masukArea").textContent="Memasuki: "+DUNIA[mapAktif].nama.replace(/^Area /,"");$("masukArea").classList.add("tampil");lamaArea=LAMA_NAMA_AREA}
 function pengumuman(teks){$("namaMap").textContent=teks;$("namaMap").classList.add("tampil");lamaNama=2.4}
 let nyawa=NYAWA_AWAL, kebal=0;          // kebal = sisa detik tidak bisa terluka
 let ayunan=0, jeda=0, dorong=null;      // ayunan & jeda pentungan, dorong = terpental saat diseruduk
@@ -1986,7 +2001,41 @@ function gambar(waktu){
 }
 
 /* =====================================================================
-   7b. SIMPAN OTOMATIS  (disimpan di browser ini lewat localStorage)
+   7b. PETA KECIL  (pojok kanan atas, 1 kotak peta = 4 piksel)
+   ===================================================================== */
+const WARNA_MINI={[RUMPUT]:"#6fae52",[JALAN]:"#dcb878",[AIR]:"#3f8fc4",[JEMBATAN]:"#a8683a",[SAWAH]:"#5f9f8a",[LAPANGAN]:"#8cc860",[HUTAN]:"#3f7d3c",[SEMAK]:"#173a2b",[LUMUT]:"#4f8a4c"};
+const TITIK={pemain:"#ffffff", warga:"#ffd93b", monster:"#f03a2e", keluar:"#ffffff"};
+const mini=$("minimap").getContext("2d"), dasarMini={};
+// Tanah dan bangunan cukup digambar sekali untuk tiap map
+function gambarDasarMini(id){
+  const k=kanvas(176,112), t=k.getContext("2d");
+  DUNIA[id].peta.forEach((baris,y)=>baris.forEach((u,x)=>{t.fillStyle=WARNA_MINI[u];t.fillRect(x*4,y*4,4,4)}));
+  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahA","rumahB","warung","posRonda","gubuk"].includes(b.jenis)){
+    t.fillStyle="#7a3b26"; t.fillRect(Math.round(b.x/4)+1,Math.round(b.y/4)+2,Math.round(b.img.width/4)-2,Math.round(b.img.height/4)-2);
+  }
+  return k;
+}
+function titikMini(x,y,warna,uk){               // titik dengan garis tepi gelap supaya jelas di atas warna apa pun
+  const a=Math.round(x/4-uk/2), b=Math.round(y/4-uk/2);
+  mini.fillStyle=GARIS; mini.fillRect(a-1,b-1,uk+2,uk+2); mini.fillStyle=warna; mini.fillRect(a,b,uk,uk);
+}
+function panahMini(sisi){                       // panah di tepi peta, menunjuk ke map berikutnya
+  const arah=sisi==="kanan"?1:-1, ujung=sisi==="kanan"?174:1;
+  for(const [tebal,warna] of [[2,GARIS],[0,TITIK.keluar]]) for(let i=0;i<8;i++){
+    mini.fillStyle=warna; const t=i+tebal; mini.fillRect(ujung-arah*i-(tebal?1:0),56-t,1+tebal,t*2+1);
+  }
+}
+function gambarMini(){
+  if(!bermain) return;
+  mini.drawImage(dasarMini[mapAktif]??=gambarDasarMini(mapAktif),0,0);
+  for(const sisi in DUNIA[mapAktif].keluar) panahMini(sisi);
+  if(mapAktif==="desa") for(const {npc} of WARGA) titikMini(npc.x,npc.y-6,TITIK.warga,6);
+  for(const m of adaMonster()) if(!m.kabur) titikMini(m.x,m.y-6,TITIK.monster,m.bos?10:6);      // boss lebih besar
+  titikMini(pemain.x,pemain.y-6,"#2f6fe0",10); titikMini(pemain.x,pemain.y-6,TITIK.pemain,4);   // putih bertepi biru
+}
+
+/* =====================================================================
+   7c. SIMPAN OTOMATIS  (disimpan di browser ini lewat localStorage)
    ===================================================================== */
 const KUNCI_SIMPAN="desa-sukamaju-simpan";
 let bisaSimpan=true;
@@ -2056,7 +2105,7 @@ $("yaReset").onclick=()=>{
   try{localStorage.removeItem(KUNCI_SIMPAN)}catch{}
   obrolan=null; pindah=null; melayang=null; dorong=null; tokoBuka=tasBuka=bukuBuka=bengkelBuka=false; for(const w of WARGA) w.npc.arah="bawah";
   for(const id of ["dialog","toko","yakin","menang","tas","buku","bengkel"]) $(id).hidden=true;
-  $("namaMap").classList.remove("tampil");
+  for(const id of ["namaMap","masukArea"]) $(id).classList.remove("tampil");
   for(const m of monster) Object.assign(m,monsterBaru(m));
   pasangData(DATA_AWAL); layarJudul();
 };
@@ -2071,7 +2120,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
 let lalu=0;
 function putaran(ms){
   const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000);
+  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
