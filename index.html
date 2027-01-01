@@ -517,7 +517,7 @@ const MISI_HARIAN = [
   {jenis:"panen",    teks:"Petik {n} hasil panen",         tempat:"Di ladang timur desa",            jumlah:[3,6], koin:50, xp:20},
   {jenis:"masak",    teks:"Minta Bu Sari memasak {n} makanan", tempat:"Di warung, tab Panen",        jumlah:[1,2], koin:60, xp:25},
   {jenis:"belanja",  teks:"Beli {n} makanan",              tempat:"Di warung, tab Belanja",          jumlah:[2,3], koin:30, xp:10},
-  {jenis:"racik",    teks:"Racik {n} obat",                tempat:"Di meja racik dekat warung",      jumlah:[1,3], koin:50, xp:20},
+  {jenis:"racik",    teks:"Racik {n} obat",                tempat:"Di meja racik di rumahmu",        jumlah:[1,3], koin:50, xp:20},
   {jenis:"kristal",  teks:"Kumpulkan {n} Kristal Hutan",   tempat:"Di Hutan Dalam",                  jumlah:[2,3], koin:90, xp:40, level:5},
   {jenis:"mutiara",  teks:"Kumpulkan {n} Mutiara Laut",    tempat:"Di Pesisir Karang",               jumlah:[2,3], koin:150, xp:70, level:9}
 ];
@@ -617,10 +617,9 @@ taruh("bata",346,284); taruh("sumur",120,100); taruh("bendera",284,96);
 taruh("gawang",144,338); taruh("gawang",304,338);
 for(const [x,y] of [[4,0],[96,4],[120,8],[262,10],[330,8],[412,120],[412,270],[430,330],[392,360],[536,40],[540,130],[534,262],[552,350]]) taruh("kelapa",x,y);
 for(const [x,y] of [[280,20],[444,20],[4,168],[28,176],[250,150],[76,236],[340,370],[420,394],[230,406]]) taruh("mangga",x,y);
-for(const [x,y] of [[100,160],[158,160],[121,296],[326,236],[452,90],[280,410],[121,404]]) taruh("pisang",x,y);
+for(const [x,y] of [[100,160],[272,160],[121,296],[326,236],[452,90],[280,410],[121,404]]) taruh("pisang",x,y);
 for(const [x,y] of [[140,110],[232,110],[90,118],[92,358],[240,240],[190,240]]) taruh("bunga",x,y);
 taruhPagar();
-taruh("mejaRacik",280,172);                          // meja racik obat di kiri warung, di sebelah Bu Sari
 taruh("mading",264,236);                              // papan pengumuman di tepi lapangan
 taruh("papanTani",564,179); taruh("sawahan",621,112);   // papan dan orang-orangan sawah di ladang
 taruh("papanKanan",662,179);                         // papan petunjuk di ujung jalan keluar
@@ -731,6 +730,7 @@ const PINTU_LUAR={x:330,y:133}, PINTU_DALAM={x:RUANG.x+RUANG.w/2,y:RUANG.y+RUANG
 peta = petaKosong(DINDING); benda = [];
 isi(LANTAI,16,11,11,7); isi(LANTAI,21,18,1,1);        // lantai dan ambang pintu
 taruh("kasur",RUANG.x+5,RUANG.y+20); taruh("petiRumah",RUANG.x+149,RUANG.y+23); taruh("jendelaRumah",RUANG.x+39,RUANG.y+6);
+taruh("mejaRacik",RUANG.x+46,RUANG.y+22);             // meja racik obat, di bawah jendela
 const isiRumahAwal=benda;
 DUNIA.rumah={nama:"Rumahmu",dalam:true,peta,benda,keluar:{}};
 
@@ -1944,7 +1944,7 @@ function aksi(){
     else if(s?.jenis==="racik") bukaBengkel("racik");
     else if(s?.jenis==="kasur") tidur();
     else if(s?.jenis==="petiRumah") bukaTas("simpan");
-    else if(s?.jenis==="papanRumah") ngobrol("Rumahmu",["Ini rumahmu. Jalan saja ke arah pintunya untuk masuk.","Di dalam ada kasur untuk tidur dan peti penyimpanan. Perabot bisa dibeli dari Pak Wira, di tab Perabot."]);
+    else if(s?.jenis==="papanRumah") ngobrol("Rumahmu",["Ini rumahmu. Jalan saja ke arah pintunya untuk masuk.","Di dalam ada kasur untuk tidur, peti penyimpanan, dan meja racik obat. Perabot bisa dibeli dari Pak Wira, di tab Perabot."]);
     else if(s?.jenis==="mading") bukaBuku(true);
     else if(s?.jenis==="petak") garapPetak(s.nomor);
     else if(s?.jenis==="papanTani") ngobrol("Ladang desa",["Tanah ini boleh kamu garap. Beli bibit di warung Bu Sari, lalu tekan E di petak tanah.","Tanaman tumbuh seiring siang dan malam, dan lebih cepat saat hujan. Kalau sudah berkilau, tekan E untuk memetik."]);
@@ -2123,7 +2123,7 @@ function bicaraWarga(i){
   const npc=WARGA_DESA[i], p=pasien.find(p=>p.siapa===i); berhadapan(npc);
   if(!p) return ngobrol(npc.nama,[pilih(npc.sehat)],null,gbrWarga[i]);
   const o=OBAT.find(o=>o.nama===p.obat);
-  if(!tas[o.nama]) return ngobrol(npc.nama,[o.keluhan,`Tolong carikan ${o.nama}, ya. Bisa diracik di meja sebelah kiri warung, dekat Bu Sari.`],null,gbrSakit[i]);
+  if(!tas[o.nama]) return ngobrol(npc.nama,[o.keluhan,`Tolong carikan ${o.nama}, ya. Bisa diracik di Meja Racik di dalam rumahmu.`],null,gbrSakit[i]);
   ngobrol(npc.nama,[o.keluhan,`Wah, kamu membawa ${o.nama}! Saya minum sekarang, ya.`],()=>sembuhkan(p,o),gbrSakit[i]);
 }
 function sembuhkan(p,o){
@@ -2503,7 +2503,7 @@ function pakaiBarang(n){
   if(b.jenis==="bibit"){bibitPilihan=n; bunyi.tombol(); return gambarTas(`${n} dipilih. Tekan E di petak ladang, di timur desa, untuk menanam.`)}
   if(b.jenis==="panen") return gambarTas(`Bawa ${n} ke warung Bu Sari untuk dijual atau dimasak.`);
   if(b.jenis==="ikan") return gambarTas(`Bawa ${n} ke warung Bu Sari untuk dijual.`);
-  if(b.jenis==="bahan") return gambarTas(b.obat?`Bawa ${n} ke meja racik di kiri warung untuk dijadikan obat.`:`Bawa ${n} ke bengkel Pak Wira untuk dibuat jadi alat.`);
+  if(b.jenis==="bahan") return gambarTas(b.obat?`Bawa ${n} ke meja racik di rumahmu untuk dijadikan obat.`:`Bawa ${n} ke bengkel Pak Wira untuk dibuat jadi alat.`);
   if(b.jenis==="makanan"){
     if(nyawa>=nyawaMaks()) return gambarTas("HP-mu masih penuh. Simpan dulu untuk nanti.");
     const lama=nyawa; nyawa=Math.min(nyawaMaks(),nyawa+b.sembuh);
@@ -2853,7 +2853,7 @@ const mini=$("minimap").getContext("2d"), dasarMini={};
 function gambarDasarMini(id){
   const k=kanvas(176,112), t=k.getContext("2d");
   DUNIA[id].peta.forEach((baris,y)=>baris.forEach((u,x)=>{t.fillStyle=WARNA_MINI[u];t.fillRect(x*4,y*4,4,4)}));
-  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahPemain","rumahA","rumahB","warung","posRonda","gubuk","perahu","mading","mejaRacik"].includes(b.jenis)){
+  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahPemain","rumahA","rumahB","warung","posRonda","gubuk","perahu","mading"].includes(b.jenis)){
     t.fillStyle=b.jenis==="rumahPemain"?"#3f6fb5":"#7a3b26"; t.fillRect(Math.round(b.x/4)+1,Math.round(b.y/4)+2,Math.round(b.img.width/4)-2,Math.round(b.img.height/4)-2);
   }
   return k;
