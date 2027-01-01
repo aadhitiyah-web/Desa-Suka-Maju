@@ -41,7 +41,7 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #toko .papan>*,#tas .papan>*,#buku .papan>*,#bengkel .papan>*{flex:none}
 #toko #dagangan,#tas #isiTas,#buku #isiBuku,#bengkel #isiBengkel{flex:0 1 auto;min-height:0;overflow:auto;touch-action:pan-y;align-content:start;grid-auto-rows:max-content}
 #toko{z-index:6}
-@media(max-height:450px){#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:12px 16px}#toko h2,#tas h2,#bengkel h2{display:none}#toko p,#tas p,#bengkel p{margin:0 0 4px}#pesanToko{min-height:0}#tutupToko,#tutupTas,#tutupBuku,#tutupBengkel,#tabBengkel button,#tabToko button,#tabPeti button,#tabLapak button,#tabBuku button{min-height:44px;padding:2px}#dagangan,#isiTas{margin-bottom:6px}}
+@media(max-height:450px){#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:12px 16px}#toko h2,#tas h2,#bengkel h2{display:none}#toko p,#tas p,#bengkel p{margin:0 0 4px}#pesanToko{min-height:0}#tutupToko,#tutupTas,#tutupBuku,#tutupBengkel,#tabBengkel button,#tabToko button,#tabPeti button,#tabLapak button,#tabKurir button,#tabBuku button{min-height:44px;padding:2px}#dagangan,#isiTas{margin-bottom:6px}}
 #tas p,#bengkel p{margin:0 0 10px}#statRacik{color:#a3301f}
 #statTas{display:flex;flex-wrap:wrap;gap:2px 20px;color:#a3301f}
 #pesanTas{min-height:1.2em}
@@ -53,9 +53,9 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 .barang b{font-weight:400;color:#a3301f;white-space:nowrap}
 .barang[aria-disabled=true]{opacity:.6}
 #tutupTas,#tutupBuku,#tutupBengkel{width:100%}
-#tabBengkel,#tabToko,#tabPeti,#tabLapak,#tabBuku{display:flex;gap:8px;margin-bottom:10px}
-#tabBengkel button,#tabToko button,#tabPeti button,#tabLapak button,#tabBuku button{flex:1;padding:4px 8px;background:#e0c48a;color:#3a2115;box-shadow:inset 0 -5px 0 #b98a50}
-#tabBengkel button[aria-pressed=true],#tabToko button[aria-pressed=true],#tabPeti button[aria-pressed=true],#tabLapak button[aria-pressed=true],#tabBuku button[aria-pressed=true]{background:#2f6b3a;color:#fff6dc;box-shadow:inset 0 -5px 0 #1f4a28}
+#tabBengkel,#tabToko,#tabPeti,#tabLapak,#tabKurir,#tabBuku{display:flex;gap:8px;margin-bottom:10px}
+#tabBengkel button,#tabToko button,#tabPeti button,#tabLapak button,#tabKurir button,#tabBuku button{flex:1;padding:4px 8px;background:#e0c48a;color:#3a2115;box-shadow:inset 0 -5px 0 #b98a50}
+#tabBengkel button[aria-pressed=true],#tabToko button[aria-pressed=true],#tabPeti button[aria-pressed=true],#tabLapak button[aria-pressed=true],#tabKurir button[aria-pressed=true],#tabBuku button[aria-pressed=true]{background:#2f6b3a;color:#fff6dc;box-shadow:inset 0 -5px 0 #1f4a28}
 #pesanBengkel{min-height:1.2em}
 #kakiBengkel{display:flex;gap:8px}#kakiBengkel button{flex:1;padding-left:8px;padding-right:8px}
 #bukaLapak{background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}#bukaLapak.buka{background:#8a5228;box-shadow:inset 0 -5px 0 #5e3618}
@@ -73,7 +73,9 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 .kalender{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .kalender div{background:#fff6dc;border:3px solid #3a2115;min-height:50px;padding:2px 0;text-align:center;line-height:1}.kalender small{display:block;font-size:16px;margin-top:2px}
 .kalender .lewat{opacity:.5}.kalender .pasar{background:#f7cf8a}.kalender .pesta{background:#cfe6a0}.kalender .kini{outline:3px solid #d8402f;outline-offset:-5px}
-#tabBuku button{padding:4px 2px}
+#tabBuku button,#tabKurir button,#tabBengkel button{padding:4px 2px}
+@media(max-width:420px){#tabBengkel button,#tabKurir button{font-size:19px;line-height:1}}
+@media(max-width:360px){#tabBengkel,#tabKurir{gap:4px}#tabBengkel button,#tabKurir button{min-width:0;padding:4px 0;font-size:16px}#tabBengkel button{flex:1 1 auto;font-size:15px}}
 @media(max-width:600px){.kalender{gap:2px}.kalender div{border-width:2px}.kalender .kini{outline-width:2px;outline-offset:-4px}.kalender small{font-size:13px}}
 .barKerja{height:12px;margin-top:6px;border:3px solid #3a2115;background:#d9c08c}.barKerja i{display:block;height:100%;background:#4f9346}
 .misi .kini{color:#2f6b3a}
@@ -97,6 +99,12 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #tombolBuku.perlu{background:#ffb45c}                   /* ada misi yang siap dilaporkan */
 #tombolTas.perlu{background:#ffb45c}                    /* HP rendah dan ada obat di tas */
 .judul #tombolTas,.judul #tombolBuku{display:none}
+#tombolRoda{position:fixed;right:16px;top:262px;width:52px;height:52px;padding:0;z-index:4;background:#f6e3b4;box-shadow:inset 0 -5px 0 #c98a45;display:grid;place-items:center}
+#tombolRoda canvas{width:32px;height:32px}#tombolRoda.dipakai{background:#9fd07a;box-shadow:inset 0 -5px 0 #5f9a45}
+.judul #tombolRoda,.dalamRumah #tombolRoda{display:none}.ngobrol #tombolRoda{visibility:hidden}
+.layarSentuh #tombolRoda{top:auto;right:40px;bottom:216px;width:56px;height:56px;opacity:.88;touch-action:none}
+@media(max-height:520px){#tombolRoda{top:150px}.layarSentuh #tombolRoda{right:114px;bottom:24px;width:54px;height:54px}}
+@media(max-height:350px){.layarSentuh #tombolRoda{right:34px;bottom:118px}}
 #reset{position:fixed;right:16px;top:214px;z-index:5;min-height:36px;padding:2px 12px;font-size:19px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
 @media(max-width:600px){#reset{width:52px;padding:2px 0;min-height:44px}#reset span{display:none}}
 @media(max-height:450px){#tombolBuku{top:82px;right:84px}#reset{right:152px;top:82px;width:52px;min-height:52px;padding:2px 0}#reset span{display:none}}
@@ -189,6 +197,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 <button id="suara" aria-label="Matikan suara (M)" title="Suara (M)"><svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" fill="#3a2115"><path d="M2 6h3V5h1V4h1V3h2v10H7v-1H6v-1H5v-1H2z"/><path class="nyala" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="mati" fill="#a3301f" d="M10 6h1v1h1v1h1V7h1V6h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V8h-1V7h-1z"/></svg></button>
 <button id="tombolTas" aria-label="Buka tas (I)" title="Tas (I)"><canvas id="ikonTas" width="16" height="16"></canvas></button>
 <button id="tombolBuku" aria-label="Buka buku misi (Q)" title="Buku misi (Q)"><canvas id="ikonBuku" width="16" height="16"></canvas></button>
+<button id="tombolRoda" hidden aria-label="Naik atau turun kendaraan (R)" title="Kendaraan (R)"><canvas id="ikonRoda" width="16" height="16"></canvas></button>
 
 <div id="masukArea" role="status"></div>
 <div id="namaMap" class="papan" role="status"></div>
@@ -232,7 +241,8 @@ button:focus-visible{outline:4px solid #ffd34d}
 
 <div id="bengkel" hidden><div class="papan" role="dialog" aria-labelledby="judulBengkel">
   <h2 id="judulBengkel">Bengkel Pak Wira</h2>
-  <div id="tabBengkel"><button id="tabTempa">Buat alat</button><button id="tabPerabot">Perabot</button><button id="tabProyek">Proyek desa</button></div>
+  <div id="tabBengkel"><button id="tabTempa">Buat alat</button><button id="tabPerabot">Perabot</button><button id="tabProyek">Proyek</button><button id="tabKendaraan">Kendaraan</button></div>
+  <div id="tabKurir" hidden><button id="tabKirim">Pesanan</button><button id="tabTitip">Jual ke warung</button><button id="tabRumah">Ke rumah</button></div>
   <div id="tabLapak" hidden><button id="tabDipajang">Dipajang</button><button id="tabPajang">Pajang barang</button></div>
   <p id="statRacik" hidden></p>
   <p id="pesanBengkel" aria-live="polite"></p>
@@ -250,6 +260,7 @@ button:focus-visible{outline:4px solid #ffd34d}
     <li class="laptop"><b>Spasi</b> serang</li>
     <li class="laptop"><b>I</b> buka tas</li>
     <li class="laptop"><b>Q</b> buku misi</li>
+    <li class="laptop"><b>R</b> naik sepeda atau gerobak</li>
     <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol dan memancing (E), menyerang, membuka tas, dan buku misi</li>
   </ul>
 </div>
@@ -392,6 +403,18 @@ const BISA_DIPESAN = [           // tingkat = level Petani atau Pengrajin minima
   {nama:"Tumis Kangkung", jumlah:[1,2]}, {nama:"Nasi Liwet", jumlah:[1,2]}, {nama:"Ukiran Kayu", jumlah:[1,2]},
   {nama:"Jagung", jumlah:[2,5], profesi:"tani", tingkat:3}, {nama:"Topeng Kayu", jumlah:[1,1], profesi:"rajin", tingkat:2}
 ];
+// ---- Kendaraan desa & isi tas ----
+const KAPASITAS_TAS = 60;        // berapa barang muat di tas. Senjata dan baju tidak dihitung
+const SEWA_JAM = 24;             // lama sewa kendaraan, dalam jam di game
+// cepat = berapa kali lebih cepat dari jalan kaki, muat = tambahan isi tas selama dipakai, beli & sewa = harga dalam koin
+const KENDARAAN = [
+  {id:"sepeda",  nama:"Sepeda Desa", cepat:1.7, muat:20, beli:300, sewa:25},
+  {id:"gerobak", nama:"Gerobak Desa", cepat:1.3, muat:60, beli:400, sewa:30}
+];
+// ---- Kurir desa ----
+const ONGKOS_KURIR = 0.1;        // bagian kurir dari hasil pesanan atau jualan (0.1 = 10%)
+const ONGKOS_RUMAH = 3;          // koin tiap jenis barang yang dikirim ke peti rumah
+const KURIR = {nama:"Mas Jaka, kurir desa", x:664, y:256, arah:"bawah"};      // di map Pasar, dekat jalan keluar ke desa
 // ---- Tabib desa ----
 // Resep di Meja Racik. tingkat = tingkat tabib minimal, sembuh = HP kalau diminum sendiri, upah & xp = dari warga yang disembuhkan
 const OBAT = [
@@ -815,6 +838,7 @@ taruh("mading",236,150);                             // papan pengumuman dan mis
 taruh("lapak",186,262);                              // meja lapak pemain
 for(const x of [300,372,444]) taruh("kios",x,262);   // kios yang buka saat Hari Pasar Ramai
 taruh("papanDesa",662,179);
+taruh("sepedaKurir",678,244);                         // sepeda milik kurir
 for(const [x,y] of [[286,150],[440,150],[166,298],[528,298],[630,244],[52,172]]) taruh("lampu",x,y);
 for(const [x,y] of [[4,0],[62,16],[140,6],[440,4],[560,8],[668,52],[20,216],[650,300],[560,390],[330,392]]) taruh("kelapa",x,y);
 for(const [x,y] of [[8,84],[606,66],[28,300],[96,372],[600,340],[228,396],[450,392]]) taruh("mangga",x,y);
@@ -944,6 +968,7 @@ const gbrPemain={                       // penampilan pemain mengikuti baju yang
 const gbrWira=setOrang({kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#3b2a25",baju:"#f08028",bajuGelap:"#c25c1b",celana:"#5b6470",sepatu:"#6b4426",helm:1,rompi:1,kumis:1});
 const gbrSari=setOrang({kulit:"#d99a6c",kulitGelap:"#b87850",rambut:"#8d4f9e",baju:"#b47cc4",bajuGelap:"#8d4f9e",celana:"#7a4826",sepatu:"#3a2a25",kerudung:"#8d4f9e",corak:"#f2c14e"});
 const gbrHasan=setOrang({kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#8a8a8a",baju:"#f1e6cb",bajuGelap:"#c9b88e",celana:"#3b3f52",sepatu:"#2b1a17",kumis:1});
+const gbrKurir=setOrang({kulit:"#c98d62",kulitGelap:"#a06c48",rambut:"#2b1f1d",baju:"#2f8f8a",bajuGelap:"#1f6562",celana:"#3b3f52",sepatu:"#f4f4f4",helm:1});
 const warnaWarga=[                       // urutannya sama dengan WARGA_DESA
   {kulit:"#c98d62",kulitGelap:"#a06c48",rambut:"#3d8d8a",baju:"#5fb5ae",bajuGelap:"#3d8d8a",celana:"#5b3a6b",sepatu:"#3a2a25",kerudung:"#3d8d8a",corak:"#f2c14e"},
   {kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#3b2a25",baju:"#6f9f4a",bajuGelap:"#4f7a35",celana:"#5b4a3a",sepatu:"#3a2a25",caping:1,kumis:1},
@@ -962,6 +987,28 @@ function pohonBulat(g,cx,cy,r){
   for(const [dx,dy,q,w] of [[0,0,r,"#21603a"],[-1,-2,r-2,"#35824a"],[-3,-5,r-6,"#55a552"]])
     for(let y=-q;y<=q;y++){const l=Math.floor(Math.sqrt(q*q-y*y));g(w,cx+dx-l,cy+dy+y,l*2,1)}
 }
+// Sepeda dilihat dari samping, menghadap ke kanan. kotak = ada kotak kiriman di belakang
+function gambarSepeda(g,warna,kotak){
+  for(const x of [2,19]){                               // roda
+    g("#dfe5ec",x+2,8,5,7);g("#dfe5ec",x+1,9,7,5);g("#a9b1bf",x+4,8,1,7);g("#a9b1bf",x+1,11,7,1);g("#5b6470",x+4,11,1,1);
+  }
+  for(let i=0;i<6;i++){g(warna,8+i,6+i,2,1);g(warna,19-i,6+i,2,1)}                                     // rangka
+  g(warna,9,5,12,2);g(warna,6,11,8,1);g(warna,21,3,2,8);g("#3b3f4c",19,2,5,1);g("#5b3a26",6,3,6,2);g("#5b6470",13,11,3,3);
+  if(kotak){g("#c98a45",1,0,7,6);g("#e0a765",1,0,7,2);g("#8f5a2f",4,0,1,6)}
+}
+// Gerobak kayu. muatan = ada barang di atasnya
+const gbrGerobak=muatan=>{
+  const isi=(g,x,y,l)=>{if(muatan)for(let i=0;i*7<l-5;i++){g(["#d8b070","#9bdc62","#c98a45","#f2a72e"][i%4],x+i*7,y+i%2,6,6);g("#fff6dc",x+1+i*7,y+1+i%2,2,1)}};
+  const kanan=buat(34,20,g=>{                           // ditarik ke kanan, jadi pegangannya di kanan
+    isi(g,2,1,22);g("#8f5a2f",1,6,23,8);g("#c98a45",1,6,23,3);g("#e0a765",1,6,23,1);g("#8f5a2f",24,8,9,2);g("#7a4826",8,6,1,8);g("#7a4826",16,6,1,8);
+    g("#3b3f4c",9,10,7,9);g("#3b3f4c",8,11,9,7);g("#c98a45",10,12,5,5);g("#7a4826",12,12,1,5);g("#7a4826",10,14,5,1);
+  }), kiri=kanvas(34,20), t=kiri.getContext("2d"); t.scale(-1,1); t.drawImage(kanan,-34,0);
+  const tegak=keBawah=>buat(24,24,g=>{
+    const y=keBawah?1:7; for(const x of [4,18])g("#8f5a2f",x,keBawah?16:1,2,7);
+    g("#3b3f4c",1,y+5,3,9);g("#3b3f4c",20,y+5,3,9);g("#8f5a2f",4,y+1,16,14);g("#c98a45",5,y+2,14,9);g("#a8683a",6,y+3,12,7);isi(g,6,y+2,13);g("#e0a765",4,y+11,16,1);
+  });
+  return {kanan,kiri,bawah:tegak(true),atas:tegak(false)};
+};
 // Papan kayu berbentuk panah dengan tulisan pixel 3x5
 const HURUF={X:"101101010101101",P:"110101110100100",V:"101101101101010",K:"101101110101101",O:"111101101101111",R:"110101110101101",I:"111010010010111",M:"101111111101101",B:"110101110101110",H:"101101111101101",U:"101101101101111",T:"111010010010010",A:"010101111101101",N:"110101101101101",D:"110101101101110",E:"111100110100111",S:"111100111001111",L:"100100100100111"};
 function papanKayu(tulisan,keKiri){
@@ -1021,6 +1068,7 @@ const GAMBAR={
     g("#e8c34a",6,9,3,7);g("#fff3b0",6,9,1,6);g("#e8c34a",10,10,3,6);g("#d8402f",14,12,4,4);g("#ff9a86",14,12,1,2);
     g("#9bdc62",44,11,5,5);g("#4cae4a",46,13,3,3);g("#4cae4a",51,12,5,4);g("#f2a72e",50,13,2,3);g("#8fd468",52,12,2,1);
   })},
+  sepedaKurir:{padat:[3,12,25,5],img:buat(31,18,g=>gambarSepeda(g,"#2f8f8a",1))},
   papanPasar:{padat:[13,21,12,6],img:papanKayu("PASAR",true)},
   papanDesa:{padat:[9,21,12,6],img:papanKayu("DESA",false)},
   papanRumah:{padat:[14,20,5,6],img:papanKayu("RUMAH",true)},
@@ -1328,6 +1376,7 @@ const WARGA=[
   {jenis:"wira", map:"desa",  npc:PAK_WIRA,    gbr:gbrWira,  bicara:()=>bicaraWira(),  ada:()=>misi.tahap==="belum"||misi.kayu>=JUMLAH_KAYU||bisaMenyumbang()},
   {jenis:"sari", map:"pasar", npc:BU_SARI,     gbr:gbrSari,  bicara:()=>bicaraSari(),  ada:()=>misiSari==="belum"||(misiSari==="cari"&&bahanDiambil.length>=BAHAN.length)},
   {jenis:"kades",map:"pasar", npc:KEPALA_DESA, gbr:gbrHasan, bicara:()=>bicaraKades(), ada:()=>misiKades==="belum"||(misiKades==="cari"&&butoKalah)},
+  {jenis:"kurir",map:"pasar", npc:KURIR,       gbr:gbrKurir, bicara:()=>{berhadapan(KURIR);bukaBengkel("kurir")}, ada:()=>pesanan.some(p=>stokKurir(p.barang)>=p.jumlah)},
   ...WARGA_DESA.map((npc,i)=>({jenis:"warga",map:"pasar",npc,gbr:gbrWarga[i],bicara:()=>bicaraWarga(i),ada:()=>false,sakit:()=>pasien.find(p=>p.siapa===i),pesan:()=>pesanan.find(p=>p.siapa===i)}))
 ];
 const wargaSini=()=>WARGA.filter(w=>w.map===mapAktif);
@@ -1412,6 +1461,7 @@ const bunyi={
   tombol(){if(!siap())return; nada(440,0,.06,"square",.16,560); nada(660,.05,.08,"square",.12)},   // "ti-tik"
   bicara(){if(!siap())return; nada(150+Math.random()*50,0,.06,"triangle",.28,130)},       // gumaman Pak Wira
   ayam(){if(!siap())return; [0,.1,.24].forEach((m,i)=>nada(i===2?760:560,m,i===2?.16:.07,"triangle",.13,i===2?430:480))},   // "pe-tok!"
+  bel(){if(siap())[1760,2093].forEach((f,i)=>nada(f,.12+i*.09,.16,"sine",.14))},
   langkah(){
     if(!siap())return;
     const u=ubin(pemain.x/K|0,(pemain.y-2)/K|0);
@@ -1498,6 +1548,7 @@ addEventListener("keydown",e=>{
   if(bukuBuka){if(["KeyQ","KeyE","Escape"].includes(e.code)){e.preventDefault();if(!e.repeat)tutupBuku()}return}
   if(e.code==="KeyI"){if(!e.repeat)bukaTas();return}
   if(e.code==="KeyQ"){if(!e.repeat)bukaBuku();return}
+  if(e.code==="KeyR"){if(!e.repeat)gantiKendaraan();return}
   if(TOMBOL[e.code]){ditekan.add(e.code);e.preventDefault()}
   else if(e.code==="Space"&&!obrolan){e.preventDefault();if(!e.repeat)serang()}
   else if(e.code==="KeyE"||(obrolan&&(e.code==="Space"||e.code==="Enter"))){e.preventDefault();if(!e.repeat)aksi()}
@@ -1534,6 +1585,7 @@ function tombolSentuh(id,jalankan){
 }
 tombolSentuh("tombolE",()=>aksi());
 tombolSentuh("tombolSerang",()=>serang());
+tombolSentuh("tombolRoda",()=>gantiKendaraan());
 $("dialog").onclick=()=>aksi();
 const pad=$("pad"), panah=pad.querySelectorAll(".panah");   // urutan: atas, bawah, kiri, kanan
 function arahPad(a){
@@ -1561,12 +1613,12 @@ function gerak(dt){
   if(!pemain.jalan){pemain.langkah=0;return}
   pemain.arah=dx?(dx<0?"kiri":"kanan"):(dy<0?"atas":"bawah");
   const xLama=pemain.x, yLama=pemain.y;
-  const v=KECEPATAN*dt/(dx&&dy?Math.SQRT2:1);           // jalan miring tidak lebih cepat
+  const naik=sedangNaik(), v=KECEPATAN*(naik?naik.cepat:1)*dt/(dx&&dy?Math.SQRT2:1);           // jalan miring tidak lebih cepat
   if(!menabrak(pemain.x+dx*v,pemain.y)) pemain.x+=dx*v;  // dicek terpisah supaya
   if(!menabrak(pemain.x,pemain.y+dy*v)) pemain.y+=dy*v;  // bisa menyusuri tembok
   const lama=pemain.langkah; pemain.langkah+=dt*8;
   const bergeser=Math.hypot(pemain.x-xLama,pemain.y-yLama)>.1;       // tidak berbunyi kalau mentok tembok
-  if(bergeser&&(lama+1>>1)!==(pemain.langkah+1>>1)){bunyi.langkah();debu(pemain.x-dx*6,pemain.y-dy*2,4)}   // pas kaki menapak
+  if(bergeser&&(lama+1>>1)!==(pemain.langkah+1>>1)){if(naik?.id!=="sepeda")bunyi.langkah();debu(pemain.x-dx*6,pemain.y-dy*2,4)}   // pas kaki menapak
   cekKeluar(dx); cekPintu(dy,pemain.y===yLama);
 }
 
@@ -1944,6 +1996,8 @@ const kantong=(warna,daun)=>buat(16,16,g=>{g("#d8b878",3,4,10,11);g("#f0d9a4",4,
 const piring=(isi,kilau,hias)=>buat(16,16,g=>{g("#fff6dc",1,9,14,4);g("#d3cfb9",3,13,10,2);g(isi,3,5,10,5);g(isi,5,3,6,3);g(kilau,5,4,4,2);hias(g)});
 const gelas=(isi,kilau)=>buat(16,16,g=>{g("#dcecf2",3,3,10,12);g(isi,4,5,8,9);g(kilau,4,5,2,8);g("#7cc458",10,1,4,3);g("#4cae4a",12,2,2,3)});      // jamu dalam gelas
 const IKON={
+  "Sepeda Desa":buat(16,16,g=>{for(const x of [1,9]){g("#dfe5ec",x+1,9,4,5);g("#dfe5ec",x+1,10,5,3);g("#a9b1bf",x+3,9,1,5)}g("#d8402f",4,6,7,2);g("#d8402f",6,8,2,3);g("#d8402f",11,4,1,6);g("#3b3f4c",10,3,3,1);g("#5b3a26",3,4,4,1)}),
+  "Gerobak Desa":buat(16,16,g=>{g("#9bdc62",2,3,4,4);g("#f2a72e",6,3,4,4);g("#c98a45",1,6,11,5);g("#e0a765",1,6,11,1);g("#8f5a2f",12,7,3,1);g("#3b3f4c",4,9,6,5);g("#c98a45",6,11,2,1)}),
   "Topeng Kayu":buat(16,16,g=>{g("#a3301f",3,2,10,11);g("#d8402f",3,2,10,8);g("#f7c52d",3,1,10,2);g("#f7c52d",7,0,2,2);g("#fff6dc",4,5,3,3);g("#fff6dc",9,5,3,3);g("#2b1a12",5,6,2,2);g("#2b1a12",9,6,2,2);g("#2b1a12",5,10,6,2);g("#fff6dc",5,10,1,2);g("#fff6dc",10,10,1,2)}),
   "Kalung Mutiara":buat(16,16,g=>{for(const [x,y] of [[2,3],[3,6],[5,9],[12,3],[11,6],[9,9]])g("#e8eef5",x,y,2,2);g("#9fb4cc",7,10,3,4);g("#ffffff",7,10,2,2);g("#c98a45",4,1,8,1)}),
   "Tonik Ikan Mas":botol("#f2a72e","#fff3b0"),
@@ -2116,7 +2170,7 @@ function aksi(){
     else if(s?.jenis==="papanHutan") ngobrol("Papan petunjuk",["Ke kiri: keluar ke Area Hutan & Sungai."]);
     else if(s?.jenis==="papanKanan") ngobrol("Papan petunjuk",["Ke kanan: Area Hutan & Sungai. Ikuti jalan ini sampai ujung."]);
     else if(s?.jenis==="papanPasar") ngobrol("Papan petunjuk",["Ke kiri: Pasar Sukamaju. Ada warung Bu Sari, klinik, lapakmu, dan papan misi harian.",teksPasar()+"."]);
-    else if(s?.jenis==="papanDesa") ngobrol("Papan petunjuk",["Ke kanan: Desa Sukamaju. Ada rumahmu, ladang, sungai, dan bengkel Pak Wira."]);
+    else if(s?.jenis==="papanDesa") ngobrol("Papan petunjuk",["Ke kanan: Desa Sukamaju. Ada rumahmu, ladang, sungai, dan bengkel Pak Wira.","Malas jalan jauh? Titip saja ke Mas Jaka, kurir desa di dekat sini."]);
     else if(s?.jenis==="papanKiri") ngobrol("Papan petunjuk",["Ke kiri: Desa Sukamaju. Ikuti jalan ini sampai ujung."]);
     return;
   }
@@ -2162,6 +2216,7 @@ function tepiAir(){
   return null;
 }
 function lemparKail(s){
+  if(tasPenuh()) return;
   pemain.arah=s.arah; bunyi.kail();
   mancing={fase:"lempar",t:.35,x:s.x,y:s.y,siap:false};
 }
@@ -2220,6 +2275,7 @@ function garapPetak(i){
   const p=ladang[i], [kx,ky]=PETAK[i], x=kx*K+8, y=ky*K+10;
   if(p&&p.t<1) return pengumuman(`${dataBibit(p.bibit).hasil} tumbuh ${Math.floor(p.t*100)}%`);
   if(p){                                                // petik
+    if(tasPenuh()) return;
     const {hasil}=dataBibit(p.bibit), jumlah=dataBibit(p.bibit).jumlah+PANEN_LEBIH[tingkatKerja("tani")-1]; ladang[i]=null;
     for(let n=0;n<jumlah;n++) masukTas(hasil);
     for(const arah of [-1,1]) percikan(x,y-6,arah,["#9bdc62","#4cae4a","#fff3b0"]);
@@ -2480,6 +2536,106 @@ function urutkanPesta(urut,t){
   }}));
 }
 
+// ---- Kendaraan desa: sepeda & gerobak ----
+const kendaraan={punya:[],sewa:{},pakai:null};    // sewa[id] = waktu sewanya habis, dihitung dengan waktuGame()
+const waktuGame=()=>hari*24+(jam-JAM_MISI_BARU+24)%24;                 // jam sejak hari pertama, terus naik
+const sisaSewa=id=>Math.max(0,(kendaraan.sewa[id]||0)-waktuGame());
+const bolehNaik=id=>kendaraan.punya.includes(id)||sisaSewa(id)>0;
+const dataKendaraan=()=>KENDARAAN.find(k=>k.id===kendaraan.pakai);
+const sedangNaik=()=>mapAktif!=="rumah"&&dataKendaraan();               // di dalam rumah, kendaraan diparkir di depan pintu
+const kapasitasTas=()=>KAPASITAS_TAS+(dataKendaraan()?.muat||0);
+const dihitung=n=>!["senjata","baju"].includes(BARANG[n].jenis);
+const jumlahIsiTas=()=>Object.keys(tas).reduce((a,n)=>a+(dihitung(n)?tas[n]:0),0);
+const teksPenuh=()=>`Tasmu penuh (${jumlahIsiTas()}/${kapasitasTas()}). Simpan dulu di peti`;
+const sisaTas=()=>Math.max(0,kapasitasTas()-jumlahIsiTas());
+function tasPenuh(){if(sisaTas()>0) return false; bunyi.lepas(); pengumuman(teksPenuh()); return true}
+function pakaiKendaraan(id){
+  kendaraan.pakai=id; const k=dataKendaraan(); bunyi.pasang(); if(k) bunyi.bel();
+  const lebih=!k&&jumlahIsiTas()>kapasitasTas(); tampilKendaraan(); tampilStatus(); return k?`${k.nama} dipakai`:lebih?"Tasmu kelebihan muatan, tapi barangnya aman":"Kamu jalan kaki lagi";
+}
+// Tombol R: jalan kaki -> sepeda -> gerobak -> jalan kaki lagi
+function gantiKendaraan(){
+  if(!bermain||obrolan||tokoBuka||tasBuka||bukuBuka||bengkelBuka||pindah) return;
+  const ada=KENDARAAN.map(k=>k.id).filter(bolehNaik); if(!ada.length) return pengumuman("Sewa atau beli kendaraan di Pak Wira");
+  if(mapAktif==="rumah") return pengumuman("Kendaraanmu diparkir di depan rumah");
+  mancing=null; pengumuman(pakaiKendaraan(ada[ada.indexOf(kendaraan.pakai)+1]||null));
+}
+function tampilKendaraan(){              // tombolnya hanya muncul kalau punya atau menyewa kendaraan
+  const b=$("tombolRoda"), ada=KENDARAAN.some(k=>bolehNaik(k.id)), k=dataKendaraan();
+  b.hidden=!ada; b.classList.toggle("dipakai",!!k); const t=$("ikonRoda").getContext("2d"); t.clearRect(0,0,16,16); t.drawImage(IKON[(k||KENDARAAN.find(a=>bolehNaik(a.id))||KENDARAAN[0]).nama],0,0);
+}
+function majukanKendaraan(){
+  if(!bermain) return;
+  for(const id in kendaraan.sewa) if(!sisaSewa(id)){
+    delete kendaraan.sewa[id]; if(kendaraan.punya.includes(id)) continue;
+    if(kendaraan.pakai===id) kendaraan.pakai=null;
+    kabari(`Sewa ${KENDARAAN.find(k=>k.id===id).nama} sudah habis`); tampilKendaraan(); tampilStatus(); if(bengkelBuka) gambarBengkel();
+  }
+}
+function ambilKendaraan(k,sewa){
+  const harga=sewa?k.sewa:k.beli;
+  if(koin<harga) return gambarBengkel(`Koinmu kurang ${harga-koin} lagi, Nak.`);
+  koin-=harga; bunyi.koin(); if(sewa) kendaraan.sewa[k.id]=waktuGame()+SEWA_JAM; else{kendaraan.punya.push(k.id);delete kendaraan.sewa[k.id]}
+  pakaiKendaraan(k.id); gambarBengkel(`${k.nama} ${sewa?`kamu sewa selama ${SEWA_JAM} jam`:"sekarang milikmu"}. Naik atau turun dengan tombol ${document.body.classList.contains("layarSentuh")?"bergambar roda":"R"}.`);
+}
+function barisKendaraan(){
+  let n=0; return KENDARAAN.flatMap(k=>{
+    const punya=kendaraan.punya.includes(k.id), sisa=sisaSewa(k.id), ket=`${String(k.cepat).replace(".",",")}x lebih cepat, isi tas +${k.muat}`;
+    const baris=(judul,kanan,klik,mati,kecil=ket)=>{const t=barisBarang(k.nama,`${++n}. ${judul}`,kanan,klik);t.querySelector("small").textContent=kecil;t.setAttribute("aria-disabled",!!mati);return t};
+    const naik=kendaraan.pakai===k.id, pakai=()=>baris(k.nama,naik?"Turun":"Pakai",()=>gambarBengkel(pakaiKendaraan(naik?null:k.id)+"."),false,punya?ket:`Disewa, sisa ${Math.ceil(sisa)} jam. ${ket}`);
+    const beli=()=>baris(`Beli ${k.nama}`,`${k.beli} koin`,()=>ambilKendaraan(k,false),koin<k.beli);
+    return punya?[pakai()]:sisa?[pakai(),beli()]:[baris(`Sewa ${k.nama}`,`${k.sewa} koin`,()=>ambilKendaraan(k,true),koin<k.sewa,`${SEWA_JAM} jam di game. ${ket}`),beli()];
+  });
+}
+let roda=null;
+function gambarPemainNaik(k,x,y){        // pemain naik sepeda atau menarik gerobak
+  const a=pemain.arah, orangnya=bajuPemain()[a], n=pemain.jalan?[1,0,2,0][(pemain.langkah|0)%4]:0, samping=a==="kiri"||a==="kanan";
+  roda??=(()=>{
+    const kanan=buat(31,18,g=>gambarSepeda(g,"#d8402f")), kiri=kanvas(31,18), t=kiri.getContext("2d"); t.scale(-1,1); t.drawImage(kanan,-31,0);
+    return {kanan,kiri,depan:buat(5,12,g=>{g("#3b3f4c",1,1,3,10);g("#8b93a3",2,2,1,8)}),setang:buat(16,4,g=>{g("#8b93a3",1,1,14,1);g("#3b3f4c",1,1,3,2);g("#3b3f4c",12,1,3,2);g("#ffe066",7,1,2,2)}),keranjang:buat(10,7,g=>{g("#c98a45",1,1,8,5);g("#e0a765",1,1,8,1);g("#8f5a2f",3,2,1,4);g("#8f5a2f",6,2,1,4)}),kosong:gbrGerobak(false),isi:gbrGerobak(true)};
+  })();
+  if(k.id==="gerobak"){
+    const g=(jumlahIsiTas()?roda.isi:roda.kosong)[a], guncang=n?1:0, gambarnya=()=>samping?c.drawImage(g,a==="kanan"?x-38:x+4,y-19-guncang):c.drawImage(g,x-12,(a==="bawah"?y-38:y-4)-guncang);
+    if(a!=="atas") gambarnya(); c.drawImage(orangnya[n],x-9,y-23); if(a==="atas") gambarnya(); return;
+  }
+  const ayun=pemain.jalan?(pemain.langkah|0)%2:0;
+  if(samping){
+    const s=a==="kanan"?1:-1; c.drawImage(roda[a],x-15,y-17); c.drawImage(orangnya[0],0,0,18,18,x-9-s*3,y-29-ayun,18,18);
+    c.fillStyle=GARIS; c.fillRect(x-3,y-12,6,5); c.fillRect(x-2+(s>0?1:0),y-8,4,5+ayun); c.fillStyle=warnaPemain.celana; c.fillRect(x-2,y-11,4,3); c.fillRect(x-1+(s>0?1:0),y-8,2,3+ayun);      // kaki mengayuh
+    return;
+  }
+  c.drawImage(orangnya[n],x-9,y-26); c.drawImage(roda.depan,x-2,y-11); if(a==="bawah") {c.drawImage(roda.setang,x-8,y-14);c.drawImage(roda.keranjang,x-5,y-13)}
+}
+
+// ---- Kurir desa ----
+// Kurir mengambil barang dari tas dulu, lalu dari peti di rumah
+const stokKurir=n=>(tas[n]||0)+(petiRumah[n]||0), ongkosKurir=uang=>Math.min(uang,Math.max(1,Math.round(uang*ONGKOS_KURIR)));
+let tabKurir="pesanan";
+function kirimPesanan(p){
+  if(!pesanan.includes(p)) return gambarBengkel("Pesanan itu sudah selesai.");
+  const kurang=p.jumlah-stokKurir(p.barang), nama=WARGA_DESA[p.siapa].nama;
+  if(kurang>0) return gambarBengkel(`${p.barang} masih kurang ${kurang} lagi. Boleh dari tas atau dari peti rumahmu.`);
+  const ongkos=ongkosKurir(p.upah); antarPesanan(p,ongkos); gambarBengkel(`Terkirim ke ${nama}! +${p.upah-ongkos} koin setelah ongkos ${ongkos}. Kepercayaan warga ${tabib.percaya}%.`);
+}
+function titipJual(n){
+  if(!tas[n]) return; const banyak=tas[n], uang=banyak*BARANG[n].jual, ongkos=ongkosKurir(uang); delete tas[n]; koin+=uang-ongkos; bunyi.koin();
+  const naik=tambahKerja("dagang",Math.min(10,banyak)); tampilStatus(); gambarBengkel(`${banyak} ${n} terjual di warung! +${uang-ongkos} koin setelah ongkos ${ongkos}.${naik}`);
+}
+function titipRumah(n){
+  if(!tas[n]) return; if(koin<ONGKOS_RUMAH) return gambarBengkel(`Ongkosnya ${ONGKOS_RUMAH} koin. Koinmu belum cukup.`);
+  const j=tas[n]; koin-=ONGKOS_RUMAH; delete tas[n]; petiRumah[n]=(petiRumah[n]||0)+j; bunyi.pasang(); tampilStatus(); gambarBengkel(`${n} x${j} sudah sampai di peti rumahmu. Ongkos ${ONGKOS_RUMAH} koin.`);
+}
+function barisKurir(){
+  const baris=(n,judul,kecil,kanan,klik,mati)=>{const t=barisBarang(n,judul,kanan,klik);t.querySelector("small").textContent=kecil;t.setAttribute("aria-disabled",!!mati);t.dataset.nama=n;return t};
+  const dibawa=Object.keys(BARANG).filter(n=>tas[n]);
+  if(tabKurir==="pesanan") return pesanan.map((p,i)=>{const kurang=stokKurir(p.barang)<p.jumlah, o=ongkosKurir(p.upah);
+    return baris(p.barang,`${i+1}. ${p.jumlah} ${p.barang}`,`Untuk ${WARGA_DESA[p.siapa].nama}. Punya ${Math.min(stokKurir(p.barang),p.jumlah)}/${p.jumlah}. +${p.upah-o} koin, ongkos ${o}`,kurang?"Kurang":"Kirim",()=>kirimPesanan(p),kurang)});
+  if(tabKurir==="jual") return dibawa.filter(n=>["panen","ikan"].includes(BARANG[n].jenis)).map(n=>{const u=tas[n]*BARANG[n].jual, o=ongkosKurir(u);
+    return baris(n,`${n} x${tas[n]}`,`+${u-o} koin, ongkos ${o}`,"Jual",()=>titipJual(n))});
+  return dibawa.filter(n=>!Object.values(pakai).includes(n)).map(n=>baris(n,`${n} x${tas[n]}`,`Ongkos ${ONGKOS_RUMAH} koin`,"Kirim",()=>titipRumah(n),koin<ONGKOS_RUMAH));
+}
+const sapaKurir=ada=>tabKurir==="pesanan"?(ada?"Mau saya antarkan? Barangnya boleh dari tas atau peti rumahmu.":"Belum ada pesanan warga. Nanti mampir lagi, ya!"):tabKurir==="jual"?(ada?"Saya antar ke warung Bu Sari, uangnya langsung untukmu.":"Tidak ada hasil panen atau ikan di tasmu."):ada?"Saya antar sampai ke peti di rumahmu.":"Tasmu kosong.";
+
 // ---- Kalender desa ----
 function gambarKalender(){
   const el=(jenis,teks,kelas)=>{const e=document.createElement(jenis);e.textContent=teks;if(kelas)e.className=kelas;return e};
@@ -2510,13 +2666,12 @@ function majukanPesanan(dt){
   if(bukuBuka) gambarBuku(); kabari(`Pesanan baru: ${WARGA_DESA[siapa].nama} butuh ${jumlah} ${b.nama}`); tampilStatus();
 }
 const kabari=pesan=>{if(lamaNama>0) antrePesan.push(pesan); else pengumuman(pesan)};
-function antarPesanan(p){
+function antarPesanan(p,ongkos=0){          // ongkos > 0 = lewat kurir, boleh ambil dari peti rumah
   const npc=WARGA_DESA[p.siapa];
-  for(let n=0;n<p.jumlah;n++) kurangi(p.barang,1);
-  pesanan=pesanan.filter(a=>a!==p); koin+=p.upah; tabib.percaya=Math.min(100,tabib.percaya+PERCAYA_PESANAN);
-  percikan(npc.x,npc.y-18,1,["#ffe066","#f7c52d","#fff6dc"]); bunyi.koin(); melayang={img:GAMBAR.koin.img,t:0};
-  pengumuman(`Pesanan diantar! +${p.upah} koin`); catatHarian("pesanan"); tambahKerja("dagang",jepit(Math.round(p.upah/8),3,15)); tampilStatus();
-  ngobrol(npc.nama,[`Terima kasih! Ini ${p.upah} koin untukmu.`,`Kepercayaan warga padamu sekarang ${tabib.percaya}%. Makin dipercaya, makin besar upahmu.`],null,gbrWarga[p.siapa]);
+  for(let n=0;n<p.jumlah;n++) if(tas[p.barang]) kurangi(p.barang,1); else if(!--petiRumah[p.barang]) delete petiRumah[p.barang];
+  pesanan=pesanan.filter(a=>a!==p); koin+=p.upah-ongkos; tabib.percaya=Math.min(100,tabib.percaya+PERCAYA_PESANAN);
+  percikan(npc.x,npc.y-18,1,["#ffe066","#f7c52d","#fff6dc"]); bunyi.koin(); if(!ongkos){melayang={img:GAMBAR.koin.img,t:0}; pengumuman(`Pesanan diantar! +${p.upah} koin`)} catatHarian("pesanan"); tambahKerja("dagang",jepit(Math.round(p.upah/8),3,15)); tampilStatus();
+  if(!ongkos) ngobrol(npc.nama,[`Terima kasih! Ini ${p.upah} koin untukmu.`,`Kepercayaan warga padamu sekarang ${tabib.percaya}%. Makin dipercaya, makin besar upahmu.`],null,gbrWarga[p.siapa]);
 }
 
 // ---- Tabib desa ----
@@ -2602,6 +2757,7 @@ const jumlahBahan=nama=>[bahanDiambil.filter(n=>BAHAN[n].nama===nama).length,BAH
 const tempatPanen=Object.values(DUNIA).flatMap(d=>d.benda.filter(b=>PANEN[b.jenis]));   // b.sisa = detik sampai bisa diambil lagi
 const gambarKristal=b=>{if(GAMBAR[b.jenis+"Kosong"])b.img=GAMBAR[b.jenis+(b.sisa?"Kosong":"")].img};
 function panen(b){
+  if(tasPenuh()) return;
   const {bahan,jumlah}=PANEN[b.jenis];
   for(let i=0;i<jumlah;i++) masukTas(bahan);
   b.sisa=TUMBUH_LAGI; gambarKristal(b); if(BARANG[bahan].obat)gesekTanah();else bunyi.kena(); bunyi.ambil();
@@ -2628,7 +2784,7 @@ function gambarPos(){
   }
 }
 let tabBengkel="tempa";
-function bukaBengkel(mode){bunyi.tombol();bengkelBuka=true;tabBengkel=["racik","lapak","dapur","pesta"].includes(mode)?mode:"tempa"; tabLapak=lapak.isi.length?"dipajang":"pajang";ditekan.clear();lepasPad();$("bengkel").hidden=false;$("petunjuk").hidden=true;gambarBengkel();$("isiBengkel").scrollTop=0;$("tutupBengkel").focus()}
+function bukaBengkel(mode){bunyi.tombol();bengkelBuka=true;tabBengkel=["racik","lapak","dapur","pesta","kurir"].includes(mode)?mode:"tempa"; tabLapak=lapak.isi.length?"dipajang":"pajang";tabKurir="pesanan";ditekan.clear();lepasPad();$("bengkel").hidden=false;$("petunjuk").hidden=true;gambarBengkel();$("isiBengkel").scrollTop=0;$("tutupBengkel").focus()}
 function tutupBengkel(){bunyi.tombol();bengkelBuka=false;$("bengkel").hidden=true;$("petunjuk").hidden=false;PAK_WIRA.arah="bawah";document.activeElement?.blur();tampilStatus()}
 const biaya=r=>r.butuh.Koin?{...r.butuh,Koin:Math.round(r.butuh.Koin*(1-bonusKerja("rajin",UPAH_HEMAT)))}:r.butuh;      // upah bengkel makin murah
 const terkunci=r=>(r.tingkat||1)>tingkatKerja("rajin");
@@ -2642,9 +2798,10 @@ function tambahButuh(baris,butuh){         // daftar bahan kecil di bawah nama b
   baris.querySelector("span").append(kecil);
 }
 function gambarBengkel(pesan){
-  const tempa=tabBengkel==="tempa", mebel=tabBengkel==="perabot", racik=tabBengkel==="racik", dagang=tabBengkel==="lapak", dapur=tabBengkel==="dapur", acara=tabBengkel==="pesta", isi=$("isiBengkel"), fokus=[...isi.children].indexOf(document.activeElement), gulir=isi.scrollTop;
-  $("tabTempa").setAttribute("aria-pressed",tempa); $("tabPerabot").setAttribute("aria-pressed",mebel); $("tabProyek").setAttribute("aria-pressed",!tempa&&!mebel);
-  $("tabBengkel").hidden=racik||dagang||dapur||acara; $("tabLapak").hidden=$("bukaLapak").hidden=!dagang; $("statRacik").hidden=!racik; $("judulBengkel").textContent=dagang?"Lapakmu":racik?"Meja racik obat":dapur?"Dapur":acara?"Pesta Panen":"Bengkel Pak Wira";
+  const tempa=tabBengkel==="tempa", mebel=tabBengkel==="perabot", racik=tabBengkel==="racik", dagang=tabBengkel==="lapak", dapur=tabBengkel==="dapur", acara=tabBengkel==="pesta", kirim=tabBengkel==="kurir", naik=tabBengkel==="kendaraan", isi=$("isiBengkel"), fokus=[...isi.children].indexOf(document.activeElement), gulir=isi.scrollTop;
+  $("tabTempa").setAttribute("aria-pressed",tempa); $("tabPerabot").setAttribute("aria-pressed",mebel); $("tabProyek").setAttribute("aria-pressed",tabBengkel==="proyek"); $("tabKendaraan").setAttribute("aria-pressed",naik);
+  $("tabKurir").hidden=!kirim; for(const [id,t] of TAB_KURIR) $(id).setAttribute("aria-pressed",tabKurir===t);
+  $("tabBengkel").hidden=racik||dagang||dapur||acara||kirim; $("tabLapak").hidden=$("bukaLapak").hidden=!dagang; $("statRacik").hidden=!racik; $("judulBengkel").textContent=dagang?"Lapakmu":racik?"Meja racik obat":dapur?"Dapur":acara?"Pesta Panen":kirim?"Kurir desa":"Bengkel Pak Wira";
   if(dagang) return gambarLapak(pesan);
   if(racik) $("statRacik").textContent=teksTabib();
   let baris;
@@ -2655,6 +2812,8 @@ function gambarBengkel(pesan){
     if(perlu.length) t.querySelector("small").textContent=`Dibutuhkan ${perlu.join(" dan ")}`;
     tambahButuh(t,r.butuh); t.setAttribute("aria-disabled",!bisa); return t;
   });
+  else if(kirim) baris=barisKurir();
+  else if(naik) baris=barisKendaraan();
   else if(acara) baris=bisaDisumbang().map((n,i)=>{
     const h=hadiahPesta(n), t=barisBarang(n,`${i+1}. ${n} x${tas[n]||0}`,tas[n]?"Sumbang":"Kosong",()=>sumbangPesta(n));
     t.querySelector("small").textContent=`+${h.koin} koin, +${XP_PESTA[h.id]} XP ${PROFESI[h.id].nama}`; t.setAttribute("aria-disabled",!tas[n]||sumbanganPesta()>=MAKS_SUMBANG); return t;
@@ -2679,7 +2838,7 @@ function gambarBengkel(pesan){
     t.setAttribute("aria-disabled",!beri); return t;
   });
   isi.replaceChildren(...baris); isi.scrollTop=gulir; if(fokus>=0) (isi.children[fokus]||$("tutupBengkel")).focus({preventScroll:true});
-  $("pesanBengkel").textContent=pesan||(acara?`Mari berpesta bersama! Sumbanganmu: ${sumbanganPesta()}/${MAKS_SUMBANG}`:racik?(pasien.length?pasien.map(p=>`${WARGA_DESA[p.siapa].nama} butuh ${p.obat}.`).join(" "):"Semua warga sedang sehat. Siapkan obat untuk nanti."):dapur?"Mau masak apa hari ini?":tempa?"Mau bikin apa, Nak?":mebel?`Saya antar sampai terpasang di rumahmu. Koinmu: ${koin}`:misi.tahap!=="selesai"?"Bantu saya cari kayu dulu, Nak. Setelah itu kita bangun Pos Ronda bersama.":
+  $("pesanBengkel").textContent=pesan||(kirim?sapaKurir(baris.length):naik?`Mau jalan lebih cepat, Nak? Koinmu: ${koin}`:acara?`Mari berpesta bersama! Sumbanganmu: ${sumbanganPesta()}/${MAKS_SUMBANG}`:racik?(pasien.length?pasien.map(p=>`${WARGA_DESA[p.siapa].nama} butuh ${p.obat}.`).join(" "):"Semua warga sedang sehat. Siapkan obat untuk nanti."):dapur?"Mau masak apa hari ini?":tempa?"Mau bikin apa, Nak?":mebel?`Saya antar sampai terpasang di rumahmu. Koinmu: ${koin}`:misi.tahap!=="selesai"?"Bantu saya cari kayu dulu, Nak. Setelah itu kita bangun Pos Ronda bersama.":
     proyekJadi()?"Pos Ronda sudah jadi. Terima kasih, Nak!":`Pos Ronda sudah ${Math.floor(kemajuan()*100)}% jadi. Boleh dicicil.`);
 }
 function beliPerabot(p){
@@ -2718,6 +2877,9 @@ function istirahat(){
 $("tabTempa").onclick=()=>{tabBengkel="tempa";bunyi.tombol();gambarBengkel();$("isiBengkel").scrollTop=0};
 $("tabPerabot").onclick=()=>{tabBengkel="perabot";bunyi.tombol();gambarBengkel();$("isiBengkel").scrollTop=0};
 $("tabProyek").onclick=()=>{tabBengkel="proyek";bunyi.tombol();gambarBengkel();$("isiBengkel").scrollTop=0};
+$("tabKendaraan").onclick=()=>{tabBengkel="kendaraan";bunyi.tombol();gambarBengkel();$("isiBengkel").scrollTop=0};
+const TAB_KURIR=[["tabKirim","pesanan"],["tabTitip","jual"],["tabRumah","rumah"]];
+for(const [id,t] of TAB_KURIR) $(id).onclick=()=>{tabKurir=t;bunyi.tombol();gambarBengkel();$("isiBengkel").scrollTop=0};
 $("tutupBengkel").onclick=tutupBengkel;
 $("bengkel").onclick=e=>{if(e.target===$("bengkel"))tutupBengkel()};
 
@@ -2788,7 +2950,7 @@ function gambarBuku(){
   isi.push(el("h3",`Sedang aktif (${aktif.length})`),...(aktif.length?aktif.map(kartu):[el("p","Belum ada misi yang aktif.")]));
   if(baru.length) isi.push(el("p",`Ada misi baru dari ${baru.map(m=>m.dari.split(",")[0]).join(", ").replace(/, ([^,]*)$/," dan $1")}. Cari tanda ! di desa dan Pasar.`));
   isi.push(el("h3",`Tabib desa: ${tabib.sembuh} warga disembuhkan`),el("p",teksTabib()),...pasien.map(p=>{const o=OBAT.find(o=>o.nama===p.obat);return kartu({tahap:"cari",label:"Sakit",judul:`${WARGA_DESA[p.siapa].nama} butuh ${p.obat}`,isi:`Racik dari ${Object.entries(o.butuh).map(([n,j])=>`${j} ${n}`).join(", ")}`,dari:WARGA_DESA[p.siapa].nama,hadiah:`${upahObat(o)} koin, ${o.xp} XP tabib`})}));
-  isi.push(el("h3",`Pesanan warga (${pesanan.length})`),...(pesanan.length?pesanan.map(p=>kartu({tahap:"cari",label:`${Math.min(tas[p.barang]||0,p.jumlah)}/${p.jumlah}`,judul:`${p.jumlah} ${p.barang}`,isi:"Antar ke warga di Pasar.",dari:WARGA_DESA[p.siapa].nama,hadiah:`${p.upah} koin`})):[el("p","Belum ada pesanan.")]),el("p",teksPasar()+"."));
+  isi.push(el("h3",`Pesanan warga (${pesanan.length})`),...(pesanan.length?pesanan.map(p=>kartu({tahap:"cari",label:`${Math.min(tas[p.barang]||0,p.jumlah)}/${p.jumlah}`,judul:`${p.jumlah} ${p.barang}`,isi:"Antar ke warga di Pasar, atau titip ke kurir di dekat jalan keluar Pasar.",dari:WARGA_DESA[p.siapa].nama,hadiah:`${p.upah} koin`})):[el("p","Belum ada pesanan.")]),el("p",teksPasar()+"."));
   isi.push(el("h3",`Misi harian (${harian.filter(h=>h.beres).length}/${harian.length})`),...harian.map(kartuHarian));
   isi.push(el("h3",`Sudah selesai (${beres.length})`),...(beres.length?beres.map(kartu):[el("p","Belum ada.")]));
   $("isiBuku").replaceChildren(...isi);
@@ -2860,7 +3022,7 @@ const masukTas=n=>{tas[n]=(tas[n]||0)+1};
 function barisBarang(nama,judul,kanan,klik){
   const t=document.createElement("button"), k=document.createElement("canvas"), isi=document.createElement("span"), kecil=document.createElement("small"), b=document.createElement("b");
   t.className="barang"; k.width=k.height=16; k.getContext("2d").drawImage(IKON[nama],0,0);
-  isi.textContent=judul; kecil.textContent=efekBarang(nama); isi.append(kecil); b.textContent=kanan; t.append(k,isi,b); t.onclick=klik;
+  isi.textContent=judul; kecil.textContent=BARANG[nama]?efekBarang(nama):""; isi.append(kecil); b.textContent=kanan; t.append(k,isi,b); t.onclick=klik;
   return t;
 }
 const sudahPunya=b=>["senjata","baju"].includes(BARANG[b.nama].jenis)&&dimiliki(b.nama);      // perlengkapan cukup satu
@@ -2903,6 +3065,7 @@ function beli(n){
   const b=(tabToko==="Bibit"?BIBIT:DAGANGAN)[n]; if(!b) return;
   if(bibitTerkunci(b)) return gambarToko(`${teksKunci("tani",b.tingkat)}. Rajin bertani dan memancing, ya!`);
   if(sudahPunya(b)) return gambarToko(`Kamu sudah punya ${b.nama}.`);
+  if(dihitung(b.nama)&&!sisaTas()) return gambarToko(teksPenuh()+".");
   if(koin<b.harga) return gambarToko(misi.tahap==="selesai"?`Koinmu kurang untuk ${b.nama}.`:"Koinmu belum cukup. Coba bantu Pak Wira dulu, dia lagi cari kayu.");
   bunyi.ambil(); koin-=b.harga; masukTas(b.nama); sudahBelanja=true; if(dataBibit(b.nama)) bibitPilihan=b.nama;
   if(BARANG[b.nama].jenis==="makanan") catatHarian("belanja");
@@ -2921,7 +3084,7 @@ function gambarTas(pesan){
   $("judulTas").textContent=modePeti?"Peti penyimpanan":"Tas"; $("tutupTas").textContent=modePeti?"Tutup peti (E)":"Tutup tas"; $("tabPeti").hidden=!modePeti; $("statTas").hidden=!!modePeti;
   if(modePeti) return gambarPetiRumah(pesan);
   $("pesanTas").textContent=pesan;
-  $("statTas").replaceChildren(...[`HP ${nyawa}/${nyawaMaks()}`,`Serangan ${serangan()}`,`Pertahanan ${pertahanan()}`]
+  $("statTas").replaceChildren(...[`HP ${nyawa}/${nyawaMaks()}`,`Serangan ${serangan()}`,`Pertahanan ${pertahanan()}`,`Isi ${jumlahIsiTas()}/${kapasitasTas()}`]
     .map(t=>{const e=document.createElement("span");e.textContent=t;return e}));
   const fokus=document.activeElement?.dataset?.nama, gulir=$("isiTas").scrollTop;
   $("isiTas").replaceChildren(...Object.keys(BARANG).filter(n=>tas[n]).map(n=>{      // urutan mengikuti BARANG
@@ -2936,7 +3099,7 @@ function gambarPetiRumah(pesan){
   const simpanan=modePeti==="simpan", asal=simpanan?tas:petiRumah, isi=$("isiTas"), gulir=isi.scrollTop, fokus=[...isi.children].indexOf(document.activeElement);
   $("tabSimpan").setAttribute("aria-pressed",simpanan); $("tabAmbil").setAttribute("aria-pressed",!simpanan);
   const nama=Object.keys(BARANG).filter(n=>asal[n]);
-  $("pesanTas").textContent=pesan||(nama.length?(simpanan?"Klik barang untuk menyimpannya di peti.":"Klik barang untuk membawanya lagi."):simpanan?"Tasmu kosong.":"Petinya masih kosong.");
+  $("pesanTas").textContent=pesan||(nama.length?(simpanan?"Klik barang untuk menyimpannya di peti.":`Klik barang untuk membawanya lagi. Isi tas ${jumlahIsiTas()}/${kapasitasTas()}.`):simpanan?"Tasmu kosong.":"Petinya masih kosong.");
   isi.replaceChildren(...nama.map(n=>{
     const dipakai=simpanan&&Object.values(pakai).includes(n), t=barisBarang(n,`${n} x${asal[n]}`,dipakai?"Dipakai":simpanan?"Simpan":"Ambil",()=>pindahBarang(n));
     t.dataset.nama=n; t.setAttribute("aria-disabled",dipakai); return t;
@@ -2944,9 +3107,10 @@ function gambarPetiRumah(pesan){
   isi.scrollTop=gulir; if(fokus>=0) (isi.children[fokus]||isi.lastElementChild||$("tutupTas")).focus({preventScroll:true});
 }
 function pindahBarang(n){                // semua barang sejenis pindah sekaligus
-  const simpanan=modePeti==="simpan", [asal,tujuan]=simpanan?[tas,petiRumah]:[petiRumah,tas], j=asal[n]; if(!j) return;
+  const simpanan=modePeti==="simpan", [asal,tujuan]=simpanan?[tas,petiRumah]:[petiRumah,tas], j=simpanan||!dihitung(n)?asal[n]:Math.min(asal[n]||0,sisaTas());
+  if(!asal[n]) return; if(!j) return gambarTas(teksPenuh()+".");
   if(simpanan&&Object.values(pakai).includes(n)) return gambarTas(`${n} sedang kamu pakai. Lepas dulu lewat tas.`);
-  tujuan[n]=(tujuan[n]||0)+j; delete asal[n]; bunyi.pasang(); tampilStatus(); gambarTas(`${n} x${j} ${simpanan?"disimpan di peti":"masuk ke tas"}.`);
+  tujuan[n]=(tujuan[n]||0)+j; if(!(asal[n]-=j)) delete asal[n]; bunyi.pasang(); tampilStatus(); gambarTas(`${n} x${j} ${simpanan?"disimpan di peti":"masuk ke tas"}.`);
 }
 for(const [id,mode] of [["tabSimpan","simpan"],["tabAmbil","ambil"]]) $(id).onclick=()=>{modePeti=mode;bunyi.tombol();gambarTas();$("isiTas").scrollTop=0};
 function pakaiBarang(n){
@@ -3245,7 +3409,7 @@ function gambar(waktu){
     if(ayunan&&pemain.arah==="atas") gambarPentungan();
     if(kebal&&nyawa<nyawaMaks()) c.globalAlpha=diam.matches||(kebal*10|0)%2?.45:1;   // berkedip setelah terluka
     if(mancing&&pemain.arah==="atas") gambarPancing(waktu);
-    c.drawImage(bajuPemain()[pemain.arah][n],x-9,y-23); c.globalAlpha=1;
+    const naik=sedangNaik(); if(naik) gambarPemainNaik(naik,x,y); else c.drawImage(bajuPemain()[pemain.arah][n],x-9,y-23); c.globalAlpha=1;
     if(mancing&&pemain.arah!=="atas") gambarPancing(waktu);
     if(ayunan&&pemain.arah!=="atas") gambarPentungan();
   }});
@@ -3348,7 +3512,7 @@ const ambilData=()=>({
   level, xp, bosKalah, butoKalah, yuyuKalah, misiSari, misiKades, sumbangan:{...sumbangan}, panen:tempatPanen.map(b=>Math.ceil(b.sisa||0)), bahanDiambil:[...bahanDiambil], koinJatuh:koinJatuh.map(({x,y,n,map})=>({x,y,n,map})),
   ladang:ladang.map(p=>p&&{bibit:p.bibit,t:+p.t.toFixed(4)}), bibitPilihan, harian:harian.map(h=>({...h})), harianDilihat,
   lapak:{buka:lapak.buka,untung:lapak.untung,isi:lapak.isi.map(s=>({...s}))}, tabib:{...tabib}, kerja:{...kerja}, hari, pesta:{...pesta}, pesanan:pesanan.map(p=>({...p})), jedaPesanan:Math.round(jedaPesanan), pasien:pasien.map(p=>({...p})), jedaPasien:Math.round(jedaPasien),
-  perabot:[...punyaPerabot], petiRumah:{...petiRumah},
+  kendaraan:{punya:[...kendaraan.punya],sewa:{...kendaraan.sewa},pakai:kendaraan.pakai}, perabot:[...punyaPerabot], petiRumah:{...petiRumah},
   tas:{...tas}, pakai:{...pakai}, sudahBelanja, tahap:misi.tahap, kayuDiambil:[...kayuDiambil], petiDibuka:[...petiDibuka]
 });
 const DATA_AWAL=ambilData();            // keadaan saat game baru, dipakai untuk reset
@@ -3388,6 +3552,9 @@ function pasangData(d){
   hari=Math.floor(angka(d.hari,1,99999,1)); pesta={hari:Math.floor(angka(d.pesta?.hari,0,99999,0)),jumlah:Math.floor(angka(d.pesta?.jumlah,0,MAKS_SUMBANG,0))}; aturAcara(); pesanan=[]; jedaPesanan=angka(d.jedaPesanan,0,JEDA_PESANAN[1],20);
   for(const p of Array.isArray(d.pesanan)?d.pesanan:[]) if(p&&Number.isInteger(p.siapa)&&WARGA_DESA[p.siapa]&&BISA_DIPESAN.some(b=>b.nama===p.barang)&&Number.isInteger(p.jumlah)&&p.jumlah>0&&p.jumlah<100&&Number.isFinite(p.upah)&&pesanan.length<MAKS_PESANAN&&![...pesanan,...pasien].some(q=>q.siapa===p.siapa))
     pesanan.push({siapa:p.siapa,barang:p.barang,jumlah:p.jumlah,upah:Math.floor(jepit(p.upah,1,99999))});
+  kendaraan.punya=KENDARAAN.map(k=>k.id).filter(id=>Array.isArray(d.kendaraan?.punya)&&d.kendaraan.punya.includes(id)); kendaraan.sewa={};
+  for(const {id} of KENDARAAN){const t=d.kendaraan?.sewa?.[id]; if(Number.isFinite(t)&&t>waktuGame()&&!kendaraan.punya.includes(id)) kendaraan.sewa[id]=Math.min(t,waktuGame()+SEWA_JAM)}
+  kendaraan.pakai=KENDARAAN.some(k=>k.id===d.kendaraan?.pakai)&&bolehNaik(d.kendaraan.pakai)?d.kendaraan.pakai:null; tampilKendaraan();
   punyaPerabot.splice(0,Infinity,...PERABOT.map(p=>p.nama).filter(n=>Array.isArray(d.perabot)&&d.perabot.includes(n))); aturRumah();
   if(bosKalah&&!d.pakai) tas["Jubah Raja"]=1;                                      // simpanan lama yang sudah mengalahkan boss
   sudahBelanja=typeof d.sudahBelanja==="boolean"?d.sudahBelanja:Object.keys(d.tas||{}).length>0;
@@ -3453,7 +3620,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
 let lalu=0;
 function putaran(ms){
   const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanLadang(dt); majukanPasien(dt); majukanPesanan(dt); majukanLapak(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
+  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanLadang(dt); majukanPasien(dt); majukanPesanan(dt); majukanKendaraan(); majukanLapak(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
