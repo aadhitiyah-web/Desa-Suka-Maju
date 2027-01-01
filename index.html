@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Desa Sukamaju</title>
-<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Pemain juga bisa memancing di tepi sungai dan menjual ikannya di warung, serta bertani di ladang desa. Rumah pemain bisa dimasuki dan diisi perabot. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada empat map, yaitu desa, area hutan dan sungai, hutan dalam berisi peti harta karun, serta pesisir pantai dengan boss Yuyu Kangkang, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
+<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Pemain juga bisa memancing di tepi sungai dan menjual ikannya di warung, serta bertani di ladang desa. Rumah pemain bisa dimasuki dan diisi perabot. Pemain juga bisa menjadi tabib desa: meracik obat dan menyembuhkan warga. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada empat map, yaitu desa, area hutan dan sungai, hutan dalam berisi peti harta karun, serta pesisir pantai dengan boss Yuyu Kangkang, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -33,7 +33,7 @@ canvas{image-rendering:pixelated}
 h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #toko p{margin:0 0 12px}
 #pesanToko{min-height:2.4em}
-#dagangan,#isiTas,#isiBuku,#isiBengkel{display:grid;gap:8px;margin-bottom:12px}
+#dagangan,#isiTas,#isiBuku,#isiBengkel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
 #tas,#buku,#bengkel{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#12301f99}
 #tas .papan,#buku .papan,#bengkel .papan{width:min(520px,100%);max-height:100%;padding:22px}
 /* Judul, pesan, dan tombol tutup tetap terlihat. Hanya daftar barang yang bergulir */
@@ -42,7 +42,7 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #toko #dagangan,#tas #isiTas,#buku #isiBuku,#bengkel #isiBengkel{flex:0 1 auto;min-height:0;overflow:auto;touch-action:pan-y;align-content:start;grid-auto-rows:max-content}
 #toko{z-index:6}
 @media(max-height:450px){#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:12px 16px}#toko h2,#tas h2,#bengkel h2{display:none}#toko p,#tas p,#bengkel p{margin:0 0 4px}#pesanToko{min-height:0}#tutupToko,#tutupTas,#tutupBuku,#tutupBengkel,#tabBengkel button,#tabToko button,#tabPeti button{min-height:44px;padding:2px}#dagangan,#isiTas{margin-bottom:6px}}
-#tas p,#bengkel p{margin:0 0 10px}
+#tas p,#bengkel p{margin:0 0 10px}#statRacik{color:#a3301f}
 #statTas{display:flex;flex-wrap:wrap;gap:2px 20px;color:#a3301f}
 #pesanTas{min-height:1.2em}
 #dagangan .barang,#isiTas .barang,#isiBengkel .barang{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;padding:4px 12px 8px 8px;text-align:left;line-height:1;background:#fff6dc;color:#3a2115;box-shadow:inset 0 -5px 0 #e0c48a}
@@ -219,6 +219,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 <div id="bengkel" hidden><div class="papan" role="dialog" aria-labelledby="judulBengkel">
   <h2 id="judulBengkel">Bengkel Pak Wira</h2>
   <div id="tabBengkel"><button id="tabTempa">Buat alat</button><button id="tabPerabot">Perabot</button><button id="tabProyek">Proyek desa</button></div>
+  <p id="statRacik" hidden></p>
   <p id="pesanBengkel" aria-live="polite"></p>
   <div id="isiBengkel"></div>
   <button id="tutupBengkel">Selesai (E)</button>
@@ -248,7 +249,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 <button id="reset" aria-label="Reset Save" hidden>Reset<span> Save</span></button>
 <div id="yakin" hidden><div class="papan" role="alertdialog" aria-labelledby="judulYakin">
   <h2 id="judulYakin">Ulang dari awal?</h2>
-  <p>Level, koin, isi tas, perlengkapan, posisi, misi, ladang, serta isi rumah yang tersimpan akan dihapus. Ini tidak bisa dibatalkan.</p>
+  <p>Level, koin, isi tas, perlengkapan, posisi, misi, ladang, kemajuan tabib, serta isi rumah yang tersimpan akan dihapus. Ini tidak bisa dibatalkan.</p>
   <button id="batalReset">Batal</button>
   <button id="yaReset">Ya, hapus</button>
 </div></div>
@@ -331,6 +332,30 @@ const RESEP = [
   {nama:"Zirah Cangkang", butuh:{"Cangkang Keras":8, "Mutiara Laut":3, "Koin":350}},
   {nama:"Pedang Samudra", butuh:{"Trisula Karang":1, "Capit Raksasa":1, "Mutiara Laut":6, "Koin":600}}
 ];
+// ---- Tabib desa ----
+// Resep di Meja Racik. tingkat = tingkat tabib minimal, sembuh = HP kalau diminum sendiri, upah & xp = dari warga yang disembuhkan
+const OBAT = [
+  {nama:"Jamu Pegal Linu",      butuh:{"Jahe Merah":2, "Padi":1},         tingkat:1, sembuh:70,  upah:40,  xp:10, keluhan:"Aduh, pinggang dan kaki saya pegal sekali. Jalan saja susah."},
+  {nama:"Ramuan Penurun Panas", butuh:{"Daun Sirih":2, "Kangkung":1},     tingkat:1, sembuh:60,  upah:35,  xp:10, keluhan:"Badan saya panas dari semalam, kepala juga pusing."},
+  {nama:"Obat Luka",            butuh:{"Daun Sirih":2, "Ikan Nila":1},    tingkat:1, sembuh:80,  upah:40,  xp:10, keluhan:"Tangan saya tergores waktu kerja. Perih sekali!"},
+  {nama:"Jamu Masuk Angin",     butuh:{"Jahe Merah":2, "Cabai":1},        tingkat:2, sembuh:110, upah:75,  xp:16, keluhan:"Perut saya kembung dan badan meriang. Sepertinya masuk angin."},
+  {nama:"Sirup Batuk Madu",     butuh:{"Jahe Merah":2, "Madu Hutan":1},   tingkat:3, sembuh:140, upah:100, xp:22, keluhan:"Uhuk, uhuk! Batuk saya tidak berhenti dari kemarin."},
+  {nama:"Sup Gabus Pemulih",    butuh:{"Ikan Gabus":1, "Jamur Hutan":1, "Daun Sirih":1}, tingkat:3, sembuh:180, upah:120, xp:25, keluhan:"Badan saya lemas terus. Makan pun tidak berselera."}
+];
+const TINGKAT_TABIB = [          // xp = XP tabib yang dibutuhkan untuk sampai di tingkat ini
+  {nama:"Tabib Pemula", xp:0}, {nama:"Tabib Desa", xp:30}, {nama:"Tabib Andal", xp:80}, {nama:"Dokter Desa", xp:160}
+];
+const JEDA_SAKIT = [60,120];     // berapa detik (acak) sampai ada warga lain yang sakit
+const MAKS_PASIEN = 2;           // paling banyak berapa warga sakit bersamaan
+const TAMBAH_PERCAYA = 8;        // kepercayaan warga (%) tiap kali menyembuhkan. Di 100% upahmu jadi 2x lipat
+// Warga yang bisa jatuh sakit. sehat = obrolan kalau sedang sehat
+const WARGA_DESA = [
+  {nama:"Mbah Minah", x:100, y:308, arah:"bawah", sehat:["Dulu Mbah yang meracik jamu di desa ini. Sekarang giliranmu, Nak.","Jahe Merah dan Daun Sirih tumbuh liar di hutan. Petik secukupnya, nanti tumbuh lagi."]},
+  {nama:"Pak Joko",   x:600, y:204, arah:"bawah", sehat:["Padi tumbuh lebih cepat kalau hujan turun.","Habis mencangkul begini paling enak minum jamu."]},
+  {nama:"Ujang",      x:180, y:304, arah:"bawah", sehat:["Kak, ayo main bola! Aku jadi kipernya.","Aku kalau besar mau jadi dokter juga!"]},
+  {nama:"Bu Wati",    x:384, y:146, arah:"bawah", sehat:["Masakan Bu Sari memang juara. Aku beli tiap pagi.","Tenang rasanya ada tabib di desa ini."]}
+];
+
 // ---- Rumah pemain ----
 const JAM_BANGUN = 6;            // tidur di kasur = bangun jam segini
 // Perabot yang dijual Pak Wira. Begitu dibeli langsung terpasang di rumah. taruh = letaknya di ruangan: [x, y] dari pojok kiri atas
@@ -346,6 +371,8 @@ const PERABOT = [
 const PROYEK = {nama:"Pos Ronda", butuh:{"Kayu Keras":10, "Batu Kali":8, "Kristal Hutan":2, "Koin":100}, xp:80};
 // Benda di hutan yang bisa diambil bahannya dengan E
 const PANEN = {
+  jahe:    {bahan:"Jahe Merah",    jumlah:2},
+  sirih:   {bahan:"Daun Sirih",    jumlah:2},
   batang:  {bahan:"Kayu Keras",    jumlah:2},
   tunggul: {bahan:"Kayu Keras",    jumlah:2},
   batu:    {bahan:"Batu Kali",     jumlah:2},
@@ -464,6 +491,9 @@ const BARANG = {
   "Nasi Liwet":     {jenis:"makanan", sembuh:90},
   "Pecel Lele":     {jenis:"makanan", sembuh:130},
   "Nasi Goreng Pedas": {jenis:"makanan", sembuh:160},
+  // Bahan dan hasil Meja Racik (obatnya ditambahkan dari OBAT di bawah)
+  "Jahe Merah":     {jenis:"bahan", obat:true, asal:"Dari tanaman jahe di hutan"},
+  "Daun Sirih":     {jenis:"bahan", obat:true, asal:"Dari tanaman sirih di hutan"},
   // Hasil memancing. jual = harga di warung, peluang = makin besar makin sering didapat
   "Ikan Nila":      {jenis:"ikan", jual:3,  peluang:40},
   "Ikan Lele":      {jenis:"ikan", jual:4,  peluang:30},
@@ -487,6 +517,7 @@ const MISI_HARIAN = [
   {jenis:"panen",    teks:"Petik {n} hasil panen",         tempat:"Di ladang timur desa",            jumlah:[3,6], koin:50, xp:20},
   {jenis:"masak",    teks:"Minta Bu Sari memasak {n} makanan", tempat:"Di warung, tab Panen",        jumlah:[1,2], koin:60, xp:25},
   {jenis:"belanja",  teks:"Beli {n} makanan",              tempat:"Di warung, tab Belanja",          jumlah:[2,3], koin:30, xp:10},
+  {jenis:"racik",    teks:"Racik {n} obat",                tempat:"Di meja racik dekat warung",      jumlah:[1,3], koin:50, xp:20},
   {jenis:"kristal",  teks:"Kumpulkan {n} Kristal Hutan",   tempat:"Di Hutan Dalam",                  jumlah:[2,3], koin:90, xp:40, level:5},
   {jenis:"mutiara",  teks:"Kumpulkan {n} Mutiara Laut",    tempat:"Di Pesisir Karang",               jumlah:[2,3], koin:150, xp:70, level:9}
 ];
@@ -532,6 +563,8 @@ const DAGANGAN = [               // barang di warung: nama (harus ada di BARANG)
   {nama:"Pedang Besi",   harga:120},
   {nama:"Zirah Besi",    harga:100}
 ];
+
+for(const o of OBAT) BARANG[o.nama]={jenis:"makanan", sembuh:o.sembuh};      // obat juga bisa diminum sendiri
 
 /* =====================================================================
    2. PETA  (dunia dibagi jadi kotak-kotak 16x16 piksel)
@@ -584,9 +617,10 @@ taruh("bata",346,284); taruh("sumur",120,100); taruh("bendera",284,96);
 taruh("gawang",144,338); taruh("gawang",304,338);
 for(const [x,y] of [[4,0],[96,4],[120,8],[262,10],[330,8],[412,120],[412,270],[430,330],[392,360],[536,40],[540,130],[534,262],[552,350]]) taruh("kelapa",x,y);
 for(const [x,y] of [[280,20],[444,20],[4,168],[28,176],[250,150],[76,236],[340,370],[420,394],[230,406]]) taruh("mangga",x,y);
-for(const [x,y] of [[100,160],[272,160],[121,296],[326,236],[452,90],[280,410],[121,404]]) taruh("pisang",x,y);
+for(const [x,y] of [[100,160],[158,160],[121,296],[326,236],[452,90],[280,410],[121,404]]) taruh("pisang",x,y);
 for(const [x,y] of [[140,110],[232,110],[90,118],[92,358],[240,240],[190,240]]) taruh("bunga",x,y);
 taruhPagar();
+taruh("mejaRacik",280,172);                          // meja racik obat di kiri warung, di sebelah Bu Sari
 taruh("mading",264,236);                              // papan pengumuman di tepi lapangan
 taruh("papanTani",564,179); taruh("sawahan",621,112);   // papan dan orang-orangan sawah di ladang
 taruh("papanKanan",662,179);                         // papan petunjuk di ujung jalan keluar
@@ -613,6 +647,8 @@ taruhPagar();
 taruh("papanKiri",14,179);
 taruh("api",522,158);                                // perkemahan di pinggir jalan
 for(const [x,y] of [[490,170],[550,170],[520,188]]) taruh("batang",x,y);
+for(const [x,y] of [[108,98],[150,246],[474,256],[620,282]]) taruh("jahe",x,y);      // bahan obat untuk Meja Racik
+for(const [x,y] of [[214,104],[60,246],[288,244],[576,246]]) taruh("sirih",x,y);
 for(const [x,y] of [[140,44],[186,92],[478,330],[634,336],[330,186],[430,250],[520,410],[548,132],[600,134]]) taruh("batu",x,y);
 for(const [x,y] of [[150,78],[124,98],[198,70],[470,300],[640,300],[626,180],[90,196],[300,196]]) taruh("jamur",x,y);
 for(const [x,y] of [[120,60],[620,140],[604,176],[490,284]]) taruh("bunga",x,y);
@@ -777,6 +813,8 @@ function orang(dir,langkah,w){
       g(k,4,1,10,3);g(k,3,3,2,9);g(k,13,3,2,9);g(k,4,10,10,4);if(dir==="atas")g(k,4,3,10,9);if(dir==="kanan"){g(k,4,3,5,9)}if(dir!=="atas")g(w.kulit,dir==="kanan"?9:6,9,dir==="kanan"?4:6,1);
       g(w.celana,4,17,10,5);for(let x=5;x<14;x+=3)g(w.corak,x,19,1,2);
     }
+    else if(w.caping){g("#c99f48",1,4+t,16,1);g("#e6c46e",2,3+t,14,1);g("#e6c46e",4,2+t,10,1);g("#f6e3a0",6,1+t,6,1)}      // topi petani
+    else if(w.polos){g(w.rambut,4,2+t,10,3);g(w.rambut,3,3+t,1,4);g(w.rambut,14,3+t,1,4);g(w.rambut,6,1+t,7,1)}              // tanpa topi
     else{g(w.rambut,4,3+t,10,2);g("#2d3047",4,1+t,10,3);g("#4c5272",5,1+t,8,1)}
   });
 }
@@ -800,6 +838,13 @@ const gbrPemain={                       // penampilan pemain mengikuti baju yang
 const gbrWira=setOrang({kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#3b2a25",baju:"#f08028",bajuGelap:"#c25c1b",celana:"#5b6470",sepatu:"#6b4426",helm:1,rompi:1,kumis:1});
 const gbrSari=setOrang({kulit:"#d99a6c",kulitGelap:"#b87850",rambut:"#8d4f9e",baju:"#b47cc4",bajuGelap:"#8d4f9e",celana:"#7a4826",sepatu:"#3a2a25",kerudung:"#8d4f9e",corak:"#f2c14e"});
 const gbrHasan=setOrang({kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#8a8a8a",baju:"#f1e6cb",bajuGelap:"#c9b88e",celana:"#3b3f52",sepatu:"#2b1a17",kumis:1});
+const warnaWarga=[                       // urutannya sama dengan WARGA_DESA
+  {kulit:"#c98d62",kulitGelap:"#a06c48",rambut:"#3d8d8a",baju:"#5fb5ae",bajuGelap:"#3d8d8a",celana:"#5b3a6b",sepatu:"#3a2a25",kerudung:"#3d8d8a",corak:"#f2c14e"},
+  {kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#3b2a25",baju:"#6f9f4a",bajuGelap:"#4f7a35",celana:"#5b4a3a",sepatu:"#3a2a25",caping:1,kumis:1},
+  {kulit:"#d99a6c",kulitGelap:"#b87850",rambut:"#2b1f1d",baju:"#f2c14e",bajuGelap:"#d1951c",celana:"#3f6fb5",sepatu:"#f4f4f4",polos:1},
+  {kulit:"#d99a6c",kulitGelap:"#b87850",rambut:"#d86a8a",baju:"#f09ab0",bajuGelap:"#d86a8a",celana:"#39508f",sepatu:"#3a2a25",kerudung:"#d86a8a",corak:"#fff6dc"}
+];
+const gbrWarga=warnaWarga.map(setOrang), gbrSakit=warnaWarga.map(w=>setOrang({...w,kulit:"#c9cf9a",kulitGelap:"#9aa56e"}));   // pucat kalau sakit
 
 function pohonBulat(g,cx,cy,r){
   for(const [dx,dy,q,w] of [[0,0,r,"#21603a"],[-1,-2,r-2,"#35824a"],[-3,-5,r-6,"#55a552"]])
@@ -849,6 +894,15 @@ const GAMBAR={
   rumahA:{kaca:[[15,37,3,8],[20,37,3,8],[45,37,3,8],[50,37,3,8]],cahaya:[[19,42,24],[49,42,24]],padat:[4,12,60,45],img:rumah("#f3dca6","#d1b176",GENTENG)},
   rumahPemain:{kaca:[[15,37,3,8],[20,37,3,8],[45,37,3,8],[50,37,3,8]],cahaya:[[19,42,24],[49,42,24]],padat:[4,12,60,45],img:rumah("#fbf0d2","#dcc597",BIRU)},
   papanRumah:{padat:[14,20,5,6],img:papanKayu("RUMAH",true)},
+  mejaRacik:{padat:[2,16,32,15],img:buat(36,32,g=>{
+    g("#6b3f22",3,20,3,11);g("#6b3f22",30,20,3,11);g("#8f5a2f",2,18,32,7);g("#c98a45",1,13,34,6);g("#e0a765",1,13,34,1);g("#a3301f",14,19,8,6);g("#fff6dc",17,20,2,4);g("#fff6dc",16,21,4,2);
+    g("#8d8f94",5,9,9,5);g("#b9bcbc",5,9,9,1);g("#5d6069",7,10,5,1);g("#c98a45",11,4,2,6);                       // lumpang dan alu
+    for(const [x,w,k] of [[17,"#4cae4a","#a8f07a"],[22,"#d8402f","#ff9a86"],[27,"#e0ae33","#fff3b0"]]){g("#dcecf2",x+1,5,2,2);g(w,x,7,4,6);g(k,x,7,1,5)}
+  })},
+  jahe:{img:buat(20,20,g=>{for(const [x,y,h] of [[5,4,10],[9,1,13],[13,3,11]]){g("#3f8a3a",x,y,2,h);for(let i=0;i<h-3;i+=3){g("#7cc458",x-3,y+i+1,3,2);g("#4f9f45",x+2,y+i,3,2)}}g("#d8765a",4,15,12,3);g("#f0a080",5,15,4,1);g("#b5533a",7,18,7,1)})},
+  jaheKosong:{img:buat(20,20,g=>{g("#4f9f45",8,13,2,3);g("#7cc458",6,13,2,1);g("#6b4426",5,16,10,2)})},
+  sirih:{img:buat(20,20,g=>{g("#8a5228",9,1,2,18);const d=(x,y)=>{g("#2f8a3c",x,y,7,4);g("#2f8a3c",x+1,y+4,5,1);g("#2f8a3c",x+2,y+5,3,1);g("#6cc055",x,y,6,2);g("#b8e88a",x+3,y+1,1,4)};d(2,2);d(11,4);d(2,9);d(11,12)})},
+  sirihKosong:{img:buat(20,20,g=>{g("#8a5228",9,6,2,13);g("#6cc055",11,9,3,2);g("#2f8a3c",6,13,3,2)})},
   // ---- Isi rumah ----
   kasur:{padat:[0,8,30,40],img:gbrKasur(false)},
   kasurIsi:{img:gbrKasur(true)},
@@ -1138,8 +1192,10 @@ function aturRumah(){
 const WARGA=[
   {jenis:"wira", npc:PAK_WIRA,    gbr:gbrWira,  bicara:()=>bicaraWira(),  ada:()=>misi.tahap==="belum"||misi.kayu>=JUMLAH_KAYU||bisaMenyumbang()},
   {jenis:"sari", npc:BU_SARI,     gbr:gbrSari,  bicara:()=>bicaraSari(),  ada:()=>misiSari==="belum"||(misiSari==="cari"&&bahanDiambil.length>=BAHAN.length)},
-  {jenis:"kades",npc:KEPALA_DESA, gbr:gbrHasan, bicara:()=>bicaraKades(), ada:()=>misiKades==="belum"||(misiKades==="cari"&&butoKalah)}
+  {jenis:"kades",npc:KEPALA_DESA, gbr:gbrHasan, bicara:()=>bicaraKades(), ada:()=>misiKades==="belum"||(misiKades==="cari"&&butoKalah)},
+  ...WARGA_DESA.map((npc,i)=>({jenis:"warga",npc,gbr:gbrWarga[i],bicara:()=>bicaraWarga(i),ada:()=>false,sakit:()=>pasien.find(p=>p.siapa===i)}))
 ];
+let pasien=[];                          // warga yang sedang sakit: {siapa: nomor WARGA_DESA, obat: nama obatnya}
 for(const {npc} of WARGA) DUNIA.desa.penghalang.push([npc.x-6,npc.y-6,12,7]);
 // Ganti map yang sedang dimainkan
 let partikel=[], angkaTerbang=[], gelembung=[];              // efek yang sedang tampil, lihat bagian 7a
@@ -1437,7 +1493,7 @@ function prosesTidur(){
   if(!pindah.sudah&&pindah.t>=LAMA_TIDUR/2){            // layar gelap: lompat ke pagi
     pindah.sudah=true;
     const sampai=j=>(j-jam+24)%24||24, lama=sampai(JAM_BANGUN), detik=lama*PANJANG_HARI/24, gantiMisi=sampai(JAM_MISI_BARU)<=lama;
-    jam=JAM_BANGUN; nyawa=nyawaMaks(); majukanPanen(detik); jedaKabar=1; majukanLadang(detik);   // ladang dan bahan hutan ikut tumbuh semalaman
+    jam=JAM_BANGUN; nyawa=nyawaMaks(); majukanPanen(detik); jedaKabar=1; jedaPasien-=detik; majukanLadang(detik);   // ladang dan bahan hutan ikut tumbuh semalaman
     antrePesan=[]; lamaNama=0; pengumuman("Selamat pagi! HP-mu penuh lagi"); if(gantiMisi) hariBaru();
     if(ladang.some(p=>p&&p.t>=1)) antrePesan.push("Ada tanaman yang siap dipanen");
     tampilStatus();
@@ -1749,7 +1805,16 @@ const pedang=(bilah,kilau,gagang,pelindung)=>buat(16,16,g=>{for(let i=0;i<9;i++)
 const zirah=(a,b,d)=>buat(16,16,g=>{g(b,2,3,12,4);g(a,4,2,8,12);g(b,4,11,8,3);g(d,5,3,2,7);g(GARIS,7,2,2,2)});
 const kantong=(warna,daun)=>buat(16,16,g=>{g("#d8b878",3,4,10,11);g("#f0d9a4",4,5,3,9);g("#b08a4c",3,13,10,2);g("#b08a4c",4,2,8,3);g(warna,6,8,5,4);g(daun,8,6,1,3);g(daun,9,6,2,1)});
 const piring=(isi,kilau,hias)=>buat(16,16,g=>{g("#fff6dc",1,9,14,4);g("#d3cfb9",3,13,10,2);g(isi,3,5,10,5);g(isi,5,3,6,3);g(kilau,5,4,4,2);hias(g)});
+const gelas=(isi,kilau)=>buat(16,16,g=>{g("#dcecf2",3,3,10,12);g(isi,4,5,8,9);g(kilau,4,5,2,8);g("#7cc458",10,1,4,3);g("#4cae4a",12,2,2,3)});      // jamu dalam gelas
 const IKON={
+  "Jahe Merah":buat(16,16,g=>{g("#d8765a",2,7,12,5);g("#d8765a",4,4,4,4);g("#d8765a",9,10,4,4);g("#f0a080",3,7,6,2);g("#f0a080",5,4,2,2);g("#b5533a",7,9,1,2);g("#b5533a",11,8,1,2)}),
+  "Daun Sirih":buat(16,16,g=>{g("#2f8a3c",2,3,12,6);g("#2f8a3c",3,9,10,2);g("#2f8a3c",5,11,6,2);g("#2f8a3c",7,13,2,2);g("#6cc055",3,3,5,5);g("#b8e88a",8,2,1,11)}),
+  "Jamu Pegal Linu":gelas("#c98a45","#f0c080"),
+  "Ramuan Penurun Panas":gelas("#5fae8a","#b0e8cc"),
+  "Obat Luka":buat(16,16,g=>{g("#fff6dc",3,6,10,9);g("#d3cfb9",3,13,10,2);g("#8a5228",4,3,8,3);g("#d8402f",7,8,2,5);g("#d8402f",5,9,6,2)}),
+  "Jamu Masuk Angin":gelas("#e0702a","#ffb070"),
+  "Sirup Batuk Madu":gelas("#e0a020","#ffe080"),
+  "Sup Gabus Pemulih":piring("#e8d8a0","#fff3c8",g=>{g("#7d8a94",5,5,6,2);g("#4cae4a",3,7,2,1);g("#4cae4a",11,7,2,1);g("#d8402f",8,8,2,1)}),
   "Pot Tanaman":buat(16,16,g=>{g("#b5533a",5,10,6,5);g("#d8765a",4,9,8,2);for(const [x,y] of [[6,1],[2,4],[9,4],[6,5]]){g("#2f7d3c",x,y,4,4);g("#6cc055",x,y,3,2)}}),
   "Karpet Merah":buat(16,16,g=>{g("#f2d9a0",1,3,14,10);g("#b8352c",2,3,12,10);g("#f2c14e",4,5,8,6);g("#a52a26",5,6,6,4);g("#f2c14e",7,7,2,2)}),
   "Meja Kayu":buat(16,16,g=>{g("#c98a45",1,5,14,4);g("#e0a765",1,5,14,1);g("#8f5a2f",1,9,14,1);g("#6b3f22",2,10,2,5);g("#6b3f22",12,10,2,5);g("#fff6dc",6,2,4,3)}),
@@ -1862,6 +1927,7 @@ function sasaran(){
   for(const b of benda)if(PANEN[b.jenis]&&!b.sisa)daftar.push({jenis:"panen",x:b.x+b.img.width/2,y:b.y+b.img.height-2,atas:b.y-16,benda:b});
   if(mapAktif==="desa"&&proyekJadi())daftar.push({jenis:"pos",x:396,y:320,atas:244});
   for(const b of benda)if(b.jenis==="kasur"||b.jenis==="petiRumah")daftar.push({jenis:b.jenis,x:jepit(pemain.x,b.x,b.x+b.img.width),y:jepit(pemain.y,b.y+18,b.y+b.img.height),atas:b.y-16,tengah:b.x+b.img.width/2});
+  for(const b of benda)if(b.jenis==="mejaRacik")daftar.push({jenis:"racik",x:b.x+18,y:b.y+36,atas:b.y-16});
   for(const b of benda)if(b.jenis==="mading")daftar.push({jenis:"mading",x:b.x+21,y:b.y+38,atas:b.y-16});
   if(mapAktif==="desa")PETAK.forEach(([kx,ky],i)=>{const x=kx*K+8,y=ky*K+10;if(Math.hypot(pemain.x-x,pemain.y-y)<17)daftar.push({jenis:"petak",x,y,atas:y-34,nomor:i})});
   let pilih=null,dekat=JARAK_NGOBROL;
@@ -1875,6 +1941,7 @@ function aksi(){
     const s=sasaran();
     if(s?.warga) s.warga.bicara();
     else if(s?.jenis==="panen") panen(s.benda);
+    else if(s?.jenis==="racik") bukaBengkel("racik");
     else if(s?.jenis==="kasur") tidur();
     else if(s?.jenis==="petiRumah") bukaTas("simpan");
     else if(s?.jenis==="papanRumah") ngobrol("Rumahmu",["Ini rumahmu. Jalan saja ke arah pintunya untuk masuk.","Di dalam ada kasur untuk tidur dan peti penyimpanan. Perabot bisa dibeli dari Pak Wira, di tab Perabot."]);
@@ -2026,6 +2093,51 @@ function urutkanLadang(urut,t){
   });
 }
 
+// ---- Tabib desa ----
+const tabib={xp:0, percaya:0, sembuh:0};         // XP tabib, kepercayaan warga (0-100), jumlah warga yang disembuhkan
+let jedaPasien=40;                                // detik sampai warga berikutnya sakit
+const tingkatTabib=()=>TINGKAT_TABIB.filter(t=>tabib.xp>=t.xp).length;
+const upahObat=o=>Math.round(o.upah*(1+tabib.percaya/100));
+function teksTabib(){
+  const n=tingkatTabib(), lanjut=TINGKAT_TABIB[n];
+  return `${TINGKAT_TABIB[n-1].nama} | XP ${tabib.xp}${lanjut?`/${lanjut.xp}`:" (Maks)"} | Kepercayaan ${tabib.percaya}%`;
+}
+function majukanPasien(dt){
+  if(!bermain||pasien.length>=MAKS_PASIEN||(jedaPasien-=dt)>0) return;
+  jedaPasien=acakAntara(JEDA_SAKIT);
+  const siapa=pilih(WARGA_DESA.map((_,i)=>i).filter(i=>!pasien.some(p=>p.siapa===i)));
+  const obat=pilih(OBAT.filter(o=>o.tingkat<=tingkatTabib()&&!pasien.some(p=>p.obat===o.nama))).nama;
+  pasien.push({siapa,obat}); if(bengkelBuka) gambarBengkel(); if(bukuBuka) gambarBuku();
+  const pesan=`${WARGA_DESA[siapa].nama} sakit dan butuh obat`; if(lamaNama>0) antrePesan.push(pesan); else pengumuman(pesan);
+  tampilStatus();
+}
+function racikObat(r){
+  if(tingkatTabib()<r.tingkat) return gambarBengkel(`Resep ini terbuka di tingkat ${TINGKAT_TABIB[r.tingkat-1].nama}. Sembuhkan warga dulu.`);
+  const kurang=Object.entries(r.butuh).filter(([n,j])=>jumlahPunya(n)<j).map(([n,j])=>`${n} ${j-jumlahPunya(n)}`);
+  if(kurang.length) return gambarBengkel(`Masih kurang: ${kurang.join(", ")}.`);
+  for(const [n,j] of Object.entries(r.butuh)) kurangi(n,j);
+  masukTas(r.nama); bunyi.minum(); bunyi.pasang(); catatHarian("racik"); tampilStatus();
+  const untuk=pasien.find(p=>p.obat===r.nama); gambarBengkel(`${r.nama} jadi! ${untuk?`Antarkan ke ${WARGA_DESA[untuk.siapa].nama}.`:"Simpan untuk warga yang sakit."}`);
+}
+function bicaraWarga(i){
+  const npc=WARGA_DESA[i], p=pasien.find(p=>p.siapa===i); berhadapan(npc);
+  if(!p) return ngobrol(npc.nama,[pilih(npc.sehat)],null,gbrWarga[i]);
+  const o=OBAT.find(o=>o.nama===p.obat);
+  if(!tas[o.nama]) return ngobrol(npc.nama,[o.keluhan,`Tolong carikan ${o.nama}, ya. Bisa diracik di meja sebelah kiri warung, dekat Bu Sari.`],null,gbrSakit[i]);
+  ngobrol(npc.nama,[o.keluhan,`Wah, kamu membawa ${o.nama}! Saya minum sekarang, ya.`],()=>sembuhkan(p,o),gbrSakit[i]);
+}
+function sembuhkan(p,o){
+  const npc=WARGA_DESA[p.siapa], upah=upahObat(o), dulu=tingkatTabib();
+  kurangi(o.nama,1); pasien=pasien.filter(a=>a!==p); jedaPasien=Math.max(jedaPasien,JEDA_SAKIT[0]/2);
+  koin+=upah; tabib.xp+=o.xp; tabib.percaya=Math.min(100,tabib.percaya+TAMBAH_PERCAYA); tabib.sembuh++;
+  for(const arah of [-1,1]) percikan(npc.x,npc.y-18,arah,["#ff8aa0","#e0304a","#ffffff"]);
+  bunyi.koin(); melayang={img:GAMBAR.koin.img,t:0};
+  pengumuman(`${npc.nama} sembuh! +${upah} koin, +${o.xp} XP tabib`);
+  if(tingkatTabib()>dulu){bunyi.naik(); pengumuman(`Kamu sekarang ${TINGKAT_TABIB[dulu].nama}!${OBAT.some(a=>a.tingkat===dulu+1)?" Resep baru terbuka":""}`)}
+  tampilStatus();
+  ngobrol(npc.nama,[`Badan saya langsung enak! Terima kasih, ini ${upah} koin untukmu.`,tabib.percaya>=100?"Seluruh desa percaya padamu!":`Kepercayaan warga padamu naik jadi ${tabib.percaya}%. Makin dipercaya, makin besar upahmu.`],null,gbrWarga[p.siapa]);
+}
+
 // ---- Misi Bu Sari & Kepala Desa. Tahapnya sama: belum -> cari -> selesai ----
 let misiSari="belum", misiKades="belum";
 const bahanDiambil=[];                  // nomor bahan obat yang sudah diambil
@@ -2062,8 +2174,8 @@ const gambarKristal=b=>{if(GAMBAR[b.jenis+"Kosong"])b.img=GAMBAR[b.jenis+(b.sisa
 function panen(b){
   const {bahan,jumlah}=PANEN[b.jenis];
   for(let i=0;i<jumlah;i++) masukTas(bahan);
-  b.sisa=TUMBUH_LAGI; gambarKristal(b); bunyi.kena(); bunyi.ambil();
-  const warna=b.jenis==="karang"?["#ffb3bd","#f0627a","#c8354a"]:b.jenis==="kerang"?["#fffdf5","#f7c9d4","#a68cc4"]:b.jenis==="kristal"?["#dfe6ff","#8fa6ff","#5b6fd8"]:b.jenis==="batu"?["#b9bcbc","#8d8f94","#676a73"]:["#f0cf94","#b57a42","#8f5a2f"];
+  b.sisa=TUMBUH_LAGI; gambarKristal(b); if(BARANG[bahan].obat)gesekTanah();else bunyi.kena(); bunyi.ambil();
+  const warna=b.jenis==="karang"?["#ffb3bd","#f0627a","#c8354a"]:b.jenis==="kerang"?["#fffdf5","#f7c9d4","#a68cc4"]:b.jenis==="kristal"?["#dfe6ff","#8fa6ff","#5b6fd8"]:["jahe","sirih"].includes(b.jenis)?["#b8e88a","#6cc055","#2f8a3c"]:b.jenis==="batu"?["#b9bcbc","#8d8f94","#676a73"]:["#f0cf94","#b57a42","#8f5a2f"];
   for(const arah of [-1,1]) percikan(b.x+b.img.width/2,b.y+6,arah,warna);
   melayang={img:IKON[bahan],t:0}; pengumuman(`${bahan} +${jumlah}`);
   catatHarian({"Kayu Keras":"kayu","Batu Kali":"batu","Kristal Hutan":"kristal","Mutiara Laut":"mutiara"}[bahan],jumlah); tampilStatus();
@@ -2086,20 +2198,33 @@ function gambarPos(){
   }
 }
 let tabBengkel="tempa";
-function bukaBengkel(){bunyi.tombol();bengkelBuka=true;tabBengkel="tempa";ditekan.clear();lepasPad();$("bengkel").hidden=false;$("petunjuk").hidden=true;gambarBengkel();$("isiBengkel").scrollTop=0;$("tutupBengkel").focus()}
+function bukaBengkel(mode){bunyi.tombol();bengkelBuka=true;tabBengkel=mode==="racik"?"racik":"tempa";ditekan.clear();lepasPad();$("bengkel").hidden=false;$("petunjuk").hidden=true;gambarBengkel();$("isiBengkel").scrollTop=0;$("tutupBengkel").focus()}
 function tutupBengkel(){bunyi.tombol();bengkelBuka=false;$("bengkel").hidden=true;$("petunjuk").hidden=false;PAK_WIRA.arah="bawah";document.activeElement?.blur();tampilStatus()}
 const bisaBuat=r=>!dimiliki(r.nama)&&Object.entries(r.butuh).every(([n,j])=>jumlahPunya(n)>=j);
+function tambahButuh(baris,butuh){         // daftar bahan kecil di bawah nama barang
+  const kecil=document.createElement("small");
+  for(const [n,j] of Object.entries(butuh)){
+    const e=document.createElement("span"), cukup=jumlahPunya(n)>=j;
+    e.className="bahan "+(cukup?"cukup":"kurang"); e.textContent=`${n} ${Math.min(jumlahPunya(n),j)}/${j}`; kecil.append(e," ");
+  }
+  baris.querySelector("span").append(kecil);
+}
 function gambarBengkel(pesan){
-  const tempa=tabBengkel==="tempa", mebel=tabBengkel==="perabot", isi=$("isiBengkel"), fokus=[...isi.children].indexOf(document.activeElement), gulir=isi.scrollTop;
+  const tempa=tabBengkel==="tempa", mebel=tabBengkel==="perabot", racik=tabBengkel==="racik", isi=$("isiBengkel"), fokus=[...isi.children].indexOf(document.activeElement), gulir=isi.scrollTop;
   $("tabTempa").setAttribute("aria-pressed",tempa); $("tabPerabot").setAttribute("aria-pressed",mebel); $("tabProyek").setAttribute("aria-pressed",!tempa&&!mebel);
+  $("tabBengkel").hidden=racik; $("statRacik").hidden=!racik; $("judulBengkel").textContent=racik?"Meja racik obat":"Bengkel Pak Wira";
+  if(racik) $("statRacik").textContent=teksTabib();
   let baris;
-  if(tempa) baris=RESEP.map((r,i)=>{
-    const t=barisBarang(r.nama,`${i+1}. ${r.nama}`,dimiliki(r.nama)?"Punya":bisaBuat(r)?"Buat":"Kurang",()=>buatAlat(r)), kecil=document.createElement("small");
-    for(const [n,j] of Object.entries(r.butuh)){
-      const e=document.createElement("span"), cukup=jumlahPunya(n)>=j;
-      e.className="bahan "+(cukup?"cukup":"kurang"); e.textContent=`${n} ${Math.min(jumlahPunya(n),j)}/${j}`; kecil.append(e," ");
-    }
-    t.querySelector("span").append(kecil); t.setAttribute("aria-disabled",!bisaBuat(r)); return t;
+  if(racik) baris=OBAT.map((r,i)=>{
+    const buka=tingkatTabib()>=r.tingkat, perlu=pasien.filter(p=>p.obat===r.nama).map(p=>WARGA_DESA[p.siapa].nama), bisa=buka&&Object.entries(r.butuh).every(([n,j])=>jumlahPunya(n)>=j);
+    const t=barisBarang(r.nama,`${i+1}. ${r.nama}${tas[r.nama]?` (punya ${tas[r.nama]})`:""}`,!buka?"Terkunci":bisa?"Racik":"Kurang",()=>racikObat(r));
+    if(!buka) t.querySelector("small").textContent=`Terbuka di tingkat ${TINGKAT_TABIB[r.tingkat-1].nama}`;
+    if(perlu.length) t.querySelector("small").textContent=`Dibutuhkan ${perlu.join(" dan ")}`;
+    tambahButuh(t,r.butuh); t.setAttribute("aria-disabled",!bisa); return t;
+  });
+  else if(tempa) baris=RESEP.map((r,i)=>{
+    const t=barisBarang(r.nama,`${i+1}. ${r.nama}`,dimiliki(r.nama)?"Punya":bisaBuat(r)?"Buat":"Kurang",()=>buatAlat(r));
+    tambahButuh(t,r.butuh); t.setAttribute("aria-disabled",!bisaBuat(r)); return t;
   });
   else if(mebel) baris=PERABOT.map((p,i)=>{
     const punya=punyaPerabot.includes(p.nama), t=barisBarang(p.nama,`${i+1}. ${p.nama}`,punya?"Punya":`${p.harga} koin`,()=>beliPerabot(p));
@@ -2111,7 +2236,7 @@ function gambarBengkel(pesan){
     t.setAttribute("aria-disabled",!beri); return t;
   });
   isi.replaceChildren(...baris); isi.scrollTop=gulir; if(fokus>=0) (isi.children[fokus]||$("tutupBengkel")).focus({preventScroll:true});
-  $("pesanBengkel").textContent=pesan||(tempa?"Mau bikin apa, Nak?":mebel?`Saya antar sampai terpasang di rumahmu. Koinmu: ${koin}`:misi.tahap!=="selesai"?"Bantu saya cari kayu dulu, Nak. Setelah itu kita bangun Pos Ronda bersama.":
+  $("pesanBengkel").textContent=pesan||(racik?(pasien.length?pasien.map(p=>`${WARGA_DESA[p.siapa].nama} butuh ${p.obat}.`).join(" "):"Semua warga sedang sehat. Siapkan obat untuk nanti."):tempa?"Mau bikin apa, Nak?":mebel?`Saya antar sampai terpasang di rumahmu. Koinmu: ${koin}`:misi.tahap!=="selesai"?"Bantu saya cari kayu dulu, Nak. Setelah itu kita bangun Pos Ronda bersama.":
     proyekJadi()?"Pos Ronda sudah jadi. Terima kasih, Nak!":`Pos Ronda sudah ${Math.floor(kemajuan()*100)}% jadi. Boleh dicicil.`);
 }
 function beliPerabot(p){
@@ -2213,6 +2338,7 @@ function gambarBuku(){
   const aktif=semua.filter(m=>m.tahap==="cari"), beres=semua.filter(m=>m.tahap==="selesai"), baru=semua.filter(m=>m.tahap==="belum");
   isi.push(el("h3",`Sedang aktif (${aktif.length})`),...(aktif.length?aktif.map(kartu):[el("p","Belum ada misi yang aktif.")]));
   if(baru.length) isi.push(el("p",`Ada misi baru dari ${baru.map(m=>m.dari.split(",")[0]).join(", ").replace(/, ([^,]*)$/," dan $1")} di desa. Cari tanda !`));
+  isi.push(el("h3",`Tabib desa: ${tabib.sembuh} warga disembuhkan`),el("p",teksTabib()),...pasien.map(p=>{const o=OBAT.find(o=>o.nama===p.obat);return kartu({tahap:"cari",label:"Sakit",judul:`${WARGA_DESA[p.siapa].nama} butuh ${p.obat}`,isi:`Racik dari ${Object.entries(o.butuh).map(([n,j])=>`${j} ${n}`).join(", ")}`,dari:WARGA_DESA[p.siapa].nama,hadiah:`${upahObat(o)} koin, ${o.xp} XP tabib`})}));
   isi.push(el("h3",`Misi harian (${harian.filter(h=>h.beres).length}/${harian.length})`),...harian.map(kartuHarian));
   isi.push(el("h3",`Sudah selesai (${beres.length})`),...(beres.length?beres.map(kartu):[el("p","Belum ada.")]));
   $("isiBuku").replaceChildren(...isi);
@@ -2252,6 +2378,7 @@ function tujuan(){
   if(misiKades==="cari") return "Kalahkan Buto Ijo di timur Hutan Dalam";
   if(misi.tahap==="belum") return "Cari Pak Wira di dekat lapangan";
   if(!sudahBelanja) return "Belanja di warung dekat jembatan";
+  if(pasien.length) return `${WARGA_DESA[pasien[0].siapa].nama} butuh ${pasien[0].obat}`;
   if(!bosKalah) return "Tantangan: Raja Babi di kanan atas hutan";
   if(misiSari==="belum") return "Temui Bu Sari di samping warung";
   if(misiKades==="belum") return "Temui Kepala Desa di depan balai";
@@ -2376,7 +2503,7 @@ function pakaiBarang(n){
   if(b.jenis==="bibit"){bibitPilihan=n; bunyi.tombol(); return gambarTas(`${n} dipilih. Tekan E di petak ladang, di timur desa, untuk menanam.`)}
   if(b.jenis==="panen") return gambarTas(`Bawa ${n} ke warung Bu Sari untuk dijual atau dimasak.`);
   if(b.jenis==="ikan") return gambarTas(`Bawa ${n} ke warung Bu Sari untuk dijual.`);
-  if(b.jenis==="bahan") return gambarTas(`Bawa ${n} ke bengkel Pak Wira untuk dibuat jadi alat.`);
+  if(b.jenis==="bahan") return gambarTas(b.obat?`Bawa ${n} ke meja racik di kiri warung untuk dijadikan obat.`:`Bawa ${n} ke bengkel Pak Wira untuk dibuat jadi alat.`);
   if(b.jenis==="makanan"){
     if(nyawa>=nyawaMaks()) return gambarTas("HP-mu masih penuh. Simpan dulu untuk nanti.");
     const lama=nyawa; nyawa=Math.min(nyawaMaks(),nyawa+b.sembuh);
@@ -2581,6 +2708,7 @@ function balon(tengah,y,isi){
   k(GARIS,0,0,13,12);k("#fff6dc",1,1,11,10);k(GARIS,5,12,3,2);k("#fff6dc",6,11,1,2);
   if(isi==="E"){k(m,4,3,5,1);k(m,4,3,2,6);k(m,4,5,4,1);k(m,4,8,5,1)}
   else if(isi==="!"){k(m,5,2,3,5);k(m,5,8,3,2)}
+  else if(isi==="obat"){const h="#e0304a";k(h,3,2,3,1);k(h,7,2,3,1);k(h,2,3,9,3);k(h,3,6,7,1);k(h,4,7,5,1);k(h,5,8,3,1);k(h,6,9,1,1);k("#ffffff",6,3,1,4);k("#ffffff",5,4,3,2)}   // hati dengan tanda obat
   else for(const a of [3,6,9])k("#6b4426",a,6,1,1);
 }
 /* =====================================================================
@@ -2652,7 +2780,7 @@ function gambar(waktu){
     const kaca=GAMBAR[b.jenis].kaca, lampu=terangLampu(jam);
     if(kaca&&lampu){c.globalAlpha=lampu;c.fillStyle="#ffdf7e";for(const [x,y,w,h] of kaca)c.fillRect(b.x+x,b.y+y,w,h);c.globalAlpha=1}
   }}));
-  if(mapAktif==="desa") for(const {npc,gbr} of WARGA) urut.push({y:npc.y,f(){gerombol(npc);c.drawImage(gbr[npc.arah][0],npc.x-9,npc.y-23)}});
+  if(mapAktif==="desa") for(const {npc,gbr,sakit} of WARGA) urut.push({y:npc.y,f(){gerombol(npc);c.drawImage((sakit?.()?gbrSakit[WARGA_DESA.indexOf(npc)]:gbr)[npc.arah][0],npc.x-9,npc.y-23)}});
   if($("mulai").hidden&&!pindah?.tidur) urut.push({y:pemain.y,f(){
     const x=Math.round(pemain.x), y=Math.round(pemain.y), n=pemain.jalan?[1,0,2,0][(pemain.langkah|0)%4]:0;
     gerombol(pemain);
@@ -2688,7 +2816,7 @@ function gambar(waktu){
   if(bermain&&!obrolan&&!tokoBuka&&!tasBuka&&!bukuBuka&&!bengkelBuka&&!mancing&&!pindah?.tidur){                     // balon petunjuk
     const s=sasaran(), naik=Math.round(Math.sin(t*4));
     if(mapAktif==="desa"&&!harianDilihat&&s?.jenis!=="mading") balon(285,220+naik,"!");   // misi harian baru belum dibaca
-    if(mapAktif==="desa") for(const w of WARGA) if(s?.warga!==w) balon(w.npc.x,w.npc.y-40+naik,w.ada()?"!":".");
+    if(mapAktif==="desa") for(const w of WARGA) if(s?.warga!==w) balon(w.npc.x,w.npc.y-40+naik,w.sakit?.()?"obat":w.ada()?"!":".");
     for(const b of benda) if(PANEN[b.jenis]&&!b.sisa&&b!==s?.benda){               // kilat singkat = bahannya bisa diambil
       const k=(t*.6+b.x*.013+b.y*.007)%1; if(k<.22){const u=k<.07||k>.15?0:1, x=b.x+(b.img.width>>1)+2, y=b.y+4; c.fillStyle="#fffbe0"; c.fillRect(x-u,y,1+u*2,1); c.fillRect(x,y-u,1,1+u*2)}
     }
@@ -2719,13 +2847,13 @@ function gambar(waktu){
    7b. PETA KECIL  (pojok kanan atas, 1 kotak peta = 4 piksel)
    ===================================================================== */
 const WARNA_MINI={[RUMPUT]:"#6fae52",[JALAN]:"#dcb878",[AIR]:"#3f8fc4",[JEMBATAN]:"#a8683a",[SAWAH]:"#5f9f8a",[LAPANGAN]:"#8cc860",[HUTAN]:"#3f7d3c",[SEMAK]:"#173a2b",[LUMUT]:"#4f8a4c",[PASIR]:"#efdca6",[TANAH]:"#7a4e2e",[LANTAI]:"#cc935a",[DINDING]:"#1c1315"};
-const TITIK={pemain:"#ffffff", warga:"#ffd93b", monster:"#f03a2e", keluar:"#ffffff"};
+const TITIK={sakit:"#ff6fb0", pemain:"#ffffff", warga:"#ffd93b", monster:"#f03a2e", keluar:"#ffffff"};
 const mini=$("minimap").getContext("2d"), dasarMini={};
 // Tanah dan bangunan cukup digambar sekali untuk tiap map
 function gambarDasarMini(id){
   const k=kanvas(176,112), t=k.getContext("2d");
   DUNIA[id].peta.forEach((baris,y)=>baris.forEach((u,x)=>{t.fillStyle=WARNA_MINI[u];t.fillRect(x*4,y*4,4,4)}));
-  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahPemain","rumahA","rumahB","warung","posRonda","gubuk","perahu","mading"].includes(b.jenis)){
+  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahPemain","rumahA","rumahB","warung","posRonda","gubuk","perahu","mading","mejaRacik"].includes(b.jenis)){
     t.fillStyle=b.jenis==="rumahPemain"?"#3f6fb5":"#7a3b26"; t.fillRect(Math.round(b.x/4)+1,Math.round(b.y/4)+2,Math.round(b.img.width/4)-2,Math.round(b.img.height/4)-2);
   }
   return k;
@@ -2744,7 +2872,7 @@ function gambarMini(){
   if(!bermain||DUNIA[mapAktif].dalam) return;           // di dalam rumah peta kecil disembunyikan
   mini.drawImage(dasarMini[mapAktif]??=gambarDasarMini(mapAktif),0,0);
   for(const sisi in DUNIA[mapAktif].keluar) panahMini(sisi);
-  if(mapAktif==="desa") for(const {npc} of WARGA) titikMini(npc.x,npc.y-6,TITIK.warga,6);
+  if(mapAktif==="desa") for(const {npc,sakit} of WARGA) titikMini(npc.x,npc.y-6,sakit?.()?TITIK.sakit:TITIK.warga,sakit?.()?8:6);
   for(const m of adaMonster()) if(!m.kabur) titikMini(m.x,m.y-6,TITIK.monster,m.bos?10:6);      // boss lebih besar
   titikMini(pemain.x,pemain.y-6,"#2f6fe0",10); titikMini(pemain.x,pemain.y-6,TITIK.pemain,4);   // putih bertepi biru
 }
@@ -2763,6 +2891,7 @@ const ambilData=()=>({
   map:mapAktif, x:pemain.x, y:pemain.y, arah:pemain.arah, jam, nyawa, koin,
   level, xp, bosKalah, butoKalah, yuyuKalah, misiSari, misiKades, sumbangan:{...sumbangan}, panen:tempatPanen.map(b=>Math.ceil(b.sisa||0)), bahanDiambil:[...bahanDiambil], koinJatuh:koinJatuh.map(({x,y,n,map})=>({x,y,n,map})),
   ladang:ladang.map(p=>p&&{bibit:p.bibit,t:+p.t.toFixed(4)}), bibitPilihan, harian:harian.map(h=>({...h})), harianDilihat,
+  tabib:{...tabib}, pasien:pasien.map(p=>({...p})), jedaPasien:Math.round(jedaPasien),
   perabot:[...punyaPerabot], petiRumah:{...petiRumah},
   tas:{...tas}, pakai:{...pakai}, sudahBelanja, tahap:misi.tahap, kayuDiambil:[...kayuDiambil], petiDibuka:[...petiDibuka]
 });
@@ -2788,6 +2917,9 @@ function pasangData(d){
   harian=(Array.isArray(d.harian)?d.harian:[]).filter(h=>h&&dataHarian(h.jenis)&&Number.isInteger(h.n)&&h.n>0&&h.n<100&&HADIAH_LANGKA.includes(h.bahan))
     .slice(0,3).map(h=>({jenis:h.jenis,n:h.n,punya:Math.floor(angka(h.punya,0,h.n,0)),beres:h.beres===true,bahan:h.bahan}));
   harianDilihat=d.harianDilihat===true; if(harian.length<3) acakHarian();          // game baru atau simpanan lama
+  for(const [n,maks] of [["xp",99999],["percaya",100],["sembuh",99999]]) tabib[n]=Math.floor(angka(d.tabib?.[n],0,maks,0));
+  pasien=[]; jedaPasien=angka(d.jedaPasien,0,JEDA_SAKIT[1],40);
+  for(const p of Array.isArray(d.pasien)?d.pasien:[]) if(p&&WARGA_DESA[p.siapa]&&Number.isInteger(p.siapa)&&OBAT.some(o=>o.nama===p.obat)&&pasien.length<MAKS_PASIEN&&!pasien.some(q=>q.siapa===p.siapa)) pasien.push({siapa:p.siapa,obat:p.obat});
   for(const [wadah,isi] of [[tas,d.tas],[petiRumah,d.petiRumah]]){
     for(const n in wadah) delete wadah[n];
     for(const [n,j] of Object.entries(isi||{})) if(Object.hasOwn(BARANG,n)&&Number.isInteger(j)&&j>0) wadah[n]=Math.min(j,999);
@@ -2857,7 +2989,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
 let lalu=0;
 function putaran(ms){
   const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanLadang(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
+  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanLadang(dt); majukanPasien(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
