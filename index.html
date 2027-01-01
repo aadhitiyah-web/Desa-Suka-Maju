@@ -43,8 +43,9 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #tombolMulai{min-width:220px;min-height:68px;font-size:38px}
 #infoSimpan{margin:-8px 0 0;color:#ffe9b0}
 #infoSimpan:empty,.ponsel{display:none}
-@media(pointer:coarse){.laptop{display:none}.ponsel{display:block}}
-.judul #jam,.judul .sentuh{display:none}
+@media(max-width:360px){#barHp,#barXp{width:64px}}
+.layarSentuh .laptop{display:none}.layarSentuh .ponsel{display:block}
+.judul #jam{display:none}
 #reset{position:fixed;right:16px;top:82px;z-index:5;min-height:36px;padding:2px 12px;font-size:19px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
 @media(max-width:600px){#reset{width:52px;padding:2px 0;min-height:44px}#reset span{display:none}}
 #menang{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#12301f99}
@@ -70,13 +71,16 @@ button:focus-visible{outline:4px solid #ffd34d}
 #suara:not(.bisu) .mati,#suara.bisu .nyala{display:none}
 #namaMap{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 26px;font-size:32px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 #namaMap.tampil{opacity:1}
-/* Tombol sentuh, hanya muncul di HP/tablet */
-.sentuh{display:none;position:fixed;bottom:24px;opacity:.85}
-#pad{left:20px;width:144px;height:144px}
+/* Tombol sentuh, muncul otomatis di HP/tablet (kelas layarSentuh dipasang di bagian 5) */
+.sentuh{display:none;position:fixed;opacity:.88;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.layarSentuh:not(.judul) .sentuh{display:block}
+#pad{left:8px;bottom:12px;padding:12px;width:176px;height:176px}   /* padding = area sentuh lebih luas dari gambarnya */
 #pad svg{width:100%;height:100%;display:block}
-#tombolPukul{right:24px;bottom:150px;width:80px;height:64px;padding:0}
-#tombolE{right:24px;bottom:56px;width:80px;height:80px;padding:0;font-size:44px}
-@media(pointer:coarse){.sentuh{display:block}}
+#pad .panah{fill:#a3301f}
+#pad .panah.aktif{fill:#f08028}
+#tombolSerang{right:20px;bottom:24px;width:96px;height:96px;padding:0;font-size:28px}
+#tombolE{right:32px;bottom:134px;width:72px;height:72px;padding:0;font-size:40px;background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}
+#tombolSerang.tekan,#tombolE.tekan{opacity:1;transform:translateY(4px);box-shadow:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -92,9 +96,9 @@ button:focus-visible{outline:4px solid #ffd34d}
 
 <div id="pad" class="sentuh" aria-hidden="true"><svg viewBox="0 0 48 48" shape-rendering="crispEdges">
 <path d="M16 0h16v16h16v16H32v16H16V32H0V16h16z" fill="#3a2115"/><path d="M18 2h12v16h16v12H30v16H18V30H2V18h16z" fill="#f6e3b4"/>
-<path d="M24 5l4 6h-8zM24 43l4-6h-8zM5 24l6-4v8zM43 24l-6-4v8z" fill="#a3301f"/></svg></div>
-<button id="tombolPukul" class="sentuh">Pukul</button>
-<button id="tombolE" class="sentuh" aria-label="Ngobrol">E</button>
+<path class="panah" d="M24 5l4 6h-8z"/><path class="panah" d="M24 43l4-6h-8z"/><path class="panah" d="M5 24l6-4v8z"/><path class="panah" d="M43 24l-6-4v8z"/></svg></div>
+<button id="tombolE" class="sentuh" aria-label="E: ngobrol atau ambil barang">E</button>
+<button id="tombolSerang" class="sentuh">Serang</button>
 
 <div id="dialog" class="papan" hidden>
   <canvas id="wajah" width="16" height="16"></canvas>
@@ -117,7 +121,7 @@ button:focus-visible{outline:4px solid #ffd34d}
     <li class="laptop"><b>WASD / panah</b> jalan</li>
     <li class="laptop"><b>E</b> ngobrol, ambil barang</li>
     <li class="laptop"><b>Spasi</b> ayunkan pentungan</li>
-    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol (E), dan memukul</li>
+    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol (E), dan menyerang</li>
   </ul>
 </div>
 
@@ -531,7 +535,8 @@ for(const id in DUNIA){
 }
 DUNIA.desa.penghalang.push([PAK_WIRA.x-6,PAK_WIRA.y-6,12,7]);
 // Ganti map yang sedang dimainkan
-function pakaiMap(id){mapAktif=id;({peta,benda,penghalang,tanah}=DUNIA[id])}
+let partikel=[], angkaTerbang=[];              // efek yang sedang tampil, lihat bagian 7a
+function pakaiMap(id){mapAktif=id;partikel=[];angkaTerbang=[];({peta,benda,penghalang,tanah}=DUNIA[id])}
 pakaiMap("desa");
 // Cek apakah kaki orang di posisi (x,y) menabrak sesuatu
 function menabrak(x,y){
@@ -672,8 +677,14 @@ addEventListener("keydown",e=>{
   else if(e.code==="Space"&&!obrolan){e.preventDefault();if(!e.repeat)serang()}
   else if(e.code==="KeyE"||(obrolan&&(e.code==="Space"||e.code==="Enter"))){e.preventDefault();if(!e.repeat)aksi()}
 });
+// Layar sentuh: dikenali dari jenis perangkat, atau saat layar pertama kali disentuh jari (laptop layar sentuh)
+const alatSentuh=matchMedia("(pointer:coarse)");
+const pakaiSentuh=ya=>document.body.classList.toggle("layarSentuh",ya);
+pakaiSentuh(alatSentuh.matches); alatSentuh.onchange=()=>pakaiSentuh(alatSentuh.matches);
+addEventListener("pointerdown",e=>{if(e.pointerType==="touch")pakaiSentuh(true)},true);
+addEventListener("keydown",e=>{if(TOMBOL[e.code]&&!alatSentuh.matches)pakaiSentuh(false)});
 addEventListener("keyup",e=>ditekan.delete(e.code));
-addEventListener("blur",()=>{ditekan.clear();sentuh=null});
+addEventListener("blur",()=>{ditekan.clear();lepasPad()});
 aturBisu(bisu);
 $("suara").onclick=()=>{aturBisu(!bisu);$("suara").blur();bunyi.tombol()};
 $("tombolMulai").onclick=()=>{
@@ -681,17 +692,30 @@ $("tombolMulai").onclick=()=>{
   $("mulai").hidden=true; $("petunjuk").hidden=false; document.body.classList.remove("judul");
   bermain=true; kebal=1.5; $("tombolMulai").blur(); window.focus(); simpan(); $("reset").hidden=!bisaSimpan;
 };
-$("tombolE").onclick=()=>{$("tombolE").blur();if(bermain)aksi()};
-$("tombolPukul").onclick=()=>{$("tombolPukul").blur();if(bermain)serang()};
+// Bereaksi begitu jari menempel, jadi bisa jalan dan menyerang bersamaan dengan dua jempol
+function tombolSentuh(id,jalankan){
+  const b=$(id), lepas=()=>b.classList.remove("tekan");
+  b.onpointerdown=e=>{if(e.button)return;e.preventDefault();b.classList.add("tekan");if(bermain)jalankan()};
+  b.onpointerup=b.onpointercancel=b.onpointerleave=lepas;
+  b.onclick=e=>{if(!e.detail&&bermain)jalankan();b.blur()};           // detail 0 = ditekan lewat keyboard / pembaca layar
+  b.oncontextmenu=e=>e.preventDefault();                              // tekan lama tidak memunculkan menu
+}
+tombolSentuh("tombolE",()=>aksi());
+tombolSentuh("tombolSerang",()=>serang());
 $("dialog").onclick=()=>aksi();
-const pad=$("pad");
+const pad=$("pad"), panah=pad.querySelectorAll(".panah");   // urutan: atas, bawah, kiri, kanan
+function arahPad(a){
+  sentuh=a; const [x,y]=a||[0,0];
+  [y<0,y>0,x<0,x>0].forEach((nyala,i)=>panah[i].classList.toggle("aktif",nyala));
+}
+const lepasPad=()=>arahPad(null);
 function geserPad(e){
   const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y);
-  sentuh=d<12?null:[Math.abs(x)>d*.38?Math.sign(x):0,Math.abs(y)>d*.38?Math.sign(y):0];
+  arahPad(d<12?null:[Math.abs(x)>d*.38?Math.sign(x):0,Math.abs(y)>d*.38?Math.sign(y):0]);
 }
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);geserPad(e)};
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))geserPad(e)};
-pad.onpointerup=pad.onpointercancel=()=>sentuh=null;
+pad.onpointerup=pad.onpointercancel=lepasPad; pad.oncontextmenu=e=>e.preventDefault();
 
 function gerak(dt){
   let dx=0,dy=0;
@@ -706,7 +730,7 @@ function gerak(dt){
   if(!menabrak(pemain.x,pemain.y+dy*v)) pemain.y+=dy*v;  // bisa menyusuri tembok
   const lama=pemain.langkah; pemain.langkah+=dt*8;
   const bergeser=Math.hypot(pemain.x-xLama,pemain.y-yLama)>.1;       // tidak berbunyi kalau mentok tembok
-  if(bergeser&&(lama+1>>1)!==(pemain.langkah+1>>1)) bunyi.langkah();  // pas kaki menapak
+  if(bergeser&&(lama+1>>1)!==(pemain.langkah+1>>1)){bunyi.langkah();debu(pemain.x-dx*6,pemain.y-dy*2,4)}   // pas kaki menapak
   cekKeluar(dx);
 }
 
@@ -781,6 +805,9 @@ function serang(){
     const dx=m.x-(pemain.x+ax*15), dy=m.y-(pemain.y+ay*13);          // titik di depan pemain
     if(Math.abs(dx)>(m.bos?32:20)||Math.abs(dy)>(m.bos?22:16)) continue;
     m.sisa-=serangan(); m.pusing=m.bos?.12:.45; m.pental=Math.sign(m.x-pemain.x)||1; bunyi.kena();
+    const tinggi=gbrMonster[m.jenis][1][0].height;
+    percikan((m.x+pemain.x+ax*15)/2,m.y-Math.min(14,tinggi/2),m.pental,WARNA_PERCIK[m.jenis]);
+    angkaLuka(m.x,m.y-tinggi-(m.bos?10:8),serangan(),"#ffe066");
     if(m.sisa<=0){                                                   // kalah: kabur & dapat hadiah
       m.kabur=.9; m.arah=m.pental;
       if(m.bos){bosKalah=true;jatuhkanKoin(m)}
@@ -809,7 +836,7 @@ function ambilKoinJatuh(dt){
   if(koinJatuh.some(k=>k.habis)){koinJatuh=koinJatuh.filter(k=>!k.habis);tampilStatus()}
 }
 function pesanMenang(){
-  simpan(); bermain=false; ditekan.clear(); sentuh=null; bunyi.menang();
+  simpan(); bermain=false; ditekan.clear(); lepasPad(); bunyi.menang();
   $("isiMenang").textContent=`${BOSS.nama} lari terbirit-birit. Hutan jadi aman, dan ${BOSS.bonus} koin berjatuhan. Ayo ambil!`;
   $("xpMenang").textContent=`+${BOSS.xp} XP. Kamu sekarang level ${level}.`;
   $("menang").hidden=false; $("tutupMenang").focus();
@@ -831,15 +858,16 @@ function gerakBoss(m,dt){
       m.vx=(pemain.x-m.x)/j*150; m.vy=(pemain.y-m.y)/j*150; m.arah=m.vx<0?-1:1; m.aksi="seruduk"; m.tunggu=.65;
     }
   }else if(m.aksi==="seruduk"){
-    m.x=jepit(m.x+m.vx*dt,540,662); m.y=jepit(m.y+m.vy*dt,62,120); m.langkah+=dt*16;
+    m.x=jepit(m.x+m.vx*dt,540,662); m.y=jepit(m.y+m.vy*dt,62,120); m.langkah+=dt*16; if(Math.random()<dt*30)debu(m.x-m.arah*16,m.y,1);
     if(m.tunggu<=0){m.aksi="lelah";m.tunggu=1.1}
   }else if(m.tunggu<=0){m.aksi="jalan";m.tunggu=.8}
 }
 function terluka(m){
   nyawa=Math.max(0,nyawa-m.luka); kebal=1.2; bunyi.luka(); tampilStatus();
+  angkaLuka(pemain.x,pemain.y-28,"-"+m.luka,"#ff8a70");
   const j=Math.hypot(pemain.x-m.x,pemain.y-m.y)||1;
   dorong={x:(pemain.x-m.x)/j*110,y:(pemain.y-m.y)/j*110,t:.14};
-  if(nyawa<=0){dorong=null;ayunan=0;sentuh=null;bunyi.pingsan();pindah={ke:"desa",pingsan:true,t:-.9,sudah:false}}   // t minus = jeda sebelum gelap
+  if(nyawa<=0){dorong=null;ayunan=0;lepasPad();bunyi.pingsan();pindah={ke:"desa",pingsan:true,t:-.9,sudah:false}}   // t minus = jeda sebelum gelap
 }
 function perbaruiMonster(dt){
   for(const m of monster) if(m.hilang&&(m.hilang-=dt)<=0){           // kembali, asal tidak tepat di dekat pemain
@@ -1009,7 +1037,7 @@ function tulisDialog(dt){
   const s=obrolan.baris[obrolan.ke], lama=obrolan.huruf; obrolan.huruf+=dt*45;
   if(obrolan.bersuara&&lama<s.length&&(lama/5|0)!==(obrolan.huruf/5|0)) bunyi.bicara();   // tiap 5 huruf
   const t=s.slice(0,obrolan.huruf|0); if($("teks").textContent!==t)$("teks").textContent=t;
-  const tekan=matchMedia("(pointer:coarse)").matches?"Ketuk":"Tekan E";
+  const tekan=document.body.classList.contains("layarSentuh")?"Ketuk":"Tekan E";
   const l=obrolan.huruf<s.length?"":tekan+(obrolan.ke<obrolan.baris.length-1?" untuk lanjut":" untuk selesai");
   if($("lanjut").textContent!==l)$("lanjut").textContent=l; 
   $("lanjut").style.minHeight="1.45em";
@@ -1091,6 +1119,48 @@ function balon(tengah,y,isi){
   else if(isi==="!"){k(m,5,2,3,5);k(m,5,8,3,2)}
   else for(const a of [3,6,9])k("#6b4426",a,6,1,1);
 }
+/* =====================================================================
+   7a. EFEK  (debu langkah, percikan pukulan, angka kerusakan melayang)
+   ===================================================================== */
+const WARNA_DEBU={[JALAN]:["#fff0cc","#f3dcae","#b98a50"],[JEMBATAN]:["#f0cc94","#e0b070"],lain:["#d3efa4","#b5dc86","#3f7d3c"]};   // mengikuti tanah yang diinjak
+const WARNA_PERCIK={babi:["#fff6dc","#ffe066","#f08028"],slime:["#c9fff0","#6fd6c6","#fff6dc"],raja:["#fff6dc","#ffe066","#e0302a"]};
+// Satu butir: posisi, kecepatan, g = gaya jatuh, umur & maks dalam detik, uk = ukuran piksel
+const rentang=(a,b)=>a+Math.random()*(b-a), pilih=a=>a[Math.random()*a.length|0];
+function butir(o){if(!diam.matches&&partikel.length<160)partikel.push({umur:0,...o})}
+function debu(x,y,banyak){
+  const w=WARNA_DEBU[ubin(x/K|0,(y-2)/K|0)]||WARNA_DEBU.lain;
+  for(let i=0;i<banyak;i++) butir({x:x+rentang(-4,4),y:y+rentang(-1,1),vx:rentang(-13,13),vy:rentang(-24,-8),g:26,maks:rentang(.4,.65),warna:pilih(w),uk:rentang(0,1)<.5?2:3,tanah:true});
+}
+function percikan(x,y,arah,warna){
+  for(let i=0;i<9;i++) butir({x,y,vx:arah*rentang(10,95)+rentang(-35,35),vy:rentang(-95,15),g:230,maks:rentang(.22,.42),warna:pilih(warna),uk:i<3?3:2});
+}
+function angkaLuka(x,y,teks,warna){angkaTerbang.push({x:x+(diam.matches?0:rentang(-4,4)),y,teks:String(teks),warna,t:0})}
+function majukanEfek(dt){
+  for(const p of partikel){p.umur+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  partikel=partikel.filter(p=>p.umur<p.maks);
+  for(const a of angkaTerbang) a.t+=dt;
+  angkaTerbang=angkaTerbang.filter(a=>a.t<.8);
+}
+function gambarPartikel(diTanah){
+  for(const p of partikel) if(!!p.tanah===diTanah){
+    const sisa=1-p.umur/p.maks, u=sisa<.4?Math.max(1,p.uk-1):p.uk;    // mengecil di akhir
+    c.globalAlpha=Math.min(1,sisa*2); c.fillStyle=p.warna; c.fillRect(Math.round(p.x),Math.round(p.y),u,u);
+  }
+  c.globalAlpha=1;
+}
+// Angka piksel 3x5: tiap baris 3 kotak, 1 = diisi
+const BENTUK={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001001001001",8:"111101111101111",9:"111101111001111","-":"000000111000000"};
+function gambarAngka(a){
+  const u=2, l=a.teks.length*4*u-u, naik=diam.matches?0:Math.round(16*(1-(1-Math.min(1,a.t/.5))**2));   // melesat lalu melambat
+  const x0=Math.round(a.x-l/2), y0=Math.round(a.y-10-naik);
+  c.globalAlpha=Math.min(1,(.8-a.t)*4);
+  for(const garis of [true,false]) [...a.teks].forEach((h,i)=>[...BENTUK[h]].forEach((isi,j)=>{
+    if(isi!=="1") return;
+    const x=x0+(i*4+j%3)*u, y=y0+(j/3|0)*u;
+    c.fillStyle=garis?GARIS:a.warna; garis?c.fillRect(x-1,y-1,u+2,u+2):c.fillRect(x,y,u,u);
+  }));
+  c.globalAlpha=1;
+}
 function gambar(waktu){
   const t=diam.matches?0:waktu, kx=Math.round(jepit(pemain.x-layar.width/2,0,LEBAR*K-layar.width)), ky=Math.round(jepit(pemain.y-12-layar.height/2,layar.width<260?-90:0,TINGGI*K-layar.height));
   c.setTransform(1,0,0,1,-kx,-ky);                     // kamera mengikuti pemain
@@ -1101,6 +1171,7 @@ function gambar(waktu){
     if(ubin(i,y/K|0)!==AIR)continue;
     c.fillStyle=a%2?"#8fd6e6":"#5fb0d6";c.fillRect(i*K+4+a%5,y,a%2?4:6,1);
   }
+  gambarPartikel(true);                                 // debu ada di bawah kaki
   const urut=benda.map(b=>({y:b.dasar,f(){
     const {padat:pad,tanpaBayangan}=GAMBAR[b.jenis];
     if(pad&&!tanpaBayangan){c.fillStyle="#1d3b2a44";c.fillRect(b.x+pad[0],b.dasar-3,pad[2]+5,4)}
@@ -1132,6 +1203,7 @@ function gambar(waktu){
     c.globalAlpha=terangLampu(jam); c.fillStyle="#ffe066";
     for(const q of MATA[m.jenis]) c.fillRect(Math.round(m.x-a.width/2)+(m.arah>0?q[0]:a.width-q[0]-2),Math.round(m.y-a.height+1)+q[1],2,2); c.globalAlpha=1;
   }
+  gambarPartikel(false); angkaTerbang.forEach(gambarAngka);    // setelah cahaya, jadi tetap jelas saat malam
   if(bermain&&!obrolan&&!tokoBuka){                     // balon petunjuk
     const s=sasaran(), naik=Math.round(Math.sin(t*4));
     if(mapAktif==="desa"&&s?.jenis!=="wira") balon(PAK_WIRA.x,PAK_WIRA.y-40+naik,misi.tahap==="belum"||misi.kayu>=JUMLAH_KAYU?"!":".");
@@ -1224,7 +1296,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
 let lalu=0;
 function putaran(ms){
   const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); tulisDialog(dt); gambar(ms/1000);
+  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000);
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
