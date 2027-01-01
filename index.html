@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Desa Sukamaju</title>
-<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Ada dua map, desa serta area hutan dan sungai, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
+<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada dua map, desa serta area hutan dan sungai, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -32,9 +32,27 @@ canvas{image-rendering:pixelated}
 #toko .papan{width:min(460px,100%);max-height:100%;overflow:auto;padding:22px}
 h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #toko p{margin:0 0 12px}
-#pesanToko{min-height:2.9em}
-#dagangan{display:grid;gap:8px;margin-bottom:12px}
-#dagangan button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 16px;background:#fff6dc;color:#3a2115;box-shadow:inset 0 -5px 0 #e0c48a}
+#pesanToko{min-height:2.4em}
+#dagangan,#isiTas{display:grid;gap:8px;margin-bottom:12px}
+#tas{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#12301f99}
+#tas .papan{width:min(520px,100%);max-height:100%;padding:22px}
+/* Judul, pesan, dan tombol tutup tetap terlihat. Hanya daftar barang yang bergulir */
+#toko .papan,#tas .papan{display:flex;flex-direction:column;overflow:hidden}
+#toko .papan>*,#tas .papan>*{flex:none}
+#toko #dagangan,#tas #isiTas{flex:0 1 auto;min-height:0;overflow:auto;touch-action:pan-y;align-content:start;grid-auto-rows:max-content}
+#toko{z-index:6}
+@media(max-height:450px){#toko .papan,#tas .papan{padding:12px 16px}#toko h2,#tas h2{display:none}#toko p,#tas p{margin:0 0 4px}#pesanToko{min-height:0}#tutupToko,#tutupTas{min-height:44px;padding:2px}#dagangan,#isiTas{margin-bottom:6px}}
+#tas p{margin:0 0 10px}
+#statTas{display:flex;flex-wrap:wrap;gap:2px 20px;color:#a3301f}
+#pesanTas{min-height:1.2em}
+#dagangan .barang,#isiTas .barang{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;padding:4px 12px 8px 8px;text-align:left;line-height:1;background:#fff6dc;color:#3a2115;box-shadow:inset 0 -5px 0 #e0c48a}
+#isiTas .dipasang{background:#dcebb4;box-shadow:inset 0 -5px 0 #a9c472}
+.barang canvas{width:32px;height:32px;flex:none}
+.barang span{flex:1;min-width:0}
+.barang small{display:block;font-size:19px;color:#6b4426}
+.barang b{font-weight:400;color:#a3301f;white-space:nowrap}
+.barang[aria-disabled=true]{opacity:.6}
+#tutupTas{width:100%}
 #tutupToko{width:100%}
 #mulai{align-content:center;gap:22px;background:linear-gradient(#0d241acc,#0d241a66 45%,#0d241acc);text-align:center}
 #mulai h1{font-size:clamp(50px,13vw,120px);line-height:.95;margin:0;color:#ffe9b0;text-shadow:0 4px 0 #a3301f,0 8px 0 #3a2115}
@@ -46,8 +64,14 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 @media(max-width:360px){#barHp,#barXp{width:64px}}
 .layarSentuh .laptop{display:none}.layarSentuh .ponsel{display:block}
 .judul #jam{display:none}
-#reset{position:fixed;right:16px;top:82px;z-index:5;min-height:36px;padding:2px 12px;font-size:19px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
+#tombolTas{position:fixed;right:16px;top:82px;width:52px;height:52px;padding:0;z-index:5;background:#f6e3b4;box-shadow:inset 0 -5px 0 #c98a45;display:grid;place-items:center}
+#tombolTas canvas{width:32px;height:32px}
+#tombolTas.perlu{background:#ffb45c}                    /* HP rendah dan ada obat di tas */
+.judul #tombolTas{display:none}
+#reset{position:fixed;right:16px;top:148px;z-index:5;min-height:36px;padding:2px 12px;font-size:19px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
 @media(max-width:600px){#reset{width:52px;padding:2px 0;min-height:44px}#reset span{display:none}}
+@media(max-height:450px){#reset{top:82px;right:84px}}
+.judul #reset{top:82px;right:16px}
 #menang{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#12301f99}
 #menang .papan{max-width:460px;padding:24px;text-align:center}
 #menang h2{font-size:56px;color:#a3301f}
@@ -92,6 +116,8 @@ button:focus-visible{outline:4px solid #ffd34d}
 </div>
 
 <button id="suara" aria-label="Matikan suara (M)" title="Suara (M)"><svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" fill="#3a2115"><path d="M2 6h3V5h1V4h1V3h2v10H7v-1H6v-1H5v-1H2z"/><path class="nyala" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="mati" fill="#a3301f" d="M10 6h1v1h1v1h1V7h1V6h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V8h-1V7h-1z"/></svg></button>
+<button id="tombolTas" aria-label="Buka tas (I)" title="Tas (I)"><canvas id="ikonTas" width="16" height="16"></canvas></button>
+
 <div id="namaMap" class="papan" role="status"></div>
 
 <div id="pad" class="sentuh" aria-hidden="true"><svg viewBox="0 0 48 48" shape-rendering="crispEdges">
@@ -113,6 +139,14 @@ button:focus-visible{outline:4px solid #ffd34d}
   <button id="tutupToko">Selesai belanja (E)</button>
 </div></div>
 
+<div id="tas" hidden><div class="papan" role="dialog" aria-labelledby="judulTas">
+  <h2 id="judulTas">Tas</h2>
+  <p id="statTas"></p>
+  <p id="pesanTas" aria-live="polite"></p>
+  <div id="isiTas"></div>
+  <button id="tutupTas">Tutup tas</button>
+</div></div>
+
 <div id="mulai">
   <h1>Desa Sukamaju</h1>
   <button id="tombolMulai">MULAI</button>
@@ -120,8 +154,9 @@ button:focus-visible{outline:4px solid #ffd34d}
   <ul class="papan">
     <li class="laptop"><b>WASD / panah</b> jalan</li>
     <li class="laptop"><b>E</b> ngobrol, ambil barang</li>
-    <li class="laptop"><b>Spasi</b> ayunkan pentungan</li>
-    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol (E), dan menyerang</li>
+    <li class="laptop"><b>Spasi</b> serang</li>
+    <li class="laptop"><b>I</b> buka tas</li>
+    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol (E), menyerang, dan membuka tas</li>
   </ul>
 </div>
 
@@ -135,7 +170,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 <button id="reset" aria-label="Reset Save" hidden>Reset<span> Save</span></button>
 <div id="yakin" hidden><div class="papan" role="alertdialog" aria-labelledby="judulYakin">
   <h2 id="judulYakin">Ulang dari awal?</h2>
-  <p>Level, koin, isi tas, posisi, dan misi yang tersimpan akan dihapus. Ini tidak bisa dibatalkan.</p>
+  <p>Level, koin, isi tas, perlengkapan, posisi, dan misi yang tersimpan akan dihapus. Ini tidak bisa dibatalkan.</p>
   <button id="batalReset">Batal</button>
   <button id="yaReset">Ya, hapus</button>
 </div></div>
@@ -185,11 +220,38 @@ const PANJANG_HARI = 240;        // lama satu hari penuh di game, dalam detik (2
 const JAM_MULAI = 8;             // game dimulai jam 08:00
 const VOLUME = 0.8;              // keras suara: 0 (senyap) sampai 1 (paling keras)
 const VOLUME_MUSIK = 0.5;        // keras musik latar saja (0 = tanpa musik)
-const DAGANGAN = [               // barang di warung: nama dan harga (boleh ditambah, maksimal 9)
+// Semua barang yang bisa masuk tas. sembuh = HP yang dipulihkan, serangan/tahan = tambahan saat dipasang
+const BARANG = {
+  "Golok Kayu":     {jenis:"senjata", serangan:5},
+  "Pedang Besi":    {jenis:"senjata", serangan:15},
+  "Rompi Kulit":    {jenis:"baju", tahan:3},
+  "Zirah Besi":     {jenis:"baju", tahan:6},
+  "Jubah Raja":     {jenis:"baju", tahan:9},          // hanya dari boss
+  "Jamu Kunyit":    {jenis:"makanan", sembuh:60},
+  "Ramuan Merah":   {jenis:"makanan", sembuh:50},     // dijatuhkan slime
+  "Madu Hutan":     {jenis:"makanan", sembuh:40},     // dijatuhkan babi
+  "Jamur Hutan":    {jenis:"makanan", sembuh:15},     // dijatuhkan babi
+  "Pisang goreng":  {jenis:"makanan", sembuh:25},
+  "Kopi tubruk":    {jenis:"makanan", sembuh:25},
+  "Es teh manis":   {jenis:"makanan", sembuh:18},
+  "Kerupuk":        {jenis:"makanan", sembuh:8}
+};
+// Barang yang bisa dijatuhkan monster: [nama, peluang]. 0.5 = 50%, 1 = selalu
+const JATUHAN = {
+  babi:  [["Jamur Hutan",.6],["Madu Hutan",.25]],
+  slime: [["Ramuan Merah",.5]],
+  raja:  [["Jubah Raja",1],["Ramuan Merah",1]]
+};
+const DAGANGAN = [               // barang di warung: nama (harus ada di BARANG) dan harga, maksimal 9
   {nama:"Pisang goreng", harga:5},
   {nama:"Es teh manis",  harga:4},
   {nama:"Kerupuk",       harga:2},
-  {nama:"Kopi tubruk",   harga:6}
+  {nama:"Kopi tubruk",   harga:6},
+  {nama:"Jamu Kunyit",   harga:12},
+  {nama:"Golok Kayu",    harga:40},
+  {nama:"Rompi Kulit",   harga:35},
+  {nama:"Pedang Besi",   harga:120},
+  {nama:"Zirah Besi",    harga:100}
 ];
 
 /* =====================================================================
@@ -360,7 +422,13 @@ function setOrang(w){
   s.kiri=s.kanan.map(a=>{const c=kanvas(18,24),t=c.getContext("2d");t.scale(-1,1);t.drawImage(a,-18,0);return c});
   return s;
 }
-const gbrPemain=setOrang({kulit:"#d99a6c",kulitGelap:"#b87850",rambut:"#2b1f1d",baju:"#d8402f",bajuGelap:"#a52a26",celana:"#39508f",sepatu:"#3a2a25"});
+const warnaPemain={kulit:"#d99a6c",kulitGelap:"#b87850",rambut:"#2b1f1d",baju:"#d8402f",bajuGelap:"#a52a26",celana:"#39508f",sepatu:"#3a2a25"};
+const gbrPemain={                       // penampilan pemain mengikuti baju yang dipasang
+  biasa:setOrang(warnaPemain),
+  "Rompi Kulit":setOrang({...warnaPemain,baju:"#a8683a",bajuGelap:"#7a4826"}),
+  "Zirah Besi":setOrang({...warnaPemain,baju:"#b9c4cf",bajuGelap:"#7f8c9b"}),
+  "Jubah Raja":setOrang({...warnaPemain,baju:"#6d3f8f",bajuGelap:"#e0ae33"})
+};
 const gbrWira=setOrang({kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#3b2a25",baju:"#f08028",bajuGelap:"#c25c1b",celana:"#5b6470",sepatu:"#6b4426",helm:1,rompi:1,kumis:1});
 
 function pohonBulat(g,cx,cy,r){
@@ -589,6 +657,8 @@ function gesek(frek,lama,keras){
 }
 const bunyi={
   ambil(){if(!siap())return; [523,659,784].forEach((f,i)=>nada(f,i*.07,.14))},            // do-mi-sol naik
+  minum(){if(!siap())return; [330,392,494,659].forEach((f,i)=>nada(f,i*.09,.13,"sine",.25))},   // "gluk gluk"
+  pasang(){if(!siap())return; nada(520,0,.06,"square",.12);nada(1040,.07,.22,"triangle",.25)},
   koin(){if(!siap())return; nada(988,0,.09); nada(1319,.08,.35)},                         // "cring!"
   ayun(){if(!siap())return; gesek(1100,.13,.3)},                                          // "wus"
   kena(){if(!siap())return; nada(200,0,.1,"square",.18,80); gesek(500,.06,.3)},           // "duk"
@@ -673,6 +743,8 @@ addEventListener("keydown",e=>{
     else if(/^[1-9]$/.test(e.key)&&!e.repeat)beli(e.key-1);
     return;
   }
+  if(tasBuka){if(e.code==="KeyI"||e.code==="Escape"){e.preventDefault();if(!e.repeat)tutupTas()}return}
+  if(e.code==="KeyI"){if(!e.repeat)bukaTas();return}
   if(TOMBOL[e.code]){ditekan.add(e.code);e.preventDefault()}
   else if(e.code==="Space"&&!obrolan){e.preventDefault();if(!e.repeat)serang()}
   else if(e.code==="KeyE"||(obrolan&&(e.code==="Space"||e.code==="Enter"))){e.preventDefault();if(!e.repeat)aksi()}
@@ -721,7 +793,7 @@ function gerak(dt){
   let dx=0,dy=0;
   for(const k of ditekan){const a=TOMBOL[k];if(a==="kiri")dx=-1;if(a==="kanan")dx=1;if(a==="atas")dy=-1;if(a==="bawah")dy=1}
   if(sentuh)[dx,dy]=sentuh;
-  pemain.jalan=!!(dx||dy)&&!obrolan&&!tokoBuka&&!pindah&&bermain;
+  pemain.jalan=!!(dx||dy)&&!obrolan&&!tokoBuka&&!tasBuka&&!pindah&&bermain;
   if(!pemain.jalan){pemain.langkah=0;return}
   pemain.arah=dx?(dx<0?"kiri":"kanan"):(dy<0?"atas":"bawah");
   const xLama=pemain.x, yLama=pemain.y;
@@ -773,9 +845,11 @@ const gelap=()=>pindah?jepit(1-Math.abs(pindah.t-LAMA_FADE)/LAMA_FADE,0,1):0;
    5c. NYAWA, PENTUNGAN & MONSTER
    ===================================================================== */
 let level=1, xp=0, bosKalah=false;
+const pakai={senjata:null, baju:null};  // perlengkapan yang sedang dipasang, null = bawaan
 let koinJatuh=[];                       // koin hadiah di tanah hutan: {x, y, n}
 const nyawaMaks=()=>NYAWA_AWAL+(level-1)*NAIK_NYAWA;
-const serangan=()=>SERANGAN_AWAL+(level-1)*NAIK_SERANGAN;
+const serangan=()=>SERANGAN_AWAL+(level-1)*NAIK_SERANGAN+(BARANG[pakai.senjata]?.serangan||0);   // ditambah senjata
+const pertahanan=()=>BARANG[pakai.baju]?.tahan||0;                                             // dari baju
 const xpButuh=()=>XP_AWAL+(level-1)*XP_TAMBAH;
 function tambahXp(n){
   xp+=n; const dulu=level;
@@ -797,7 +871,7 @@ const ARAH={kiri:[-1,0],kanan:[1,0],atas:[0,-1],bawah:[0,1]};
 const adaMonster=()=>mapAktif==="hutan"?monster.filter(m=>!m.hilang):[];
 
 function serang(){
-  if(obrolan||tokoBuka||pindah||jeda>0) return;
+  if(obrolan||tokoBuka||tasBuka||pindah||jeda>0) return;
   ayunan=LAMA_AYUN; jeda=.38; bunyi.ayun();
   const [ax,ay]=ARAH[pemain.arah];
   for(const m of adaMonster()){
@@ -812,9 +886,16 @@ function serang(){
       m.kabur=.9; m.arah=m.pental;
       if(m.bos){bosKalah=true;jatuhkanKoin(m)}
       else{koin+=m.bonus;bunyi.koin();melayang={img:GAMBAR.koin.img,t:0}}
+      jatuhkanBarang(m);
       tambahXp(m.xp); tampilStatus();
     }
   }
+}
+// Hasil kalahkan monster langsung masuk tas, peluangnya diatur di JATUHAN
+function jatuhkanBarang(m){
+  const dapat=JATUHAN[m.jenis].filter(([,peluang])=>Math.random()<peluang).map(([nama])=>nama);
+  for(const n of dapat) masukTas(n);
+  if(dapat.length){melayang={img:IKON[dapat[0]],t:0};if(!m.bos)pengumuman("Dapat "+dapat.join(" & "))}
 }
 // Hadiah boss: 10 koin besar berserakan, diambil dengan mendekatinya
 function jatuhkanKoin(m){
@@ -837,7 +918,7 @@ function ambilKoinJatuh(dt){
 }
 function pesanMenang(){
   simpan(); bermain=false; ditekan.clear(); lepasPad(); bunyi.menang();
-  $("isiMenang").textContent=`${BOSS.nama} lari terbirit-birit. Hutan jadi aman, dan ${BOSS.bonus} koin berjatuhan. Ayo ambil!`;
+  $("isiMenang").textContent=`${BOSS.nama} lari terbirit-birit. Hutan jadi aman, dan ${BOSS.bonus} koin berjatuhan. Ayo ambil! ${JATUHAN.raja.map(j=>j[0]).join(" dan ")} sudah masuk tasmu.`;
   $("xpMenang").textContent=`+${BOSS.xp} XP. Kamu sekarang level ${level}.`;
   $("menang").hidden=false; $("tutupMenang").focus();
 }
@@ -863,8 +944,9 @@ function gerakBoss(m,dt){
   }else if(m.tunggu<=0){m.aksi="jalan";m.tunggu=.8}
 }
 function terluka(m){
-  nyawa=Math.max(0,nyawa-m.luka); kebal=1.2; bunyi.luka(); tampilStatus();
-  angkaLuka(pemain.x,pemain.y-28,"-"+m.luka,"#ff8a70");
+  const luka=Math.max(1,m.luka-pertahanan());        // baju mengurangi luka, minimal tetap 1
+  nyawa=Math.max(0,nyawa-luka); kebal=1.2; bunyi.luka(); tampilStatus();
+  angkaLuka(pemain.x,pemain.y-28,"-"+luka,"#ff8a70");
   const j=Math.hypot(pemain.x-m.x,pemain.y-m.y)||1;
   dorong={x:(pemain.x-m.x)/j*110,y:(pemain.y-m.y)/j*110,t:.14};
   if(nyawa<=0){dorong=null;ayunan=0;lepasPad();bunyi.pingsan();pindah={ke:"desa",pingsan:true,t:-.9,sudah:false}}   // t minus = jeda sebelum gelap
@@ -874,7 +956,7 @@ function perbaruiMonster(dt){
     if(mapAktif==="hutan"&&Math.hypot(pemain.x-m.x1,pemain.y-m.rumahY)<90) m.hilang=1;
     else Object.assign(m,{x:m.x1,y:m.rumahY,arah:1,sisa:m.hp,pusing:0,kabur:0,hilang:0});
   }
-  if(!bermain||obrolan||tokoBuka||pindah) return;                    // dunia berhenti saat ngobrol
+  if(!bermain||obrolan||tokoBuka||tasBuka||pindah) return;                    // dunia berhenti saat ngobrol
   kebal=Math.max(0,kebal-dt); jeda=Math.max(0,jeda-dt); ayunan=Math.max(0,ayunan-dt);
   if(dorong){
     const x=pemain.x+dorong.x*dt, y=pemain.y+dorong.y*dt;
@@ -935,12 +1017,33 @@ function gambarMonster(m){
   }
   c.globalAlpha=1;
 }
-const gbrPentungan=buat(20,7,g=>{g("#8f5a2f",1,2,8,3);g("#a8683a",8,1,11,5);g("#d08f52",8,1,11,1);g("#6b3f22",12,4,2,1)});
+const bajuPemain=()=>gbrPemain[pakai.baju]||gbrPemain.biasa;
+const botol=(isi,kilau)=>buat(16,16,g=>{g("#a8683a",6,1,4,2);g("#dcecf2",6,3,4,3);g("#dcecf2",4,6,8,8);g(isi,4,8,8,6);g(kilau,5,9,2,3)});
+const IKON={                            // gambar 16x16 tiap barang di tas dan warung
+  "Golok Kayu":buat(16,16,g=>{for(let i=0;i<9;i++){g("#d8b070",5+i,9-i,2,3);g("#f0d49a",5+i,8-i)}g("#6b3f22",2,12,3,2);g("#6b3f22",4,11,2,2)}),
+  "Pedang Besi":buat(16,16,g=>{for(let i=0;i<9;i++){g("#c3ced8",5+i,9-i,2,2);g("#f2f7fb",5+i,8-i)}g("#e0ae33",3,8,2,2);g("#e0ae33",5,10,2,3);g("#6b3f22",2,12,2,2)}),
+  "Rompi Kulit":buat(16,16,g=>{g("#a8683a",3,2,4,12);g("#a8683a",9,2,4,12);g("#7a4826",3,12,10,2);g("#c98a45",7,5,2,8);g("#f0d49a",7,7,2,1);g("#f0d49a",7,10,2,1)}),
+  "Zirah Besi":buat(16,16,g=>{g("#b9c4cf",1,3,14,4);g("#b9c4cf",3,3,10,11);g("#f2f7fb",4,4,3,6);g("#7f8c9b",3,12,10,2);g("#7f8c9b",8,5,1,7);g("#3a2115",6,2,4,2)}),
+  "Jubah Raja":buat(16,16,g=>{g("#6d3f8f",4,2,8,4);g("#6d3f8f",2,5,12,9);g("#9561b8",4,6,2,8);g("#e0ae33",2,13,12,1);g("#fff6dc",4,2,8,2);g("#e0ae33",7,4,2,2)}),
+  "Jamu Kunyit":botol("#f2a72e","#ffe08a"),
+  "Ramuan Merah":botol("#d8402f","#ff9a86"),
+  "Madu Hutan":buat(16,16,g=>{g("#a8683a",4,2,8,2);g("#f2b03a",3,4,10,10);g("#ffdf7e",4,5,2,7);g("#fff6dc",6,7,6,4);g("#c97d1c",8,8,2,2)}),
+  "Jamur Hutan":buat(16,16,g=>{g("#d8402f",4,2,8,2);g("#d8402f",2,4,12,4);g("#fff6dc",5,3,2,2);g("#fff6dc",10,5,2,2);g("#f0d49a",6,8,4,6)}),
+  "Pisang goreng":buat(16,16,g=>{g("#e0a040",2,8,5,5);g("#e0a040",5,5,6,6);g("#e0a040",9,2,5,5);g("#ffd27a",3,8,3,2);g("#ffd27a",6,5,4,2);g("#b06f24",5,12,2,1);g("#b06f24",10,8,2,1)}),
+  "Kopi tubruk":buat(16,16,g=>{g("#fff6dc",2,5,9,9);g("#fff6dc",11,7,3,1);g("#fff6dc",13,7,1,4);g("#fff6dc",11,10,3,1);g("#4a2c1c",3,5,7,2);g("#d8402f",2,10,9,1)}),
+  "Es teh manis":buat(16,16,g=>{g("#dcecf2",4,3,8,11);g("#c9742a",4,5,8,9);g("#f0b070",5,6,2,3);g("#e8f6fb",8,6,3,3);g("#d8402f",9,1,1,5)}),
+  "Kerupuk":buat(16,16,g=>{g("#f6e3b4",4,2,8,12);g("#f6e3b4",2,4,12,8);g("#d8b878",5,5,2,1);g("#d8b878",9,4,2,2);g("#d8b878",4,9,3,1);g("#d8b878",9,9,2,2)})
+};
+const gbrSenjata={                      // gambar saat diayunkan
+  biasa:buat(20,7,g=>{g("#8f5a2f",1,2,8,3);g("#a8683a",8,1,11,5);g("#d08f52",8,1,11,1);g("#6b3f22",12,4,2,1)}),
+  "Golok Kayu":buat(21,8,g=>{g("#6b3f22",1,3,6,2);g("#d8b070",7,2,12,4);g("#f0d49a",7,2,12,1);g("#a8804a",9,6,9,1)}),
+  "Pedang Besi":buat(24,9,g=>{g("#6b3f22",1,4,5,2);g("#e0ae33",6,1,2,7);g("#c3ced8",8,3,13,3);g("#f2f7fb",8,3,13,1);g("#8796a5",8,5,13,1);g("#c3ced8",21,4,1,1)})
+};
 function gambarPentungan(){
   const sudut={kanan:0,bawah:1.571,kiri:3.142,atas:-1.571}[pemain.arah], p=1-ayunan/LAMA_AYUN;
   c.save(); c.imageSmoothingEnabled=false;
   c.translate(Math.round(pemain.x),Math.round(pemain.y)-9); c.rotate(sudut+(p*2-1)*1.1*(pemain.arah==="kiri"?-1:1));
-  c.drawImage(gbrPentungan,5,-3); c.restore();
+  const g=gbrSenjata[pakai.senjata]||gbrSenjata.biasa; c.drawImage(g,5,-(g.height>>1)); c.restore();
 }
 
 /* =====================================================================
@@ -963,7 +1066,7 @@ function sasaran(){
   return pilih;
 }
 function aksi(){
-  if(tokoBuka||pindah) return;
+  if(tokoBuka||tasBuka||pindah) return;
   if(!obrolan){
     const s=sasaran();
     if(s?.jenis==="wira") bicaraWira();
@@ -986,7 +1089,7 @@ function aksi(){
    6b. MISI KAYU & WARUNG
    ===================================================================== */
 const misi={tahap:"belum", kayu:0};     // tahap: belum -> cari -> selesai
-let koin=0, tokoBuka=false, melayang=null;
+let koin=0, tokoBuka=false, tasBuka=false, sudahBelanja=false, melayang=null;
 const kayuDiambil=[];                   // nomor kayu yang sudah diambil dari hutan
 const tas={};                           // isi tas, contoh: {"Kerupuk": 2}
 function bicaraWira(){
@@ -1010,25 +1113,78 @@ function tampilStatus(){
   $("angkaXp").textContent=level>=LEVEL_MAKS?"Maks":`${xp}/${xpButuh()} XP`;
   $("tugas").textContent=
     misi.tahap==="belum"?"Cari Pak Wira di dekat lapangan":
-    misi.tahap==="selesai"?(Object.keys(tas).length?bosKalah?"Semua tantangan selesai. Selamat!":"Tantangan: Raja Babi di kanan atas hutan":"Belanja di warung dekat jembatan"):
+    misi.tahap==="selesai"?(sudahBelanja?bosKalah?"Semua tantangan selesai. Selamat!":"Tantangan: Raja Babi di kanan atas hutan":"Belanja di warung dekat jembatan"):
     misi.kayu<JUMLAH_KAYU?(mapAktif==="desa"?"Cari kayu di hutan, di ujung kanan jalan":"Kumpulkan kayu yang tersebar di sini"):"Antar kayu ke Pak Wira";
-  const isi=Object.entries(tas).map(([n,j])=>`${n} ${j}`).join(", ");
-  $("status").textContent=(misi.tahap==="selesai"?"":`Kayu: ${misi.kayu}/${JUMLAH_KAYU} | `)+`Koin: ${koin}`+(isi?` | Tas: ${isi}`:"");
+  $("status").textContent=(misi.tahap==="selesai"?"":`Kayu: ${misi.kayu}/${JUMLAH_KAYU} | `)+`Koin: ${koin} | Serang ${serangan()} | Tahan ${pertahanan()}`;
+  $("tombolTas").classList.toggle("perlu",nyawa<=nyawaMaks()*.3&&Object.keys(tas).some(n=>BARANG[n].sembuh));
   if(bermain) simpan();                                 // koin, tas, atau misi berubah: langsung simpan
 }
 function bukaToko(){bunyi.tombol();tokoBuka=true;ditekan.clear();$("toko").hidden=false;$("petunjuk").hidden=true;gambarToko("Mau beli apa, Nak?");$("tutupToko").focus()}
 function tutupToko(){bunyi.tombol();tokoBuka=false;$("toko").hidden=true;$("petunjuk").hidden=false;document.activeElement?.blur();tampilStatus()}
-function gambarToko(pesan){$("pesanToko").textContent=pesan;$("koinToko").textContent=`Koinmu: ${koin}`}
+const efekBarang=n=>{const b=BARANG[n];return b.sembuh?`Memulihkan ${b.sembuh} HP`:b.serangan?`Serangan +${b.serangan}`:`Pertahanan +${b.tahan}`};
+const masukTas=n=>{tas[n]=(tas[n]||0)+1};
+// Satu baris barang, dipakai di warung dan di tas
+function barisBarang(nama,judul,kanan,klik){
+  const t=document.createElement("button"), k=document.createElement("canvas"), isi=document.createElement("span"), kecil=document.createElement("small"), b=document.createElement("b");
+  t.className="barang"; k.width=k.height=16; k.getContext("2d").drawImage(IKON[nama],0,0);
+  isi.textContent=judul; kecil.textContent=efekBarang(nama); isi.append(kecil); b.textContent=kanan; t.append(k,isi,b); t.onclick=klik;
+  return t;
+}
+const sudahPunya=b=>BARANG[b.nama].jenis!=="makanan"&&tas[b.nama]>0;      // perlengkapan cukup satu
+function gambarToko(pesan){
+  $("pesanToko").textContent=pesan;$("koinToko").textContent=`Koinmu: ${koin}`;
+  DAGANGAN.forEach((b,n)=>{
+    const t=$("dagangan").children[n], punya=sudahPunya(b);
+    t.querySelector("b").textContent=punya?"Punya":`${b.harga} koin`; t.setAttribute("aria-disabled",punya);
+  });
+}
 function beli(n){
   const b=DAGANGAN[n]; if(!b) return;
+  if(sudahPunya(b)) return gambarToko(`Kamu sudah punya ${b.nama}.`);
   if(koin<b.harga) return gambarToko(misi.tahap==="selesai"?`Koinmu kurang untuk ${b.nama}.`:"Koinmu belum cukup. Coba bantu Pak Wira dulu, dia lagi cari kayu.");
-  bunyi.ambil(); koin-=b.harga; tas[b.nama]=(tas[b.nama]||0)+1;
-  gambarToko(`${b.nama} masuk ke tasmu. Terima kasih!`); simpan();
+  bunyi.ambil(); koin-=b.harga; masukTas(b.nama); sudahBelanja=true;
+  gambarToko(`${b.nama} masuk ke tasmu. ${BARANG[b.nama].jenis==="makanan"?"Terima kasih!":"Buka tas untuk memasangnya."}`); simpan();
 }
-DAGANGAN.forEach((b,n)=>{
-  const t=document.createElement("button"), h=document.createElement("span");
-  t.textContent=`${n+1}. ${b.nama}`; h.textContent=`${b.harga} koin`; t.append(h); t.onclick=()=>beli(n); $("dagangan").append(t);
-});
+DAGANGAN.forEach((b,n)=>$("dagangan").append(barisBarang(b.nama,`${n+1}. ${b.nama}`,`${b.harga} koin`,()=>beli(n))));
+
+// ---- Tas ----
+function bukaTas(){
+  if(!bermain||obrolan||tokoBuka||tasBuka||pindah) return;
+  bunyi.tombol(); tasBuka=true; ditekan.clear(); lepasPad(); $("tas").hidden=false; $("isiTas").scrollTop=0;
+  gambarTas(Object.keys(tas).length?"Klik barang untuk memakainya.":"Tasmu masih kosong. Belanja di warung atau kalahkan monster."); $("tutupTas").focus();
+}
+function tutupTas(){bunyi.tombol();tasBuka=false;$("tas").hidden=true;document.activeElement?.blur();tampilStatus()}
+function gambarTas(pesan){
+  $("pesanTas").textContent=pesan;
+  $("statTas").replaceChildren(...[`HP ${nyawa}/${nyawaMaks()}`,`Serangan ${serangan()}`,`Pertahanan ${pertahanan()}`]
+    .map(t=>{const e=document.createElement("span");e.textContent=t;return e}));
+  const fokus=document.activeElement?.dataset?.nama, gulir=$("isiTas").scrollTop;
+  $("isiTas").replaceChildren(...Object.keys(BARANG).filter(n=>tas[n]).map(n=>{      // urutan mengikuti BARANG
+    const b=BARANG[n], dipasang=pakai[b.jenis]===n;
+    const t=barisBarang(n,b.jenis==="makanan"?`${n} x${tas[n]}`:n,b.jenis==="makanan"?"Pakai":dipasang?"Lepas":"Pasang",()=>pakaiBarang(n));
+    t.dataset.nama=n; t.classList.toggle("dipasang",dipasang); return t;
+  }));
+  if(fokus)([...$("isiTas").children].find(t=>t.dataset.nama===fokus)||$("tutupTas")).focus({preventScroll:true});
+  $("isiTas").scrollTop=gulir;
+}
+function pakaiBarang(n){
+  const b=BARANG[n]; if(!b||!tas[n]) return;
+  let pesan;
+  if(b.jenis==="makanan"){
+    if(nyawa>=nyawaMaks()) return gambarTas("HP-mu masih penuh. Simpan dulu untuk nanti.");
+    const lama=nyawa; nyawa=Math.min(nyawaMaks(),nyawa+b.sembuh);
+    if(!--tas[n]) delete tas[n];
+    bunyi.minum(); angkaLuka(pemain.x,pemain.y-28,"+"+(nyawa-lama),"#a8f07a"); pesan=`${n} dipakai. HP +${nyawa-lama}.`;
+  }else{
+    const lepas=pakai[b.jenis]===n; pakai[b.jenis]=lepas?null:n; bunyi.pasang();
+    pesan=`${n} ${lepas?"dilepas":"dipasang"}. ${b.jenis==="senjata"?`Serangan sekarang ${serangan()}`:`Pertahanan sekarang ${pertahanan()}`}.`;
+  }
+  tampilStatus(); gambarTas(pesan);
+}
+$("tombolTas").onclick=()=>{$("tombolTas").blur();bukaTas()};
+$("tutupTas").onclick=tutupTas;
+$("tas").onclick=e=>{if(e.target===$("tas"))tutupTas()};                 // klik di luar papan = tutup
+$("ikonTas").getContext("2d").drawImage(buat(16,16,g=>{g("#8f5a2f",5,1,6,1);g("#8f5a2f",4,2,2,3);g("#8f5a2f",10,2,2,3);g("#a8683a",2,5,12,9);g("#c98a45",2,5,12,4);g("#7a4826",2,13,12,1);g("#f7c52d",7,8,2,3)}),0,0);
 $("tutupToko").onclick=tutupToko;
 tampilStatus();
 
@@ -1149,7 +1305,7 @@ function gambarPartikel(diTanah){
   c.globalAlpha=1;
 }
 // Angka piksel 3x5: tiap baris 3 kotak, 1 = diisi
-const BENTUK={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001001001001",8:"111101111101111",9:"111101111001111","-":"000000111000000"};
+const BENTUK={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001001001001",8:"111101111101111",9:"111101111001111","-":"000000111000000","+":"000010111010000"};
 function gambarAngka(a){
   const u=2, l=a.teks.length*4*u-u, naik=diam.matches?0:Math.round(16*(1-(1-Math.min(1,a.t/.5))**2));   // melesat lalu melambat
   const x0=Math.round(a.x-l/2), y0=Math.round(a.y-10-naik);
@@ -1184,11 +1340,11 @@ function gambar(waktu){
     const x=Math.round(pemain.x), y=Math.round(pemain.y), n=pemain.jalan?[1,0,2,0][(pemain.langkah|0)%4]:0;
     gerombol(pemain);
     if(pindah?.pingsan&&!pindah.sudah){                 // pingsan: tergeletak
-      c.save();c.translate(x,y-5);c.rotate(1.571);c.drawImage(gbrPemain.bawah[0],-12,-9);c.restore();return;
+      c.save();c.translate(x,y-5);c.rotate(1.571);c.drawImage(bajuPemain().bawah[0],-12,-9);c.restore();return;
     }
     if(ayunan&&pemain.arah==="atas") gambarPentungan();
     if(kebal&&nyawa<nyawaMaks()) c.globalAlpha=diam.matches||(kebal*10|0)%2?.45:1;   // berkedip setelah terluka
-    c.drawImage(gbrPemain[pemain.arah][n],x-9,y-23); c.globalAlpha=1;
+    c.drawImage(bajuPemain()[pemain.arah][n],x-9,y-23); c.globalAlpha=1;
     if(ayunan&&pemain.arah!=="atas") gambarPentungan();
   }});
   if(mapAktif==="hutan") for(const k of koinJatuh) urut.push({y:k.y,f(){
@@ -1204,7 +1360,7 @@ function gambar(waktu){
     for(const q of MATA[m.jenis]) c.fillRect(Math.round(m.x-a.width/2)+(m.arah>0?q[0]:a.width-q[0]-2),Math.round(m.y-a.height+1)+q[1],2,2); c.globalAlpha=1;
   }
   gambarPartikel(false); angkaTerbang.forEach(gambarAngka);    // setelah cahaya, jadi tetap jelas saat malam
-  if(bermain&&!obrolan&&!tokoBuka){                     // balon petunjuk
+  if(bermain&&!obrolan&&!tokoBuka&&!tasBuka){                     // balon petunjuk
     const s=sasaran(), naik=Math.round(Math.sin(t*4));
     if(mapAktif==="desa"&&s?.jenis!=="wira") balon(PAK_WIRA.x,PAK_WIRA.y-40+naik,misi.tahap==="belum"||misi.kayu>=JUMLAH_KAYU?"!":".");
     if(s) balon(s.x,s.atas+naik,"E");
@@ -1232,7 +1388,7 @@ const semuaKayu=DUNIA.hutan.benda.filter(b=>b.jenis==="kayu");
 const ambilData=()=>({
   map:mapAktif, x:pemain.x, y:pemain.y, arah:pemain.arah, jam, nyawa, koin,
   level, xp, bosKalah, koinJatuh:koinJatuh.map(({x,y,n})=>({x,y,n})),
-  tas:{...tas}, tahap:misi.tahap, kayuDiambil:[...kayuDiambil]
+  tas:{...tas}, pakai:{...pakai}, sudahBelanja, tahap:misi.tahap, kayuDiambil:[...kayuDiambil]
 });
 const DATA_AWAL=ambilData();            // keadaan saat game baru, dipakai untuk reset
 
@@ -1252,7 +1408,10 @@ function pasangData(d){
   koinJatuh=(Array.isArray(d.koinJatuh)?d.koinJatuh:[]).filter(k=>k&&[k.x,k.y,k.n].every(Number.isFinite)&&k.n>0&&k.n<=BOSS.bonus).slice(0,10).map(({x,y,n})=>({x,y,n,t:1}));
   nyawa=Math.floor(angka(d.nyawa,0,nyawaMaks(),nyawaMaks()));
   for(const n in tas) delete tas[n];
-  for(const [n,j] of Object.entries(d.tas||{})) if(Number.isInteger(j)&&j>0) tas[n]=j;
+  for(const [n,j] of Object.entries(d.tas||{})) if(Object.hasOwn(BARANG,n)&&Number.isInteger(j)&&j>0) tas[n]=Math.min(j,999);
+  if(bosKalah&&!d.pakai) tas["Jubah Raja"]=1;                                      // simpanan lama yang sudah mengalahkan boss
+  sudahBelanja=typeof d.sudahBelanja==="boolean"?d.sudahBelanja:Object.keys(d.tas||{}).length>0;
+  for(const j in pakai){const n=d.pakai?.[j]; pakai[j]=typeof n==="string"&&tas[n]&&BARANG[n].jenis===j?n:null}
   misi.tahap=["belum","cari","selesai"].includes(d.tahap)?d.tahap:"belum";
   const nomor=misi.tahap!=="belum"&&Array.isArray(d.kayuDiambil)?d.kayuDiambil:[];
   kayuDiambil.splice(0,Infinity,...semuaKayu.map(b=>b.nomor).filter(n=>nomor.includes(n)));
@@ -1279,8 +1438,8 @@ function tutupYakin(){$("yakin").hidden=true;bermain=tadiBermain;$("reset").blur
 $("batalReset").onclick=tutupYakin;
 $("yaReset").onclick=()=>{
   try{localStorage.removeItem(KUNCI_SIMPAN)}catch{}
-  obrolan=null; pindah=null; melayang=null; dorong=null; tokoBuka=false; PAK_WIRA.arah="bawah";
-  for(const id of ["dialog","toko","yakin","menang"]) $(id).hidden=true;
+  obrolan=null; pindah=null; melayang=null; dorong=null; tokoBuka=tasBuka=false; PAK_WIRA.arah="bawah";
+  for(const id of ["dialog","toko","yakin","menang","tas"]) $(id).hidden=true;
   $("namaMap").classList.remove("tampil");
   for(const m of monster) Object.assign(m,monsterBaru(m));
   pasangData(DATA_AWAL); layarJudul();
