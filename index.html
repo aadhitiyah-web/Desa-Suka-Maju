@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Desa Sukamaju</title>
-<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Pemain juga bisa memancing di tepi sungai dan menjual ikannya di warung. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada tiga map, yaitu desa, area hutan dan sungai, serta hutan dalam berisi peti harta karun, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
+<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Pemain juga bisa memancing di tepi sungai dan menjual ikannya di warung. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada empat map, yaitu desa, area hutan dan sungai, hutan dalam berisi peti harta karun, serta pesisir pantai dengan boss Yuyu Kangkang, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -305,7 +305,8 @@ const KEPALA_DESA = {
     "Kalau kalah, pulihkan diri dulu. Bu Sari mungkin punya ramuan yang manjur."],
   selesai: ["Kamu berhasil mengalahkan Buto Ijo? Luar biasa!",
     "Desa Sukamaju aman kembali. Terimalah Keris Pusaka desa dan 300 koin ini. Kamu pahlawan kami!"],
-  sesudah: ["Desa kita aman berkat kamu, Nak. Terima kasih!"]
+  sesudah: ["Desa kita aman berkat kamu, Nak. Terima kasih!",
+    "Kabarnya ada jalan dari ujung timur Hutan Dalam ke Pesisir Karang. Nelayan takut ke sana karena Yuyu Kangkang, kepiting raksasa."]
 };
 const HADIAH_SARI = {barang:["Ramuan Sakti","Ramuan Sakti","Ramuan Sakti"], koin:0, xp:40};
 const HADIAH_KADES = {barang:["Keris Pusaka"], koin:300, xp:100};
@@ -317,7 +318,11 @@ const RESEP = [
   {nama:"Zirah Batu",     butuh:{"Batu Kali":6, "Kayu Keras":2, "Koin":60}},
   {nama:"Pedang Kristal", butuh:{"Pedang Besi":1, "Kristal Hutan":3, "Batu Kali":4, "Koin":120}},
   {nama:"Zirah Kristal",  butuh:{"Zirah Besi":1, "Kristal Hutan":4, "Taring":4, "Koin":150}},
-  {nama:"Keris Naga",     butuh:{"Keris Pusaka":1, "Kristal Hutan":5, "Taring":8, "Koin":300}}
+  {nama:"Keris Naga",     butuh:{"Keris Pusaka":1, "Kristal Hutan":5, "Taring":8, "Koin":300}},
+  // Bahan langka dari Pesisir Karang
+  {nama:"Trisula Karang", butuh:{"Karang Merah":6, "Cangkang Keras":5, "Mutiara Laut":2, "Koin":350}},
+  {nama:"Zirah Cangkang", butuh:{"Cangkang Keras":8, "Mutiara Laut":3, "Koin":350}},
+  {nama:"Pedang Samudra", butuh:{"Trisula Karang":1, "Capit Raksasa":1, "Mutiara Laut":6, "Koin":600}}
 ];
 // Proyek besar desa: bahan yang harus disumbangkan, boleh dicicil
 const PROYEK = {nama:"Pos Ronda", butuh:{"Kayu Keras":10, "Batu Kali":8, "Kristal Hutan":2, "Koin":100}, xp:80};
@@ -326,7 +331,9 @@ const PANEN = {
   batang:  {bahan:"Kayu Keras",    jumlah:2},
   tunggul: {bahan:"Kayu Keras",    jumlah:2},
   batu:    {bahan:"Batu Kali",     jumlah:2},
-  kristal: {bahan:"Kristal Hutan", jumlah:1}
+  kristal: {bahan:"Kristal Hutan", jumlah:1},
+  karang:  {bahan:"Karang Merah",  jumlah:2},
+  kerang:  {bahan:"Mutiara Laut",  jumlah:1}
 };
 const LAMA_NAMA_AREA = 2;        // berapa detik tulisan "Memasuki: ..." tampil
 const TUMBUH_LAGI = 120;         // detik sampai bahan bisa diambil lagi dari tempat yang sama
@@ -337,7 +344,7 @@ const NYAWA_AWAL = 100;          // nyawa penuh di level 1
 const SERANGAN_AWAL = 10;        // kekuatan pukulan di level 1
 const NAIK_NYAWA = 20, NAIK_SERANGAN = 5;      // tambahan tiap naik level
 const XP_AWAL = 20, XP_TAMBAH = 15;            // XP untuk ke level 2, lalu makin banyak tiap level
-const LEVEL_MAKS = 10;
+const LEVEL_MAKS = 15;
 // Monster mondar-mandir dari x1 ke x2. hp = nyawa monster, luka = HP pemain yang berkurang
 // map = tempatnya (kalau tidak ditulis berarti hutan), kejar = jarak mulai mengejar, teguh = tidak terpental
 const MONSTER = [
@@ -351,14 +358,21 @@ const MONSTER = [
   {map:"rimba", jenis:"laba",      x1:345, x2:470, y:204, laju:36, hp:70,  luka:18, bonus:12, xp:22, kejar:60},
   {map:"rimba", jenis:"penunggu",     x1:390, x2:500, y:380, laju:18, hp:140, luka:24, bonus:25, xp:40, kejar:55, teguh:true},
   {map:"rimba", jenis:"kelelawar", x1:555, x2:650, y:190, laju:48, hp:45,  luka:16, bonus:10, xp:18, kejar:80, terbang:true},
-  {map:"rimba", jenis:"penunggu",     x1:545, x2:625, y:222, laju:18, hp:140, luka:24, bonus:25, xp:40, kejar:55, teguh:true}
+  {map:"rimba", jenis:"penunggu",     x1:545, x2:625, y:222, laju:18, hp:140, luka:24, bonus:25, xp:40, kejar:55, teguh:true},
+  // Pesisir Karang: paling kuat
+  {map:"pesisir", jenis:"kepiting", x1:120, x2:230, y:176, laju:40, hp:260, luka:34, bonus:22, xp:45, kejar:65},
+  {map:"pesisir", jenis:"ubur",     x1:240, x2:340, y:300, laju:50, hp:170, luka:30, bonus:18, xp:38, kejar:90, terbang:true},
+  {map:"pesisir", jenis:"pelaut",   x1:520, x2:600, y:306, laju:26, hp:420, luka:40, bonus:40, xp:65, kejar:75, teguh:true}
 ];
-// Peti harta di Hutan Dalam: posisi dan isinya (barang harus ada di BARANG)
+// Peti harta: posisi dan isinya (barang harus ada di BARANG). Kalau map tidak ditulis berarti Hutan Dalam
 const PETI = [
   {x:158, y:46,  koin:60,  barang:["Ramuan Merah","Ramuan Merah"]},
   {x:88,  y:346, koin:80,  barang:["Jamu Kunyit","Madu Hutan"]},
   {x:520, y:346, koin:100, barang:["Jubah Rimba"]},
-  {x:592, y:52,  koin:200, barang:["Golok Pusaka"]}
+  {x:592, y:52,  koin:200, barang:["Golok Pusaka"]},
+  {map:"pesisir", x:70,  y:332, koin:150, barang:["Air Kelapa","Air Kelapa"]},
+  {map:"pesisir", x:330, y:56,  koin:200, barang:["Mutiara Laut","Mutiara Laut"]},
+  {map:"pesisir", x:590, y:46,  koin:400, barang:["Ramuan Sakti","Ramuan Sakti"]}
 ];
 // Boss mini di ujung kanan atas hutan. Bonusnya jatuh sebagai koin di tanah, hanya sekali
 // arena = [kiri, atas, kanan, bawah] tempat boss mulai menyerang, batas = sejauh mana ia bisa menyeruduk
@@ -367,6 +381,9 @@ const BOSS = {jenis:"raja", nama:"Raja Babi Hutan", x1:550, x2:650, y:92, laju:2
 // Boss utama di Hutan Dalam. Saat HP tinggal setengah ia marah: lebih cepat dan jarang istirahat
 const BOSS_RIMBA = {map:"rimba", jenis:"buto", nama:"Buto Ijo", x1:565, x2:635, y:118, laju:20, hp:800, luka:34, bonus:200, xp:120, bos:true, marah:true,
   arena:[515,0,704,190], batas:[550,92,650,166], seruduk:165, menang:"tumbang dan kabur jauh ke gunung. Hutan Dalam kini tenang"};
+// Boss Pesisir Karang, kepiting raksasa dari cerita Ande-Ande Lumut. sembur = bergantian menyeruduk dan menyembur gelembung
+const BOSS_PESISIR = {map:"pesisir", jenis:"yuyu", nama:"Yuyu Kangkang", x1:545, x2:615, y:128, laju:24, hp:3200, luka:48, bonus:400, xp:250, bos:true, marah:true,
+  sembur:{jumlah:5, laju:95, luka:36}, arena:[490,0,704,196], batas:[530,92,630,172], seruduk:175, menang:"menyerah dan tenggelam ke laut. Pesisir kini aman"};
 const MUNCUL_LAGI = 60;          // detik sampai monster yang kabur kembali
 const PANJANG_HARI = 240;        // lama satu hari penuh di game, dalam detik (240 = 4 menit)
 const JAM_MULAI = 8;             // game dimulai jam 08:00
@@ -397,11 +414,19 @@ const BARANG = {
   "Keris Naga":     {jenis:"senjata", serangan:50},
   "Zirah Batu":     {jenis:"baju", tahan:8},
   "Zirah Kristal":  {jenis:"baju", tahan:16},
+  "Trisula Karang": {jenis:"senjata", serangan:65},
+  "Pedang Samudra": {jenis:"senjata", serangan:85},
+  "Zirah Cangkang": {jenis:"baju", tahan:22},
   // Bahan bengkel
   "Kayu Keras":     {jenis:"bahan", asal:"Dari batang kayu & tunggul"},
   "Batu Kali":      {jenis:"bahan", asal:"Dari batu di map kedua"},
   "Kristal Hutan":  {jenis:"bahan", asal:"Dari kristal di Hutan Dalam"},
   "Taring":         {jenis:"bahan", asal:"Dari babi, kelelawar & laba-laba"},
+  "Karang Merah":   {jenis:"bahan", asal:"Dari karang di Pesisir Karang"},
+  "Mutiara Laut":   {jenis:"bahan", asal:"Dari kerang raksasa di Pesisir"},
+  "Cangkang Keras": {jenis:"bahan", asal:"Dari kepiting & pelaut hantu"},
+  "Capit Raksasa":  {jenis:"bahan", asal:"Dari Yuyu Kangkang"},
+  "Air Kelapa":     {jenis:"makanan", sembuh:120},    // dari Pesisir Karang
   "Jamu Kunyit":    {jenis:"makanan", sembuh:60},
   "Ramuan Merah":   {jenis:"makanan", sembuh:50},     // dijatuhkan slime
   "Madu Hutan":     {jenis:"makanan", sembuh:40},     // dijatuhkan babi
@@ -415,7 +440,11 @@ const BARANG = {
   "Ikan Lele":      {jenis:"ikan", jual:4,  peluang:30},
   "Ikan Gabus":     {jenis:"ikan", jual:7,  peluang:15},
   "Ikan Mas":       {jenis:"ikan", jual:15, peluang:7},
-  "Sandal Jepit":   {jenis:"ikan", jual:1,  peluang:8}
+  "Sandal Jepit":   {jenis:"ikan", jual:1,  peluang:8},
+  // laut:true = hanya didapat di Pesisir Karang
+  "Ikan Tongkol":   {jenis:"ikan", jual:12, peluang:50, laut:true},
+  "Ikan Kakap":     {jenis:"ikan", jual:18, peluang:32, laut:true},
+  "Gurita":         {jenis:"ikan", jual:40, peluang:10, laut:true}
 };
 const TUNGGU_IKAN = [2, 5];      // ikan menggigit setelah 2 sampai 5 detik
 const WAKTU_TARIK = 0.9;         // berapa detik tanda ! muncul. Makin kecil makin sulit
@@ -427,7 +456,11 @@ const JATUHAN = {
   laba:  [["Ramuan Merah",.4],["Taring",.7]],
   penunggu: [["Ramuan Merah",.6],["Jamu Kunyit",.3],["Kristal Hutan",.5]],
   raja:  [["Jubah Raja",1],["Ramuan Merah",1]],
-  buto:  [["Jamu Kunyit",1],["Madu Hutan",1]]
+  buto:  [["Jamu Kunyit",1],["Madu Hutan",1]],
+  kepiting: [["Cangkang Keras",.7],["Air Kelapa",.2]],
+  ubur:  [["Ramuan Merah",.4],["Mutiara Laut",.2]],
+  pelaut: [["Cangkang Keras",.6],["Mutiara Laut",.4],["Air Kelapa",.4]],
+  yuyu:  [["Capit Raksasa",1],["Air Kelapa",1]]
 };
 const DAGANGAN = [               // barang di warung: nama (harus ada di BARANG) dan harga, maksimal 9
   {nama:"Pisang goreng", harga:5},
@@ -445,7 +478,7 @@ const DAGANGAN = [               // barang di warung: nama (harus ada di BARANG)
    2. PETA  (dunia dibagi jadi kotak-kotak 16x16 piksel)
    ===================================================================== */
 const K = 16, LEBAR = 44, TINGGI = 28;               // ukuran kotak & peta
-const RUMPUT=0, JALAN=1, AIR=2, JEMBATAN=3, SAWAH=4, LAPANGAN=5, HUTAN=6, SEMAK=7, LUMUT=8;
+const RUMPUT=0, JALAN=1, AIR=2, JEMBATAN=3, SAWAH=4, LAPANGAN=5, HUTAN=6, SEMAK=7, LUMUT=8, PASIR=9;
 const petaKosong = jenis => Array.from({length:TINGGI}, () => Array(LEBAR).fill(jenis));
 let benih=7; const acak=()=>(benih=(benih*16807)%2147483647)/2147483647;   // angka acak yang selalu sama
 
@@ -548,15 +581,47 @@ for(const [x,y] of [[76,66],[180,392],[392,148],[624,66]]) taruh("kristal",x,y);
 for(const [x,y] of [[76,181],[222,168],[104,56],[222,56],[116,332],[232,332],[340,182],[456,182],[368,328],[482,332],[552,92],[652,92],[512,181]]) taruh("obor",x,y);
 for(const [x,y] of [[236,236],[136,240],[96,92],[140,392],[330,232],[452,262],[366,372],[470,340],[660,150],[530,120]]) taruh("tunggul",x,y);
 for(const [x,y] of [[222,92],[166,334],[372,250],[540,176],[640,176],[340,324]]) taruh("jamurBesar",x,y);
-for(const [x,y] of [[170,200],[140,60],[290,372],[420,170],[420,400],[600,200],[580,90]]) taruh("jamur",x,y);
+for(const [x,y] of [[170,200],[140,60],[290,372],[420,170],[420,400],[560,200],[580,90]]) taruh("jamur",x,y);
 // Pohon rapat ditaruh otomatis, hanya di atas semak
 for(let y=-20;y<TINGGI*K-30;y+=20)for(let x=-10;x<LEBAR*K-16;x+=23){
   const a=x+(acak()*8|0), b=y+(acak()*8|0); let muat=true;
   for(let j=Math.max(0,b+4);j<b+40;j+=4)for(let i=Math.max(0,a+2);i<Math.min(LEBAR*K,a+32);i+=4)if(![SEMAK,undefined].includes(ubin(i/K|0,j/K|0)))muat=false;
   if(muat) taruh(acak()<.5?"pinus":"jati",a,b);
 }
-PETI.forEach(({x,y},nomor)=>{taruh("peti",x,y);benda.at(-1).nomor=nomor});
+isi(LUMUT,36,13,6,2); isi(PASIR,42,13,2,2);                         // jalan ke Pesisir Karang di ujung kanan
+benda=benda.filter(b=>!(["pinus","jati"].includes(b.jenis)&&b.x>560&&b.y<238&&b.y+40>200));   // pohon yang menutupi jalan itu dibuang
+taruh("papanLaut",604,176);
+const taruhPeti=map=>PETI.forEach((p,nomor)=>{if((p.map||"rimba")===map){taruh("peti",p.x,p.y);benda.at(-1).nomor=nomor}});
+taruhPeti("rimba");
 DUNIA.rimba={nama:"Hutan Dalam",teduh:true,peta,benda};
+
+/* ---------- MAP 4: PESISIR KARANG ---------- */
+peta = petaKosong(PASIR);
+benda = [];
+for(let x=0;x<LEBAR;x++){                             // laut di selatan, hutan bakau di utara
+  const y=23+Math.round(.9*Math.sin(x*.55)); isi(AIR,x,y,1,TINGGI-y);
+  isi(x<24?SEMAK:AIR,x,0,1,x<24?2+(x%5===1):1+(x%7<3));
+}
+for(let y=0;y<TINGGI;y++){                            // pinggir hutan di barat, laut lepas di timur
+  if(y<23) isi(SEMAK,0,y,2+(y%4===1),1);
+  isi(AIR,41+Math.round(.9*Math.sin(y*.6)),y,4,1);
+}
+lingkaran(RUMPUT,8,7,4.5,3); lingkaran(RUMPUT,19,9,3.5,2); lingkaran(RUMPUT,33,19,3,1.4);   // rumput pantai
+isi(JALAN,0,13,24,2); isi(JALAN,29,13,4,2);           // jejak jalan
+for(let y=0;y<TINGGI;y++){                            // selat kecil dan jembatan ke pulau boss
+  const x=24+Math.round(2.2*Math.sin((y-13.5)*.3)), jembatan=y===13||y===14;
+  isi(jembatan?JEMBATAN:AIR, x,y,jembatan?5:4,1);
+}
+taruhPagar(); taruhPeti("pesisir");
+taruh("papanKembali",56,178);
+taruh("perahu",236,396);                             // perahu nelayan, mengapung di laut
+for(const [x,y] of [[44,70],[96,32],[176,44],[262,30],[284,122],[60,236],[344,276],[474,44],[632,40],[606,246],[486,262],[146,98]]) taruh("kelapa",x,y);
+for(const [x,y] of [[112,126],[196,262],[116,326],[636,190],[556,336]]) taruh("karang",x,y);
+for(const [x,y] of [[146,340],[322,98],[520,60],[606,330]]) taruh("kerang",x,y);
+for(const [x,y] of [[40,140],[230,96],[504,318]]) taruh("karangBesar",x,y);
+for(const [x,y] of [[150,181],[330,181],[484,181],[596,181],[120,262],[540,262]]) taruh("obor",x,y);
+for(const [x,y] of [[92,196],[260,250],[196,140],[276,84],[100,306],[560,300],[516,130],[600,140],[580,200]]) taruh("bintangLaut",x,y);
+DUNIA.pesisir={nama:"Pesisir Karang",peta,benda};
 
 /* ---------- PINTU KELUAR (pindah map dengan berjalan ke tepi layar) ----------
    ke = map tujuan. jalanSaja = harus lewat jalan, bukan lewat rumput. */
@@ -564,7 +629,8 @@ DUNIA.rimba={nama:"Hutan Dalam",teduh:true,peta,benda};
 BAHAN.forEach((b,nomor)=>DUNIA[b.map].benda.push({jenis:b.nama==="Temulawak"?"temulawak":"jamurCahaya",x:b.x,y:b.y,nomor,bahan:true}));
 DUNIA.desa.keluar ={kanan:{ke:"hutan",jalanSaja:true}};
 DUNIA.hutan.keluar={kiri:{ke:"desa"},kanan:{ke:"rimba",jalanSaja:true}};
-DUNIA.rimba.keluar  ={kiri:{ke:"hutan"}};
+DUNIA.rimba.keluar  ={kiri:{ke:"hutan"},kanan:{ke:"pesisir",jalanSaja:true}};
+DUNIA.pesisir.keluar={kiri:{ke:"rimba"}};
 
 /* =====================================================================
    3. GAMBAR PIXEL ART  (semua digambar pakai kotak-kotak kecil)
@@ -652,6 +718,7 @@ const gbrPemain={                       // penampilan pemain mengikuti baju yang
   "Jubah Rimba":setOrang({...warnaPemain,baju:"#2f7d55",bajuGelap:"#1a4a33"}),
   "Zirah Batu":setOrang({...warnaPemain,baju:"#8d8f94",bajuGelap:"#5d6069"}),
   "Zirah Kristal":setOrang({...warnaPemain,baju:"#8fa6ff",bajuGelap:"#4557b0"}),
+  "Zirah Cangkang":setOrang({...warnaPemain,baju:"#e0704a",bajuGelap:"#9c3320"}),
   "Jubah Raja":setOrang({...warnaPemain,baju:"#6d3f8f",bajuGelap:"#e0ae33"})
 };
 const gbrWira=setOrang({kulit:"#bd7d52",kulitGelap:"#96603c",rambut:"#3b2a25",baju:"#f08028",bajuGelap:"#c25c1b",celana:"#5b6470",sepatu:"#6b4426",helm:1,rompi:1,kumis:1});
@@ -663,7 +730,7 @@ function pohonBulat(g,cx,cy,r){
     for(let y=-q;y<=q;y++){const l=Math.floor(Math.sqrt(q*q-y*y));g(w,cx+dx-l,cy+dy+y,l*2,1)}
 }
 // Papan kayu berbentuk panah dengan tulisan pixel 3x5
-const HURUF={R:"110101110101101",I:"111010010010111",M:"101111111101101",B:"110101110101110",H:"101101111101101",U:"101101101101111",T:"111010010010010",A:"010101111101101",N:"110101101101101",D:"110101101101110",E:"111100110100111",S:"111100111001111"};
+const HURUF={R:"110101110101101",I:"111010010010111",M:"101111111101101",B:"110101110101110",H:"101101111101101",U:"101101101101111",T:"111010010010010",A:"010101111101101",N:"110101101101101",D:"110101101101110",E:"111100110100111",S:"111100111001111",L:"100100100100111"};
 function papanKayu(tulisan,keKiri){
   return buat(34,27,g=>{
     const x0=keKiri?8:3;
@@ -772,6 +839,8 @@ const GAMBAR={
   })},
   papanKanan:{padat:[9,21,12,6],img:papanKayu("HUTAN",false)},
   papanRimba:{padat:[9,21,12,6],img:papanKayu("RIMBA",false)},
+  papanLaut:{padat:[9,21,12,6],img:papanKayu("LAUT",false)},
+  papanKembali:{padat:[13,21,12,6],img:papanKayu("RIMBA",true)},
   papanHutan:{padat:[13,21,12,6],img:papanKayu("HUTAN",true)},
   papanKiri:{padat:[13,21,12,6],img:papanKayu("DESA",true)},
   pinus:{padat:[12,33,8,6],img:buat(32,40,g=>{
@@ -781,6 +850,19 @@ const GAMBAR={
   batu:{padat:[1,6,18,8],img:buat(20,15,g=>{g("#8d8f94",3,2,13,12);g("#8d8f94",1,6,18,8);g("#b9bcbc",4,2,9,4);g("#b9bcbc",2,6,6,3);g("#676a73",4,11,15,3);g("#6fae52",11,2,5,2)})},
   kristal:{padat:[2,10,18,8],img:buat(22,20,g=>{g("#676a73",2,14,18,5);g("#8d8f94",4,13,13,3);for(const [x,y,h] of [[4,8,8],[9,2,14],[14,6,10]]){g("#5b6fd8",x,y+2,4,h-2);g("#8fa6ff",x,y+2,2,h-3);g("#dfe6ff",x+1,y,2,3)}})},
   kristalKosong:{img:buat(22,20,g=>{g("#676a73",2,14,18,5);g("#8d8f94",4,13,13,3);g("#5b6fd8",5,12,3,2);g("#8fa6ff",10,11,2,3);g("#5b6fd8",14,12,3,2)})},
+  // Benda pantai
+  karang:{padat:[3,14,18,8],img:buat(24,24,g=>{g("#8a7f86",2,18,20,5);g("#a89da3",4,17,14,2);for(const [x,y,h] of [[4,8,10],[10,3,15],[16,7,11]]){g("#c8354a",x,y,3,h);g("#f0627a",x,y,1,h);g("#c8354a",x-2,y+3,2,4);g("#c8354a",x+3,y+1,2,4);g("#ffb3bd",x,y,2,1)}})},
+  karangKosong:{img:buat(24,24,g=>{g("#8a7f86",2,18,20,5);g("#a89da3",4,17,14,2);for(const x of [5,11,16]){g("#c8354a",x,15,3,3);g("#f0627a",x,15,1,2)}})},
+  kerang:{padat:[2,10,20,8],img:buat(24,20,g=>{g("#7a5f9a",2,11,20,7);g("#a68cc4",3,11,18,2);for(let x=4;x<21;x+=4)g("#5c4578",x,13,1,5);g("#7a5f9a",3,2,18,5);g("#a68cc4",5,1,14,3);for(let x=5;x<20;x+=4)g("#5c4578",x,2,1,4);g("#f7c9d4",4,7,16,4);g("#fffdf5",10,6,5,5);g("#d8e6f0",13,9,2,2)})},
+  kerangKosong:{img:buat(24,20,g=>{g("#7a5f9a",2,11,20,7);g("#a68cc4",3,8,18,5);g("#a68cc4",6,7,12,2);for(let x=4;x<21;x+=4)g("#5c4578",x,9,1,9);g("#4a3762",2,13,20,1)})},
+  karangBesar:{padat:[2,14,30,14],img:buat(34,30,g=>{g("#6d6a78",3,10,28,18);g("#6d6a78",7,4,14,10);g("#8f8b9c",8,4,9,6);g("#8f8b9c",4,11,12,7);g("#b3afbf",9,5,4,2);g("#b3afbf",5,12,5,2);g("#4b4856",16,18,14,9);g("#4b4856",4,25,26,3);g("#5f9f6a",20,10,7,3);g("#e8dcc0",10,22,2,2);g("#e8dcc0",13,24,2,2)})},
+  perahu:{img:buat(74,42,g=>{       // perahu nelayan
+    for(let i=0;i<17;i++){const a=Math.round(i*i*.045);g(i%5===4?"#57361f":i<3?"#3f7fc0":"#8f5a2f",3+a,20+i,68-a*2,1)}
+    g("#c98a45",2,18,70,3);g("#fff6dc",5,22,62,1);g("#3f2619",12,15,50,4);
+    for(const x of [18,34,50])g("#a8683a",x,14,4,6);g("#2b1a17",46,28,9,6);g("#3f2619",48,29,5,4);
+    g("#8f5a2f",28,2,3,15);g("#e6dcc0",31,3,14,8);g("#c9bd9a",31,9,11,3);g("#c9bd9a",38,5,3,4);
+  })},
+  bintangLaut:{img:buat(12,11,g=>{g("#f08a3c",5,1,2,9);g("#f08a3c",1,4,10,2);g("#f08a3c",3,6,2,3);g("#f08a3c",7,6,2,3);g("#ffc27a",5,4,2,2)})},
   batang:{padat:[1,3,24,7],img:buat(26,11,g=>{g("#8f5a2f",1,2,24,8);g("#b57a42",1,2,24,3);g("#6b3f22",6,7,10,1);g("#f0cf94",20,2,5,8);g("#b57a42",22,4,2,4)})},
   jamur:{img:buat(14,11,g=>{for(const [x,y] of [[1,2],[8,4]]){g("#f6e3b4",x+1,y+3,2,3);g("#d8402f",x,y,5,3);g("#d8402f",x+1,y-1,3,1);g("#fff6dc",x+1,y);g("#fff6dc",x+3,y+1)}})},
   api:{cahaya:[[10,11,62]],padat:[1,12,18,8],img:buat(20,21,g=>{g("#8d8f94",1,15,18,5);g("#676a73",1,18,18,2);g("#6b3f22",4,13,12,4);g("#e0562a",6,5,8,10);g("#e0562a",8,2,3,4);g("#f7a52d",7,8,6,7);g("#ffe98a",9,10,3,5)})},
@@ -816,7 +898,7 @@ function gambarTanah(lapangan){
       g("#dcb577",x,y,K,K);
       for(let n=0;n<5;n++)g(n%2?"#c89d60":"#eccb92",x+(acak()*14|0),y+(acak()*15|0),2,1);
       // tepi jalan dibuat tidak rata
-      const tepi=(di,dj,f)=>{const q=ubin(i+di,j+dj);if([RUMPUT,LAPANGAN,HUTAN].includes(q))for(let n=0;n<16;n+=2){const d=1+(acak()*3|0);f(n,d,q===HUTAN?"#4f9346":"#74b64c")}};
+      const tepi=(di,dj,f)=>{const q=ubin(i+di,j+dj);if([RUMPUT,LAPANGAN,HUTAN,PASIR].includes(q))for(let n=0;n<16;n+=2){const d=1+(acak()*3|0);f(n,d,q===HUTAN?"#4f9346":q===PASIR?"#f0deaa":"#74b64c")}};
       tepi(0,-1,(n,d,w)=>{g(w,x+n,y,2,d);g("#a97f49",x+n,y+d,2,1)}); tepi(0,1,(n,d,w)=>g(w,x+n,y+16-d,2,d));
       tepi(-1,0,(n,d,w)=>g(w,x,y+n,d,2)); tepi(1,0,(n,d,w)=>g(w,x+16-d,y+n,d,2));
     }else if(u===HUTAN){
@@ -831,6 +913,15 @@ function gambarTanah(lapangan){
       if(kotakan){g("#a9824c",x,y,K,K);g("#8cc25a",x,y,K,4);for(let n=0;n<4;n++)g("#8f6b3b",x+(acak()*14|0),y+5+(acak()*10|0),2,1)}
       else{g("#5b9a86",x,y,K,K);g("#79b8a0",x+2,y+6,7,1);
         for(let b=0;b<2;b++)for(let a=0;a<4;a++){const p=x+1+a*4,q=y+2+b*8;g("#3f8a3a",p+1,q+1,1,5);g("#a5d84e",p,q,1,4);g("#7cc046",p+2,q,1,4)}}
+    }else if(u===PASIR){
+      g("#f0deaa",x,y,K,K);
+      for(let n=0;n<6;n++)g(n%2?"#e0c98c":"#fbf0cb",x+(acak()*14|0),y+(acak()*15|0),2,1);
+      if(acak()<.05){const a=x+3+(acak()*9|0),b=y+3+(acak()*9|0);g("#fff6ec",a,b,3,2);g("#e2a9a0",a+1,b+1)}      // pecahan kerang
+      // pasir basah di tepi air, dan rumput yang merambat dari petak sebelah
+      for(const [di,dj] of [[0,-1],[0,1],[-1,0],[1,0]]){
+        const q=ubin(i+di,j+dj), w=q===AIR?"#d8c084":q===RUMPUT?"#74b64c":q===LUMUT?"#4a7a44":q===SEMAK?"#3f7d3c":0;
+        if(w)for(let n=0;n<16;n+=2){const d=(q===AIR?3:1)+(acak()*3|0);if(dj)g(w,x+n,dj<0?y:y+16-d,2,d);else g(w,di<0?x:x+16-d,y+n,d,2)}
+      }
     }else if(u===LUMUT){
       g("#4a7a44",x,y,K,K);
       for(let n=0;n<7;n++)g(["#3d6a3b","#5c8f4e","#7a6238"][acak()*2.4|0],x+(acak()*13|0),y+(acak()*15|0),n%3?2:3,1);
@@ -893,9 +984,9 @@ const WARGA=[
 ];
 for(const {npc} of WARGA) DUNIA.desa.penghalang.push([npc.x-6,npc.y-6,12,7]);
 // Ganti map yang sedang dimainkan
-let partikel=[], angkaTerbang=[];              // efek yang sedang tampil, lihat bagian 7a
+let partikel=[], angkaTerbang=[], gelembung=[];              // efek yang sedang tampil, lihat bagian 7a
 let mancing=null;                       // {fase, t, x, y} selama kail dilempar, lihat bagian 6b
-function pakaiMap(id){mapAktif=id;mancing=null;partikel=[];angkaTerbang=[];({peta,benda,penghalang,tanah}=DUNIA[id])}
+function pakaiMap(id){mapAktif=id;mancing=null;partikel=[];angkaTerbang=[];gelembung=[];({peta,benda,penghalang,tanah}=DUNIA[id])}
 pakaiMap("desa");
 // Cek apakah kaki orang di posisi (x,y) menabrak sesuatu
 function menabrak(x,y){
@@ -1167,7 +1258,7 @@ const gelap=()=>pindah?jepit(1-Math.abs(pindah.t-LAMA_FADE)/LAMA_FADE,0,1):0;
 /* =====================================================================
    5c. NYAWA, PENTUNGAN & MONSTER
    ===================================================================== */
-let level=1, xp=0, bosKalah=false, butoKalah=false;
+let level=1, xp=0, bosKalah=false, butoKalah=false, yuyuKalah=false;
 const pakai={senjata:null, baju:null};  // perlengkapan yang sedang dipasang, null = bawaan
 let koinJatuh=[];                       // koin hadiah boss di tanah: {x, y, n, map}
 const nyawaMaks=()=>NYAWA_AWAL+(level-1)*NAIK_NYAWA;
@@ -1195,8 +1286,9 @@ let nyawa=NYAWA_AWAL, kebal=0;          // kebal = sisa detik tidak bisa terluka
 let ayunan=0, jeda=0, dorong=null;      // ayunan & jeda pentungan, dorong = terpental saat diseruduk
 const LAMA_AYUN=.22;
 const monsterBaru=m=>({x:m.x1,y:m.rumahY,arah:1,sisa:m.hp,pusing:0,kabur:0,hilang:0,langkah:0,pental:0,aksi:"jalan",tunggu:1.2});
-const monster=[...MONSTER,BOSS,BOSS_RIMBA].map(m=>({...m,rumahY:m.y,...monsterBaru({...m,rumahY:m.y})}));
-const raja=monster.at(-2), buto=monster.at(-1), sudahKalah=m=>m===raja?bosKalah:butoKalah;
+const monster=[...MONSTER,BOSS,BOSS_RIMBA,BOSS_PESISIR].map(m=>({...m,rumahY:m.y,...monsterBaru({...m,rumahY:m.y})}));
+const [raja,buto,yuyu]=monster.slice(-3), sudahKalah=m=>m===raja?bosKalah:m===buto?butoKalah:yuyuKalah;
+// gelembung = semburan Yuyu Kangkang: {x, y, vx, vy, t}
 const ARAH={kiri:[-1,0],kanan:[1,0],atas:[0,-1],bawah:[0,1]};
 const adaMonster=()=>monster.filter(m=>!m.hilang&&(m.map||"hutan")===mapAktif);
 
@@ -1204,6 +1296,9 @@ function serang(){
   if(obrolan||tokoBuka||tasBuka||bukuBuka||bengkelBuka||pindah||mancing||jeda>0) return;
   ayunan=LAMA_AYUN; jeda=.38; bunyi.ayun();
   const [ax,ay]=ARAH[pemain.arah];
+  gelembung=gelembung.filter(g=>{                       // bisa dipecahkan dengan senjata, tapi tidak tepat saat baru disemburkan
+    const kena=g.t<1.5&&Math.abs(g.x-pemain.x-ax*15)<18&&Math.abs(g.y-pemain.y-ay*13)<16; if(kena)pecah(g); return !kena;
+  });
   for(const m of adaMonster()){
     if(m.kabur) continue;
     const dx=m.x-(pemain.x+ax*15), dy=m.y-(pemain.y+ay*13);          // titik di depan pemain
@@ -1214,7 +1309,7 @@ function serang(){
     angkaLuka(m.x,m.y-tinggi-(m.bos?10:8),serangan(),"#ffe066");
     if(m.sisa<=0){                                                   // kalah: kabur & dapat hadiah
       m.kabur=.9; m.arah=m.pental;
-      if(m.bos){if(m===raja)bosKalah=true;else butoKalah=true;jatuhkanKoin(m)}
+      if(m.bos){if(m===raja)bosKalah=true;else if(m===buto)butoKalah=true;else yuyuKalah=true;gelembung=[];jatuhkanKoin(m)}
       else{koin+=m.bonus;bunyi.koin();melayang={img:GAMBAR.koin.img,t:0}}
       jatuhkanBarang(m);
       tambahXp(m.xp); tampilStatus();
@@ -1267,7 +1362,8 @@ function gerakBoss(m,dt){
     else if(m.tunggu<=0){m.aksi="ancang";m.tunggu=.75;m.arah=pemain.x<m.x?-1:1;bunyi.geram();if(m.sisa===m.hp)pengumuman(m.nama)}
   }else if(m.aksi==="ancang"){
     m.langkah+=dt*16;
-    if(m.tunggu<=0){                     // arah seruduk dikunci di sini, jadi bisa dihindari
+    if(m.tunggu<=0&&m.sembur&&(m.giliran=!m.giliran)) semburkan(m);
+    else if(m.tunggu<=0){                // arah seruduk dikunci di sini, jadi bisa dihindari
       const j=Math.hypot(pemain.x-m.x,pemain.y-m.y)||1;
       m.vx=(pemain.x-m.x)/j*m.seruduk*cepat; m.vy=(pemain.y-m.y)/j*m.seruduk*cepat; m.arah=m.vx<0?-1:1; m.aksi="seruduk"; m.tunggu=.65;
     }
@@ -1276,7 +1372,22 @@ function gerakBoss(m,dt){
     if(m.tunggu<=0){m.aksi="lelah";m.tunggu=1.1}
   }else if(m.tunggu<=0){m.aksi="jalan";m.tunggu=.8}
 }
-// Monster Hutan Dalam mengejar kalau pemain dekat, tapi tidak pergi jauh dari jalurnya
+// Gelembung menyebar seperti kipas ke arah pemain. Bisa dihindari atau dipukul
+const pecah=g=>percikan(g.x,g.y-9,g.vx<0?-1:1,["#e6fbff","#8fd8ff","#ffffff"]);
+function semburkan(m){
+  const {jumlah,laju}=m.sembur, pusat=Math.atan2(pemain.y-m.y,pemain.x-m.x);
+  for(let i=0;i<jumlah;i++){const a=pusat+(i-(jumlah-1)/2)*.38;gelembung.push({x:m.x+Math.cos(a)*18,y:m.y+Math.sin(a)*10,vx:Math.cos(a)*laju,vy:Math.sin(a)*laju,t:1.8,luka:m.sembur.luka})}
+  m.aksi="lelah"; m.tunggu=1.3; bunyi.kail();
+}
+function majukanGelembung(dt){
+  for(const g of gelembung){
+    g.t-=dt; g.x+=g.vx*dt; g.y+=g.vy*dt;
+    if(!kebal&&!pindah&&Math.abs(g.x-pemain.x)<10&&Math.abs(g.y-pemain.y)<9){g.t=0;terluka(g)}
+    if(g.t<=0) pecah(g);
+  }
+  gelembung=gelembung.filter(g=>g.t>0);
+}
+// Monster Hutan Dalam dan Pesisir mengejar kalau pemain dekat, tapi tidak pergi jauh dari jalurnya
 function kejarPemain(m,dt){
   const dx=pemain.x-m.x, dy=pemain.y-m.y, j=Math.hypot(dx,dy);
   if(!m.kejar||j>m.kejar||j<4||kebal) return false;
@@ -1297,6 +1408,15 @@ function terluka(m){
   dorong={x:(pemain.x-m.x)/j*110,y:(pemain.y-m.y)/j*110,t:.14};
   if(nyawa<=0){dorong=null;ayunan=0;lepasPad();bunyi.pingsan();pindah={ke:"desa",pingsan:DUNIA[mapAktif].nama,t:-.9,sudah:false}}   // t minus = jeda sebelum gelap
 }
+// Monster yang terlalu dekat satu sama lain bergeser menjauh, jadi tidak pernah menumpuk
+function renggangkan(dt){
+  const semua=adaMonster().filter(m=>!m.kabur);
+  semua.forEach((a,i)=>semua.slice(i+1).forEach(b=>{
+    const dx=b.x-a.x, jarak=a.bos||b.bos?52:34; if(Math.abs(dx)>=jarak||Math.abs(b.y-a.y)>=24) return;
+    const geser=(dx<0?-1:1)*70*dt;
+    for(const [m,v] of [[a,-geser],[b,geser]]) if(!m.bos&&!(m.terbang?[SEMAK,AIR].includes(ubin((m.x+v)/K|0,m.y/K|0)):menabrak(m.x+v,m.y)&&!menabrak(m.x,m.y))) m.x+=v;
+  }));
+}
 function perbaruiMonster(dt){
   for(const m of monster) if(m.hilang&&(m.hilang-=dt)<=0){           // kembali, asal tidak tepat di dekat pemain
     if((m.map||"hutan")===mapAktif&&Math.hypot(pemain.x-m.x1,pemain.y-m.rumahY)<90) m.hilang=1;
@@ -1310,7 +1430,7 @@ function perbaruiMonster(dt){
     if(!menabrak(pemain.x,y)) pemain.y=y;
     if((dorong.t-=dt)<=0) dorong=null;
   }
-  if(!raja.kabur&&!buto.kabur) ambilKoinJatuh(dt);          // tunggu pesan kemenangan dulu
+  if(!monster.some(m=>m.bos&&m.kabur)) ambilKoinJatuh(dt);          // tunggu pesan kemenangan dulu
   for(const m of adaMonster()){
     if(m.kabur){m.x+=m.arah*120*dt;m.langkah+=dt*14;if((m.kabur-=dt)<=0){m.kabur=0;m.hilang=m.bos?Infinity:MUNCUL_LAGI;if(m.bos){pesanMenang(m);return}}continue}
     if(m.pusing>0) m.pusing-=dt;
@@ -1323,6 +1443,7 @@ function perbaruiMonster(dt){
     }
     if(!kebal&&Math.abs(m.x-pemain.x)<(m.bos?25:15)&&Math.abs(m.y-pemain.y)<(m.bos?13:9)){terluka(m);if(pindah)return}
   }
+  renggangkan(dt); majukanGelembung(dt);
 }
 function setMonster(w,h,gambar){        // dua gerakan x dua arah
   const kanan=[0,1].map(n=>buat(w,h,g=>gambar(g,n)));
@@ -1378,7 +1499,42 @@ gbrMonster.buto=setMonster(44,50,(g,n)=>{           // raksasa hijau dari cerita
   g("#fff6dc",19,10,5,4);g("#fff6dc",27,10,5,4);g("#d8402f",21,11,2,2);g("#d8402f",29,11,2,2);g("#1f4a28",18,8,6,2);g("#1f4a28",27,8,6,2);g("#3a7d3c",24,13,4,3);
   g("#5a1c1a",18,17,14,3);g("#fff6dc",19,15,2,4);g("#fff6dc",29,15,2,4);
 });
-const MATA={buto:[[21,11],[29,11]],kelelawar:[[12,7],[16,7]],laba:[[20,8],[23,8]],penunggu:[[16,14],[21,14]],raja:[[35,14]],babi:[[21,8]],slime:[[9,9],[14,9]]};  // posisi mata, menyala saat malam
+gbrMonster.kepiting=setMonster(34,22,(g,n)=>{
+  const a=n?1:0;
+  for(const [x,d] of [[6,a],[10,1-a],[21,a],[25,1-a]])g("#9c3320",x,15+d,2,6-d);
+  g("#d8502f",7,8,20,10);g("#d8502f",9,6,16,3);g("#f0784a",9,7,13,4);g("#ffb27a",11,8,4,1);g("#9c3320",8,16,18,2);g("#fff6dc",14,13,1,1);g("#fff6dc",19,13,1,1);
+  g("#d8502f",2,5-a,6,6);g("#f0784a",2,5-a,3,3);g("#2b1a17",3,4-a,2,2);g("#9c3320",5,10-a,3,3);
+  g("#d8502f",26,4+a,7,6);g("#f0784a",26,4+a,4,3);g("#2b1a17",29,3+a,2,3);g("#9c3320",26,9+a,3,3);
+  for(const x of [17,22]){g("#9c3320",x,3,1,3);g("#fff6dc",x-1,1,3,3);g(GARIS,x,2,2,2)}
+});
+gbrMonster.ubur=setMonster(24,28,(g,n)=>{            // ubur-ubur listrik
+  const a=n?1:0;
+  for(let i=0;i<4;i++)for(let j=0;j<10;j++)g(i%2?"#8fd8ff":"#c48cf0",5+i*4+Math.round(Math.sin(j*.9+i+a*2)),15+j,2,1);
+  g("#7a6ad8",3,7+a,18,8-a);g("#7a6ad8",6,3+a,12,5);g("#a99cf5",5,6+a,11,5);g("#e6e0ff",7,4+a,5,3);g("#5a4ab0",3,13,18,2);
+  g("#fff38a",12,10+a,2,3);g("#fff38a",17,10+a,2,3);g("#fff38a",1,3+a*4,2,1);g("#fff38a",21,6-a*3,2,1);
+});
+gbrMonster.pelaut=setMonster(30,36,(g,n)=>{          // hantu pelaut tua
+  const a=n?1:0;
+  g("#3d6a66",9,28,5,6+a);g("#3d6a66",16,28,5,7-a);g("#274846",8,33,6,2);g("#274846",16,33,6,2);
+  g("#4f8f88",7,16,16,13);g("#7fc8b0",8,16,7,8);g("#274846",7,26,16,3);g("#e0ae33",14,26,3,3);g("#d8fff0",14,16,2,9);
+  g("#4f8f88",3,17+a,5,9);g("#b8e8d4",3,25+a,4,3);g("#4f8f88",22,16-a,5,7);g("#b8e8d4",24,21-a,4,3);
+  g("#6d6a78",25,4-a,3,20);g("#b3afbf",25,4-a,1,20);g("#6d6a78",22,3-a,8,2);g("#6d6a78",22,1-a,2,3);          // jangkar
+  g("#b8e8d4",8,6,14,11);g("#d8fff0",9,7,9,4);g("#2b1a17",13,10,3,4);g("#2b1a17",18,10,3,4);g("#8fffd0",14,11,2,2);g("#8fffd0",19,11,2,2);g("#2b1a17",13,15,7,1);
+  g("#2d3047",6,3,18,4);g("#2d3047",9,1,12,3);g("#e0ae33",13,3,4,2);
+});
+gbrMonster.yuyu=setMonster(66,48,(g,n)=>{            // Yuyu Kangkang
+  const a=n?2:0;
+  for(const [x,d] of [[12,a],[18,2-a],[24,a],[40,2-a],[46,a],[52,2-a]]){g("#7a1f2e",x,34+d/2,4,12-d/2);g("#a82c3e",x,34+d/2,2,9)}
+  g("#c8354a",12,18,42,20);g("#c8354a",17,13,32,6);g("#e85a5f",16,15,28,9);g("#ffb27a",19,16,9,2);g("#7a1f2e",13,34,40,4);
+  for(const [x,y] of [[20,22],[30,19],[40,22],[34,27],[24,29]]){g("#7a1f2e",x,y,4,3);g("#ffb27a",x+1,y,2,1)}
+  for(const x of [15,24,33,42])g("#f7c52d",x,10,4,4);g("#f7c52d",15,13,31,2);g("#ffe98a",16,13,20,1);                    // mahkota karang
+  g("#a82c3e",5,22-a,9,6);g("#c8354a",1,8-a,13,14);g("#e85a5f",2,9-a,6,7);g("#2b1a17",6,5-a,3,10);g("#fff6dc",5,9-a,1,5);g("#fff6dc",9,9-a,1,5);
+  g("#a82c3e",52,22+a-2,9,6);g("#c8354a",51,6+a,14,15);g("#e85a5f",52,7+a,7,7);g("#2b1a17",57,3+a,3,11);g("#fff6dc",56,8+a,1,5);g("#fff6dc",60,8+a,1,5);
+  for(const x of [34,44]){g("#7a1f2e",x+1,20,2,5);g("#fff6dc",x-1,23,6,6);g("#2b1a17",x+2,25,3,3);g("#7a1f2e",x-1,22,6,2)}
+  g("#2b1a17",33,32,15,3);for(let x=34;x<47;x+=3)g("#fff6dc",x,32,1,2);
+});
+const gbrGelembung=buat(12,12,g=>{g("#8fd8ff",3,1,6,10);g("#8fd8ff",1,3,10,6);g("#c9efff",3,3,6,6);g("#ffffff",3,3,3,2);g("#5fa8e0",7,8,3,1)});
+const MATA={kepiting:[[17,2],[22,2]],ubur:[[12,10],[17,10]],pelaut:[[14,11],[19,11]],yuyu:[[36,25],[46,25]],buto:[[21,11],[29,11]],kelelawar:[[12,7],[16,7]],laba:[[20,8],[23,8]],penunggu:[[16,14],[21,14]],raja:[[35,14]],babi:[[21,8]],slime:[[9,9],[14,9]]};  // posisi mata, menyala saat malam
 const melayangSetinggi=m=>m.terbang?10+Math.round(Math.sin(m.langkah*.8)*3):0;     // kelelawar terbang naik turun
 function gambarMonster(m){
   const s=gbrMonster[m.jenis][m.arah], a=s[(m.langkah|0)%2], x=Math.round(m.x-a.width/2), y=Math.round(m.y-a.height+1)-melayangSetinggi(m);
@@ -1402,6 +1558,17 @@ const ikan=(badan,gelap,terang,sungut)=>buat(16,16,g=>{
 const pedang=(bilah,kilau,gagang,pelindung)=>buat(16,16,g=>{for(let i=0;i<9;i++){g(bilah,5+i,8-i,2,3);g(kilau,5+i,8-i)}g(pelindung,3,8,2,2);g(pelindung,5,10,2,2);g(gagang,3,11,2,2);g(gagang,1,13,2,2)});
 const zirah=(a,b,d)=>buat(16,16,g=>{g(b,2,3,12,4);g(a,4,2,8,12);g(b,4,11,8,3);g(d,5,3,2,7);g(GARIS,7,2,2,2)});
 const IKON={
+  "Trisula Karang":buat(16,16,g=>{for(let i=0;i<9;i++)g("#8f5a2f",1+i,13-i,2,2);g("#c8354a",8,5,3,3);for(const [x,y] of [[7,1],[10,2],[12,6]]){g("#f0627a",x,y,2,4);g("#ffb3bd",x,y,2,1)}}),
+  "Pedang Samudra":pedang("#2f9fc4","#d8fbff","#274846","#f7c9d4"),
+  "Zirah Cangkang":zirah("#d8502f","#9c3320","#ffb27a"),
+  "Karang Merah":buat(16,16,g=>{g("#c8354a",7,3,3,11);g("#f0627a",7,3,1,11);g("#c8354a",3,5,2,5);g("#c8354a",3,9,5,2);g("#c8354a",11,2,2,6);g("#c8354a",9,7,4,2);g("#ffb3bd",7,2,2,1);g("#ffb3bd",3,4,2,1)}),
+  "Mutiara Laut":buat(16,16,g=>{g("#a68cc4",1,9,14,5);g("#7a5f9a",3,12,10,3);g("#fffdf5",5,3,6,8);g("#fffdf5",4,4,8,6);g("#d8e6f0",9,7,3,3);g("#f7c9d4",5,4,2,2)}),
+  "Cangkang Keras":buat(16,16,g=>{g("#d8502f",2,5,12,8);g("#d8502f",4,3,8,3);g("#f0784a",4,4,6,4);g("#ffb27a",5,5,3,1);g("#9c3320",2,11,12,2);g("#9c3320",7,7,2,4)}),
+  "Capit Raksasa":buat(16,16,g=>{g("#c8354a",3,2,10,8);g("#e85a5f",4,3,4,4);g("#2b1a17",7,1,2,6);g("#fff6dc",6,4,1,2);g("#fff6dc",9,4,1,2);g("#a82c3e",5,10,6,4);g("#f7c52d",5,12,6,1)}),
+  "Air Kelapa":buat(16,16,g=>{g("#4f9346",2,5,12,8);g("#4f9346",4,3,8,12);g("#7cc458",4,5,3,6);g("#fff6dc",5,3,6,3);g("#d8402f",9,0,1,5);g("#d8402f",10,0,3,1)}),
+  "Ikan Tongkol":ikan("#4a78b0","#2b4a78","#dbe6f0"),
+  "Ikan Kakap":ikan("#e0604f","#a33a30","#ffc4b0"),
+  "Gurita":buat(16,16,g=>{g("#b0508c",4,2,8,7);g("#d87ab0",5,3,4,3);for(const [x,h] of [[2,4],[5,5],[8,4],[11,5],[13,3]])g("#b0508c",x,9,2,h);g("#fff6dc",5,6,2,2);g("#fff6dc",9,6,2,2);g(GARIS,6,7);g(GARIS,10,7)}),
   "Koin":buat(16,16,g=>{g("#f7c52d",5,2,6,12);g("#f7c52d",3,4,10,8);g("#ffe98a",5,4,3,6);g("#d1951c",9,5,1,6)}),
   "Tombak Taring":buat(16,16,g=>{for(let i=0;i<10;i++)g("#a8683a",1+i,13-i,2,2);g("#a3301f",9,4,3,3);g("#fff6dc",11,2,3,3);g("#fff6dc",13,1,2,2)}),
   "Pedang Kristal":pedang("#5b6fd8","#dfe6ff","#4557b0","#e0ae33"),
@@ -1437,6 +1604,8 @@ const IKON={
   "Kerupuk":buat(16,16,g=>{g("#f6e3b4",4,2,8,12);g("#f6e3b4",2,4,12,8);g("#d8b878",5,5,2,1);g("#d8b878",9,4,2,2);g("#d8b878",4,9,3,1);g("#d8b878",9,9,2,2)})
 };
 const gbrSenjata={
+  "Trisula Karang":buat(32,14,g=>{g("#8f5a2f",1,6,20,2);g("#c98a45",1,6,20,1);g("#c8354a",20,2,3,10);for(const y of [1,6,11]){g("#f0627a",22,y,8,2);g("#ffb3bd",22,y,7,1)}}),
+  "Pedang Samudra":buat(32,12,g=>{g("#274846",1,5,6,2);g("#f7c9d4",7,1,3,10);g("#fffdf5",7,5,2,2);g("#2f9fc4",10,3,19,6);g("#6fd0e8",10,3,19,3);g("#d8fbff",12,3,15,1);g("#6fd0e8",29,4,2,3)}),
   "Tombak Taring":buat(28,8,g=>{g("#8f5a2f",1,3,19,2);g("#c98a45",1,3,19,1);g("#a3301f",17,2,3,4);g("#fff6dc",20,2,4,4);g("#fff6dc",24,3,2,2);g("#d3cfb9",20,5,4,1)}),
   "Pedang Kristal":buat(26,10,g=>{g("#4557b0",1,4,5,2);g("#e0ae33",6,1,2,8);g("#5b6fd8",8,3,15,4);g("#8fa6ff",8,3,15,2);g("#dfe6ff",10,3,11,1);g("#8fa6ff",23,4,2,2)}),
   "Keris Naga":buat(28,12,g=>{g("#7a2015",1,5,5,3);g("#f7c52d",6,2,3,8);g("#d8402f",7,5,1,2);for(let i=0;i<17;i++){const k=(i/3|0)%2;g("#f08028",9+i,4+k,1,i>13?2:4);g("#ffe98a",9+i,4+k)}}),
@@ -1491,6 +1660,8 @@ function aksi(){
     else if(s?.jenis==="peti") bukaPeti(s.benda);
     else if(s?.jenis==="air") lemparKail(s);
     else if(s?.jenis==="papanRimba") ngobrol("Papan petunjuk",["Ke kanan: Hutan Dalam. Ada peti harta karun di dalamnya.","Awas, monsternya jauh lebih kuat. Bawa senjata, baju, dan ramuan dulu!"]);
+    else if(s?.jenis==="papanLaut") ngobrol("Papan petunjuk",["Ke kanan: Pesisir Karang. Banyak bahan langka di sana, seperti mutiara dan karang merah.","Awas! Di pulau seberang jembatan ada Yuyu Kangkang, kepiting raksasa. Pakai perlengkapan terbaikmu."]);
+    else if(s?.jenis==="papanKembali") ngobrol("Papan petunjuk",["Ke kiri: kembali ke Hutan Dalam."]);
     else if(s?.jenis==="papanHutan") ngobrol("Papan petunjuk",["Ke kiri: keluar ke Area Hutan & Sungai."]);
     else if(s?.jenis==="papanKanan") ngobrol("Papan petunjuk",["Ke kanan: Area Hutan & Sungai. Ikuti jalan ini sampai ujung."]);
     else if(s?.jenis==="papanKiri") ngobrol("Papan petunjuk",["Ke kiri: Desa Sukamaju. Ikuti jalan ini sampai ujung."]);
@@ -1551,7 +1722,7 @@ function gagalMancing(pesan){mancing=null;bunyi.lepas();pengumuman(pesan)}
 function tarikKail(){
   if(mancing.fase==="lempar") return;
   if(mancing.fase==="tunggu") return gagalMancing("Terlalu cepat! Tunggu tanda !");
-  const ikan=Object.keys(BARANG).filter(n=>BARANG[n].jenis==="ikan");
+  const ikan=Object.keys(BARANG).filter(n=>BARANG[n].jenis==="ikan"&&(n==="Sandal Jepit"||!!BARANG[n].laut===(mapAktif==="pesisir")));   // ikan laut beda dengan ikan sungai
   let undi=Math.random()*ikan.reduce((a,n)=>a+BARANG[n].peluang,0);
   const dapat=ikan.find(n=>(undi-=BARANG[n].peluang)<0)||ikan[0];
   cipratan(); mancing=null; masukTas(dapat); bunyi.ambil();
@@ -1616,12 +1787,12 @@ const jumlahBahan=nama=>[bahanDiambil.filter(n=>BAHAN[n].nama===nama).length,BAH
 
 // ---- Bahan, bengkel & proyek desa ----
 const tempatPanen=Object.values(DUNIA).flatMap(d=>d.benda.filter(b=>PANEN[b.jenis]));   // b.sisa = detik sampai bisa diambil lagi
-const gambarKristal=b=>{if(b.jenis==="kristal")b.img=GAMBAR[b.sisa?"kristalKosong":"kristal"].img};
+const gambarKristal=b=>{if(GAMBAR[b.jenis+"Kosong"])b.img=GAMBAR[b.jenis+(b.sisa?"Kosong":"")].img};
 function panen(b){
   const {bahan,jumlah}=PANEN[b.jenis];
   for(let i=0;i<jumlah;i++) masukTas(bahan);
   b.sisa=TUMBUH_LAGI; gambarKristal(b); bunyi.kena(); bunyi.ambil();
-  const warna=b.jenis==="kristal"?["#dfe6ff","#8fa6ff","#5b6fd8"]:b.jenis==="batu"?["#b9bcbc","#8d8f94","#676a73"]:["#f0cf94","#b57a42","#8f5a2f"];
+  const warna=b.jenis==="karang"?["#ffb3bd","#f0627a","#c8354a"]:b.jenis==="kerang"?["#fffdf5","#f7c9d4","#a68cc4"]:b.jenis==="kristal"?["#dfe6ff","#8fa6ff","#5b6fd8"]:b.jenis==="batu"?["#b9bcbc","#8d8f94","#676a73"]:["#f0cf94","#b57a42","#8f5a2f"];
   for(const arah of [-1,1]) percikan(b.x+b.img.width/2,b.y+6,arah,warna);
   melayang={img:IKON[bahan],t:0}; pengumuman(`${bahan} +${jumlah}`); tampilStatus();
 }
@@ -1737,7 +1908,7 @@ $("ikonBuku").getContext("2d").drawImage(buat(16,16,g=>{g("#a3301f",2,1,12,14);g
 
 // Buka peti: isinya langsung masuk tas, dan petinya tetap terbuka selamanya
 const petiDibuka=[];                    // nomor peti yang sudah dibuka
-const gambarPeti=()=>{for(const b of DUNIA.rimba.benda)if(b.jenis==="peti")b.img=GAMBAR[petiDibuka.includes(b.nomor)?"petiBuka":"peti"].img};
+const gambarPeti=()=>{for(const d of Object.values(DUNIA))for(const b of d.benda)if(b.jenis==="peti")b.img=GAMBAR[petiDibuka.includes(b.nomor)?"petiBuka":"peti"].img};
 function bukaPeti(b){
   const isi=PETI[b.nomor]; petiDibuka.push(b.nomor); gambarPeti(); bunyi.peti();
   koin+=isi.koin; isi.barang.forEach(masukTas);
@@ -1763,9 +1934,10 @@ function tujuan(){
   if(!bosKalah) return "Tantangan: Raja Babi di kanan atas hutan";
   if(misiSari==="belum") return "Temui Bu Sari di samping warung";
   if(misiKades==="belum") return "Temui Kepala Desa di depan balai";
-  if(petiDibuka.length<PETI.length) return `Cari peti di Hutan Dalam (${petiDibuka.length}/${PETI.length})`;
+  if(misiKades==="selesai"&&!yuyuKalah) return "Tantangan: Yuyu Kangkang di Pesisir Karang";
+  if(petiDibuka.length<PETI.length) return `Cari peti harta karun (${petiDibuka.length}/${PETI.length})`;
   if(!proyekJadi()) return "Sumbang bahan Pos Ronda ke Pak Wira";
-  return "Semua misi selesai. Selamat!";
+  return "Semua misi selesai. Jelajahi terus!";
 }
 function tampilStatus(){
   $("isiHp").style.width=nyawa/nyawaMaks()*100+"%"; $("isiHp").style.background=nyawa>nyawaMaks()*.5?"#4f9346":nyawa>nyawaMaks()*.25?"#e0862a":"#c9302a";
@@ -2041,8 +2213,8 @@ function balon(tengah,y,isi){
 /* =====================================================================
    7a. EFEK  (debu langkah, percikan pukulan, angka kerusakan melayang)
    ===================================================================== */
-const WARNA_DEBU={[LUMUT]:["#9cc77a","#6fa65a","#8a6f42"],[JALAN]:["#fff0cc","#f3dcae","#b98a50"],[JEMBATAN]:["#f0cc94","#e0b070"],lain:["#d3efa4","#b5dc86","#3f7d3c"]};   // mengikuti tanah yang diinjak
-const WARNA_PERCIK={buto:["#a8f07a","#4f9a4a","#fff6dc"],kelelawar:["#c9a6f0","#7d5ba6","#fff6dc"],laba:["#ff9a86","#c9402f","#fff6dc"],penunggu:["#d08f52","#7cc458","#fff6dc"],babi:["#fff6dc","#ffe066","#f08028"],slime:["#c9fff0","#6fd6c6","#fff6dc"],raja:["#fff6dc","#ffe066","#e0302a"]};
+const WARNA_DEBU={[LUMUT]:["#9cc77a","#6fa65a","#8a6f42"],[PASIR]:["#fff6d8","#e8d49a","#c8ad6c"],[JALAN]:["#fff0cc","#f3dcae","#b98a50"],[JEMBATAN]:["#f0cc94","#e0b070"],lain:["#d3efa4","#b5dc86","#3f7d3c"]};   // mengikuti tanah yang diinjak
+const WARNA_PERCIK={kepiting:["#ff9a6a","#d8502f","#fff6dc"],ubur:["#e6fbff","#8fd8ff","#c48cf0"],pelaut:["#d8fff0","#7fc8b0","#fff6dc"],yuyu:["#ffb27a","#c8354a","#fff6dc"],buto:["#a8f07a","#4f9a4a","#fff6dc"],kelelawar:["#c9a6f0","#7d5ba6","#fff6dc"],laba:["#ff9a86","#c9402f","#fff6dc"],penunggu:["#d08f52","#7cc458","#fff6dc"],babi:["#fff6dc","#ffe066","#f08028"],slime:["#c9fff0","#6fd6c6","#fff6dc"],raja:["#fff6dc","#ffe066","#e0302a"]};
 // Satu butir: posisi, kecepatan, g = gaya jatuh, umur & maks dalam detik, uk = ukuran piksel
 const rentang=(a,b)=>a+Math.random()*(b-a), pilih=a=>a[Math.random()*a.length|0];
 function butir(o){if(!diam.matches&&partikel.length<160)partikel.push({umur:0,...o})}
@@ -2118,6 +2290,10 @@ function gambar(waktu){
     const t=Math.min(1,(k.t||0)*2), lompat=Math.round(Math.sin(t*3.14)*22);          // melompat keluar lalu jatuh
     c.fillStyle="#1d3b2a55"; c.fillRect(k.x-4|0,(k.y|0)-1,8,2); c.drawImage(GAMBAR.koin.img,Math.round(k.x)-5,Math.round(k.y)-9-lompat);
   }});
+  for(const g of gelembung) urut.push({y:g.y,f(){
+    const x=Math.round(g.x), y=Math.round(g.y)-9+Math.round(Math.sin(g.t*9)*2);
+    c.fillStyle="#1d3b2a44"; c.fillRect(x-4,Math.round(g.y)-1,8,2); c.drawImage(gbrGelembung,x-6,y-6);
+  }});
   urutkanHewan(urut);
   for(const m of adaMonster()) urut.push({y:m.y,f(){gambarMonster(m)}});
   urut.sort((a,b)=>a.y-b.y).forEach(o=>o.f());          // yang lebih bawah digambar di depan
@@ -2153,14 +2329,14 @@ function gambar(waktu){
 /* =====================================================================
    7b. PETA KECIL  (pojok kanan atas, 1 kotak peta = 4 piksel)
    ===================================================================== */
-const WARNA_MINI={[RUMPUT]:"#6fae52",[JALAN]:"#dcb878",[AIR]:"#3f8fc4",[JEMBATAN]:"#a8683a",[SAWAH]:"#5f9f8a",[LAPANGAN]:"#8cc860",[HUTAN]:"#3f7d3c",[SEMAK]:"#173a2b",[LUMUT]:"#4f8a4c"};
+const WARNA_MINI={[RUMPUT]:"#6fae52",[JALAN]:"#dcb878",[AIR]:"#3f8fc4",[JEMBATAN]:"#a8683a",[SAWAH]:"#5f9f8a",[LAPANGAN]:"#8cc860",[HUTAN]:"#3f7d3c",[SEMAK]:"#173a2b",[LUMUT]:"#4f8a4c",[PASIR]:"#efdca6"};
 const TITIK={pemain:"#ffffff", warga:"#ffd93b", monster:"#f03a2e", keluar:"#ffffff"};
 const mini=$("minimap").getContext("2d"), dasarMini={};
 // Tanah dan bangunan cukup digambar sekali untuk tiap map
 function gambarDasarMini(id){
   const k=kanvas(176,112), t=k.getContext("2d");
   DUNIA[id].peta.forEach((baris,y)=>baris.forEach((u,x)=>{t.fillStyle=WARNA_MINI[u];t.fillRect(x*4,y*4,4,4)}));
-  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahA","rumahB","warung","posRonda","gubuk"].includes(b.jenis)){
+  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahA","rumahB","warung","posRonda","gubuk","perahu"].includes(b.jenis)){
     t.fillStyle="#7a3b26"; t.fillRect(Math.round(b.x/4)+1,Math.round(b.y/4)+2,Math.round(b.img.width/4)-2,Math.round(b.img.height/4)-2);
   }
   return k;
@@ -2196,7 +2372,7 @@ const semuaKayu=DUNIA.hutan.benda.filter(b=>b.jenis==="kayu");
 // Kumpulkan semua yang perlu diingat menjadi satu paket data
 const ambilData=()=>({
   map:mapAktif, x:pemain.x, y:pemain.y, arah:pemain.arah, jam, nyawa, koin,
-  level, xp, bosKalah, butoKalah, misiSari, misiKades, sumbangan:{...sumbangan}, panen:tempatPanen.map(b=>Math.ceil(b.sisa||0)), bahanDiambil:[...bahanDiambil], koinJatuh:koinJatuh.map(({x,y,n,map})=>({x,y,n,map})),
+  level, xp, bosKalah, butoKalah, yuyuKalah, misiSari, misiKades, sumbangan:{...sumbangan}, panen:tempatPanen.map(b=>Math.ceil(b.sisa||0)), bahanDiambil:[...bahanDiambil], koinJatuh:koinJatuh.map(({x,y,n,map})=>({x,y,n,map})),
   tas:{...tas}, pakai:{...pakai}, sudahBelanja, tahap:misi.tahap, kayuDiambil:[...kayuDiambil], petiDibuka:[...petiDibuka]
 });
 const DATA_AWAL=ambilData();            // keadaan saat game baru, dipakai untuk reset
@@ -2212,9 +2388,9 @@ function bacaSimpanan(){
 function pasangData(d){
   const A=DATA_AWAL, angka=(v,a,b,bawaan)=>Number.isFinite(v)?jepit(v,a,b):bawaan;
   jam=angka(d.jam,0,23.999,A.jam); koin=Math.floor(angka(d.koin,0,999999,0)); 
-  level=Math.floor(angka(d.level,1,LEVEL_MAKS,1)); xp=Math.floor(angka(d.xp,0,xpButuh()-1,0)); bosKalah=d.bosKalah===true; butoKalah=d.butoKalah===true;
-  for(const m of [raja,buto]) Object.assign(m,monsterBaru(m),{hilang:sudahKalah(m)?Infinity:0});
-  koinJatuh=(Array.isArray(d.koinJatuh)?d.koinJatuh:[]).filter(k=>k&&[k.x,k.y,k.n].every(Number.isFinite)&&k.n>0&&k.n<=BOSS_RIMBA.bonus).slice(0,20).map(({x,y,n,map})=>({x,y,n,map:map==="rimba"?map:"hutan",t:1}));
+  level=Math.floor(angka(d.level,1,LEVEL_MAKS,1)); xp=Math.floor(angka(d.xp,0,xpButuh()-1,0)); bosKalah=d.bosKalah===true; butoKalah=d.butoKalah===true; yuyuKalah=d.yuyuKalah===true;
+  for(const m of [raja,buto,yuyu]) Object.assign(m,monsterBaru(m),{hilang:sudahKalah(m)?Infinity:0});
+  koinJatuh=(Array.isArray(d.koinJatuh)?d.koinJatuh:[]).filter(k=>k&&[k.x,k.y,k.n].every(Number.isFinite)&&k.n>0&&k.n<=BOSS_RIMBA.bonus).slice(0,30).map(({x,y,n,map})=>({x,y,n,map:["rimba","pesisir"].includes(map)?map:"hutan",t:1}));
   nyawa=Math.floor(angka(d.nyawa,0,nyawaMaks(),nyawaMaks()));
   for(const n in tas) delete tas[n];
   for(const [n,j] of Object.entries(d.tas||{})) if(Object.hasOwn(BARANG,n)&&Number.isInteger(j)&&j>0) tas[n]=Math.min(j,999);
