@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Desa Sukamaju</title>
-<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada tiga map, yaitu desa, area hutan dan sungai, serta hutan dalam berisi peti harta karun, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
+<meta name="claude:search" content="Game 2D top-down bergaya pixel art bernuansa desa Indonesia. Pemain berjalan dengan WASD atau tombol panah melewati balai desa, langgar, sawah, sungai dan jembatan, lalu menjalankan misi dari Pak Wira: mengambil kayu di hutan, mendapat koin, dan belanja di warung. Ada bar nyawa, babi hutan dan slime yang bisa diusir dengan pentungan untuk mendapat XP dan naik level, serta boss mini Raja Babi Hutan. Pemain juga bisa memancing di tepi sungai dan menjual ikannya di warung. Ada tas berisi makanan, ramuan, senjata, dan baju yang bisa dipakai. Ada tiga map, yaitu desa, area hutan dan sungai, serta hutan dalam berisi peti harta karun, yang tersambung lewat ujung jalan. Progres tersimpan otomatis di browser. Waktu berjalan dari pagi, siang, sore, sampai malam dengan lampu menyala. Mirip RPG klasik bergaya Pokemon atau Stardew Valley. Bisa juga dimainkan di HP.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -53,6 +53,7 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 .barang b{font-weight:400;color:#a3301f;white-space:nowrap}
 .barang[aria-disabled=true]{opacity:.6}
 #tutupTas{width:100%}
+#jualIkan{width:100%;margin-bottom:10px;padding:4px 12px;background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}
 #tutupToko{width:100%}
 #mulai{align-content:center;gap:22px;background:linear-gradient(#0d241acc,#0d241a66 45%,#0d241acc);text-align:center}
 #mulai h1{font-size:clamp(50px,13vw,120px);line-height:.95;margin:0;color:#ffe9b0;text-shadow:0 4px 0 #a3301f,0 8px 0 #3a2115}
@@ -134,6 +135,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 <div id="toko" hidden><div class="papan">
   <h2>Warung kelontong Bu Sari</h2>
   <p id="pesanToko" aria-live="polite"></p>
+  <button id="jualIkan" hidden></button>
   <div id="dagangan"></div>
   <p id="koinToko"></p>
   <button id="tutupToko">Selesai belanja (E)</button>
@@ -153,10 +155,10 @@ button:focus-visible{outline:4px solid #ffd34d}
   <p id="infoSimpan"></p>
   <ul class="papan">
     <li class="laptop"><b>WASD / panah</b> jalan</li>
-    <li class="laptop"><b>E</b> ngobrol, ambil barang</li>
+    <li class="laptop"><b>E</b> ngobrol, ambil barang, memancing</li>
     <li class="laptop"><b>Spasi</b> serang</li>
     <li class="laptop"><b>I</b> buka tas</li>
-    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol (E), menyerang, dan membuka tas</li>
+    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol dan memancing (E), menyerang, dan membuka tas</li>
   </ul>
 </div>
 
@@ -252,8 +254,16 @@ const BARANG = {
   "Pisang goreng":  {jenis:"makanan", sembuh:25},
   "Kopi tubruk":    {jenis:"makanan", sembuh:25},
   "Es teh manis":   {jenis:"makanan", sembuh:18},
-  "Kerupuk":        {jenis:"makanan", sembuh:8}
+  "Kerupuk":        {jenis:"makanan", sembuh:8},
+  // Hasil memancing. jual = harga di warung, peluang = makin besar makin sering didapat
+  "Ikan Nila":      {jenis:"ikan", jual:3,  peluang:40},
+  "Ikan Lele":      {jenis:"ikan", jual:4,  peluang:30},
+  "Ikan Gabus":     {jenis:"ikan", jual:7,  peluang:15},
+  "Ikan Mas":       {jenis:"ikan", jual:15, peluang:7},
+  "Sandal Jepit":   {jenis:"ikan", jual:1,  peluang:8}
 };
+const TUNGGU_IKAN = [2, 5];      // ikan menggigit setelah 2 sampai 5 detik
+const WAKTU_TARIK = 0.9;         // berapa detik tanda ! muncul. Makin kecil makin sulit
 // Barang yang bisa dijatuhkan monster: [nama, peluang]. 0.5 = 50%, 1 = selalu
 const JATUHAN = {
   babi:  [["Jamur Hutan",.6],["Madu Hutan",.25]],
@@ -689,7 +699,8 @@ for(const id in DUNIA){
 DUNIA.desa.penghalang.push([PAK_WIRA.x-6,PAK_WIRA.y-6,12,7]);
 // Ganti map yang sedang dimainkan
 let partikel=[], angkaTerbang=[];              // efek yang sedang tampil, lihat bagian 7a
-function pakaiMap(id){mapAktif=id;partikel=[];angkaTerbang=[];({peta,benda,penghalang,tanah}=DUNIA[id])}
+let mancing=null;                       // {fase, t, x, y} selama kail dilempar, lihat bagian 6b
+function pakaiMap(id){mapAktif=id;mancing=null;partikel=[];angkaTerbang=[];({peta,benda,penghalang,tanah}=DUNIA[id])}
 pakaiMap("desa");
 // Cek apakah kaki orang di posisi (x,y) menabrak sesuatu
 function menabrak(x,y){
@@ -743,6 +754,9 @@ function gesek(frek,lama,keras){
 const bunyi={
   ambil(){if(!siap())return; [523,659,784].forEach((f,i)=>nada(f,i*.07,.14))},            // do-mi-sol naik
   peti(){if(!siap())return; gesek(500,.25,.3); [392,523,659,784,1047].forEach((f,i)=>nada(f,.15+i*.08,.2,"square",.13))},
+  kail(){if(!siap())return; gesek(1800,.16,.25); nada(420,.3,.1,"sine",.25,180)},          // "wus... plung"
+  gigit(){if(!siap())return; nada(880,0,.08,"square",.18);nada(1175,.09,.14,"square",.18);gesek(700,.15,.3)},
+  lepas(){if(!siap())return; nada(330,0,.12,"triangle",.25,220);nada(220,.12,.2,"triangle",.25,150)},
   minum(){if(!siap())return; [330,392,494,659].forEach((f,i)=>nada(f,i*.09,.13,"sine",.25))},   // "gluk gluk"
   pasang(){if(!siap())return; nada(520,0,.06,"square",.12);nada(1040,.07,.22,"triangle",.25)},
   koin(){if(!siap())return; nada(988,0,.09); nada(1319,.08,.35)},                         // "cring!"
@@ -826,6 +840,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyM"){if(!e.repeat)aturBisu(!bisu);return}
   if(tokoBuka){
     if(e.code==="KeyE"||e.code==="Escape"){e.preventDefault();if(!e.repeat)tutupToko()}
+    else if(e.code==="KeyJ"&&!e.repeat)jualIkan();
     else if(/^[1-9]$/.test(e.key)&&!e.repeat)beli(e.key-1);
     return;
   }
@@ -879,6 +894,10 @@ function gerak(dt){
   let dx=0,dy=0;
   for(const k of ditekan){const a=TOMBOL[k];if(a==="kiri")dx=-1;if(a==="kanan")dx=1;if(a==="atas")dy=-1;if(a==="bawah")dy=1}
   if(sentuh)[dx,dy]=sentuh;
+  if(mancing){                                          // berjalan = berhenti memancing, asal tombol jalan sempat dilepas dulu
+    if(!dx&&!dy) mancing.siap=true; else if(mancing.siap) mancing=null;
+    if(mancing){pemain.jalan=false;pemain.langkah=0;return}
+  }
   pemain.jalan=!!(dx||dy)&&!obrolan&&!tokoBuka&&!tasBuka&&!pindah&&bermain;
   if(!pemain.jalan){pemain.langkah=0;return}
   pemain.arah=dx?(dx<0?"kiri":"kanan"):(dy<0?"atas":"bawah");
@@ -957,7 +976,7 @@ const ARAH={kiri:[-1,0],kanan:[1,0],atas:[0,-1],bawah:[0,1]};
 const adaMonster=()=>monster.filter(m=>!m.hilang&&(m.map||"hutan")===mapAktif);
 
 function serang(){
-  if(obrolan||tokoBuka||tasBuka||pindah||jeda>0) return;
+  if(obrolan||tokoBuka||tasBuka||pindah||mancing||jeda>0) return;
   ayunan=LAMA_AYUN; jeda=.38; bunyi.ayun();
   const [ax,ay]=ARAH[pemain.arah];
   for(const m of adaMonster()){
@@ -1042,6 +1061,7 @@ function kejarPemain(m,dt){
   m.langkah+=dt*8; return true;
 }
 function terluka(m){
+  mancing=null;                                       // kaget diserang, kail ditarik
   const luka=Math.max(1,m.luka-pertahanan());        // baju mengurangi luka, minimal tetap 1
   nyawa=Math.max(0,nyawa-luka); kebal=1.2; bunyi.luka(); tampilStatus();
   angkaLuka(pemain.x,pemain.y-28,"-"+luka,"#ff8a70");
@@ -1137,7 +1157,16 @@ function gambarMonster(m){
 }
 const bajuPemain=()=>gbrPemain[pakai.baju]||gbrPemain.biasa;
 const botol=(isi,kilau)=>buat(16,16,g=>{g("#a8683a",6,1,4,2);g("#dcecf2",6,3,4,3);g("#dcecf2",4,6,8,8);g(isi,4,8,8,6);g(kilau,5,9,2,3)});
+const ikan=(badan,gelap,terang,sungut)=>buat(16,16,g=>{
+  g(badan,4,5,8,6);g(badan,3,6,10,4);g(terang,5,8,6,2);g(gelap,5,5,5,1);g(gelap,6,3,4,2);g(badan,1,4,2,3);g(badan,1,9,2,3);g(gelap,2,6,2,4);g(GARIS,11,7);
+  if(sungut){g(gelap,13,9,2,1);g(gelap,13,11,2,1)}
+});
 const IKON={                            // gambar 16x16 tiap barang di tas dan warung
+  "Ikan Nila":ikan("#8fa3ad","#5f7480","#d5e0e4"),
+  "Ikan Lele":ikan("#5b5560","#3b3640","#a79fa8",true),
+  "Ikan Gabus":ikan("#7d6a3c","#4f4224","#d8c48a"),
+  "Ikan Mas":ikan("#f08028","#c9502a","#ffd27a"),
+  "Sandal Jepit":buat(16,16,g=>{g("#3f7fc0",5,1,6,14);g("#3f7fc0",4,2,8,5);g("#3f7fc0",5,9,7,5);g("#6fb0e0",6,2,3,11);g("#fff6dc",7,3,2,2);g("#fff6dc",5,5,2,3);g("#fff6dc",9,5,2,3)}),
   "Golok Kayu":buat(16,16,g=>{for(let i=0;i<9;i++){g("#d8b070",5+i,9-i,2,3);g("#f0d49a",5+i,8-i)}g("#6b3f22",2,12,3,2);g("#6b3f22",4,11,2,2)}),
   "Pedang Besi":buat(16,16,g=>{for(let i=0;i<9;i++){g("#c3ced8",5+i,9-i,2,2);g("#f2f7fb",5+i,8-i)}g("#e0ae33",3,8,2,2);g("#e0ae33",5,10,2,3);g("#6b3f22",2,12,2,2)}),
   "Golok Pusaka":buat(16,16,g=>{for(let i=0;i<9;i++){g("#e8c34a",5+i,9-i,2,4);g("#fff3b0",5+i,8-i)}g("#2f7d55",3,10,3,2);g("#6b3f22",2,12,3,2)}),
@@ -1185,16 +1214,18 @@ function sasaran(){
   for(const b of benda)if(b.jenis==="peti"&&!petiDibuka.includes(b.nomor))daftar.push({jenis:"peti",x:b.x+11,y:b.y+18,atas:b.y-16,benda:b});
   let pilih=null,dekat=JARAK_NGOBROL;
   for(const d of daftar){const j=Math.hypot(pemain.x-d.x,pemain.y-d.y);if(j<dekat){dekat=j;pilih=d}}
-  return pilih;
+  return pilih||tepiAir();
 }
 function aksi(){
   if(tokoBuka||tasBuka||pindah) return;
+  if(mancing) return tarikKail();
   if(!obrolan){
     const s=sasaran();
     if(s?.jenis==="wira") bicaraWira();
     else if(s?.jenis==="warung") bukaToko();
     else if(s?.jenis==="kayu") ambilKayu(s.benda);
     else if(s?.jenis==="peti") bukaPeti(s.benda);
+    else if(s?.jenis==="air") lemparKail(s);
     else if(s?.jenis==="papanRimba") ngobrol("Papan petunjuk",["Ke kanan: Hutan Dalam. Ada peti harta karun di dalamnya.","Awas, monsternya jauh lebih kuat. Bawa senjata, baju, dan ramuan dulu!"]);
     else if(s?.jenis==="papanHutan") ngobrol("Papan petunjuk",["Ke kiri: keluar ke Area Hutan & Sungai."]);
     else if(s?.jenis==="papanKanan") ngobrol("Papan petunjuk",["Ke kanan: Area Hutan & Sungai. Ikuti jalan ini sampai ujung."]);
@@ -1226,6 +1257,67 @@ function bicaraWira(){
   else if(misi.kayu<JUMLAH_KAYU) ngobrol(PAK_WIRA.nama,PAK_WIRA.menunggu,null,true);
   else ngobrol(PAK_WIRA.nama,PAK_WIRA.selesai,()=>{misi.tahap="selesai";misi.kayu=0;koin+=UPAH_KOIN;bunyi.koin();melayang={img:GAMBAR.koin.img,t:0}},true);
 }
+// ---- Memancing ----
+// Cari air di dekat pemain: arah yang sedang dihadapi dulu, baru arah lain
+function tepiAir(){
+  const diAir=(x,y)=>ubin(x/K|0,y/K|0)===AIR;
+  for(const arah of [pemain.arah,"kiri","kanan","atas","bawah"]){
+    const [ax,ay]=ARAH[arah], titik=j=>[pemain.x+ax*j,pemain.y-3+ay*j];
+    if(!diAir(...titik(14))) continue;
+    const jauh=[36,30,24,18,14].find(j=>diAir(...titik(j))), [x,y]=titik(jauh);
+    return {jenis:"air",x,y,atas:y-20,arah};
+  }
+  return null;
+}
+function lemparKail(s){
+  pemain.arah=s.arah; bunyi.kail();
+  mancing={fase:"lempar",t:.35,x:s.x,y:s.y,siap:false};
+}
+function majukanMancing(dt){
+  if(!mancing||!bermain||(mancing.t-=dt)>0) return;
+  const [dari,sampai]=TUNGGU_IKAN;
+  if(mancing.fase==="lempar"){mancing.fase="tunggu";mancing.t=dari+Math.random()*(sampai-dari);cipratan()}
+  else if(mancing.fase==="tunggu"){mancing.fase="gigit";mancing.t=WAKTU_TARIK;bunyi.gigit();cipratan()}
+  else gagalMancing("Ikannya lepas!");                  // terlambat menekan E
+}
+const cipratan=()=>{for(const a of [-1,1])percikan(mancing.x,mancing.y,a*.5,["#dff6ff","#8fd6e6","#5fb0d6"])};
+function gagalMancing(pesan){mancing=null;bunyi.lepas();pengumuman(pesan)}
+function tarikKail(){
+  if(mancing.fase==="lempar") return;
+  if(mancing.fase==="tunggu") return gagalMancing("Terlalu cepat! Tunggu tanda !");
+  const ikan=Object.keys(BARANG).filter(n=>BARANG[n].jenis==="ikan");
+  let undi=Math.random()*ikan.reduce((a,n)=>a+BARANG[n].peluang,0);
+  const dapat=ikan.find(n=>(undi-=BARANG[n].peluang)<0)||ikan[0];
+  cipratan(); mancing=null; masukTas(dapat); bunyi.ambil();
+  melayang={img:IKON[dapat],t:0}; pengumuman(`Dapat ${dapat}!`); tampilStatus();
+}
+const isiIkan=()=>Object.keys(tas).filter(n=>BARANG[n].jenis==="ikan");
+function jualIkan(){
+  const ikan=isiIkan(); if(!ikan.length) return;
+  const hasil=ikan.reduce((a,n)=>a+tas[n]*BARANG[n].jual,0);
+  for(const n of ikan) delete tas[n];
+  koin+=hasil; bunyi.koin(); gambarToko(`Wah, segar! Ini ${hasil} koin untukmu.`); tampilStatus();
+  $("tutupToko").focus({preventScroll:true});
+}
+$("jualIkan").onclick=jualIkan;
+// Garis piksel dari (x,y) ke (a,b)
+function garisPiksel(warna,x,y,a,b,tebal=1){
+  const n=Math.max(Math.abs(a-x),Math.abs(b-y),1); c.fillStyle=warna;
+  for(let i=0;i<=n;i++) c.fillRect(Math.round(x+(a-x)*i/n),Math.round(y+(b-y)*i/n),tebal,tebal);
+}
+function gambarPancing(waktu){
+  const [ax,ay]=ARAH[pemain.arah], gigit=mancing.fase==="gigit", x=Math.round(pemain.x), y=Math.round(pemain.y);
+  const tangan=[x+(ax?ax*5:6),y-8], ujung=[x+(ax?ax*17:10),y+(ay>0?-4:-25)+(gigit?3:0)];
+  const p=mancing.fase==="lempar"?1-mancing.t/.35:1;    // pelampung melayang dari ujung joran ke air
+  const px=ujung[0]+(mancing.x-ujung[0])*p, py=ujung[1]+(mancing.y-ujung[1])*p-Math.sin(p*3.14)*12+(p<1?0:gigit?2+Math.round(Math.sin(waktu*40)):Math.round(Math.sin(waktu*3)));
+  garisPiksel("#f4f1e4",...ujung,px,py-2);
+  garisPiksel(GARIS,tangan[0],tangan[1]+1,ujung[0],ujung[1]+1,2); garisPiksel("#c98a45",...tangan,...ujung);
+  const a=Math.round(px), b=Math.round(py);
+  if(p===1){c.fillStyle="#cfeef7";const l=gigit?6:4+(waktu*2|0)%3;c.fillRect(a-l,b+1,l*2+1,1)}
+  c.fillStyle=GARIS;c.fillRect(a-2,b-4,5,gigit?4:6); c.fillStyle="#e0302a";c.fillRect(a-1,b-3,3,2); if(!gigit){c.fillStyle="#fff6dc";c.fillRect(a-1,b-1,3,2)}
+  if(gigit) balon(x,y-42,"!");
+}
+
 // Buka peti: isinya langsung masuk tas, dan petinya tetap terbuka selamanya
 const petiDibuka=[];                    // nomor peti yang sudah dibuka
 const gambarPeti=()=>{for(const b of DUNIA.rimba.benda)if(b.jenis==="peti")b.img=GAMBAR[petiDibuka.includes(b.nomor)?"petiBuka":"peti"].img};
@@ -1258,7 +1350,7 @@ function tampilStatus(){
 }
 function bukaToko(){bunyi.tombol();tokoBuka=true;ditekan.clear();$("toko").hidden=false;$("petunjuk").hidden=true;gambarToko("Mau beli apa, Nak?");$("tutupToko").focus()}
 function tutupToko(){bunyi.tombol();tokoBuka=false;$("toko").hidden=true;$("petunjuk").hidden=false;document.activeElement?.blur();tampilStatus()}
-const efekBarang=n=>{const b=BARANG[n];return b.sembuh?`Memulihkan ${b.sembuh} HP`:b.serangan?`Serangan +${b.serangan}`:`Pertahanan +${b.tahan}`};
+const efekBarang=n=>{const b=BARANG[n];return b.jual?`Laku ${b.jual} koin di warung`:b.sembuh?`Memulihkan ${b.sembuh} HP`:b.serangan?`Serangan +${b.serangan}`:`Pertahanan +${b.tahan}`};
 const masukTas=n=>{tas[n]=(tas[n]||0)+1};
 // Satu baris barang, dipakai di warung dan di tas
 function barisBarang(nama,judul,kanan,klik){
@@ -1269,6 +1361,8 @@ function barisBarang(nama,judul,kanan,klik){
 }
 const sudahPunya=b=>BARANG[b.nama].jenis!=="makanan"&&tas[b.nama]>0;      // perlengkapan cukup satu
 function gambarToko(pesan){
+  const ikan=isiIkan(); $("jualIkan").hidden=!ikan.length;
+  $("jualIkan").textContent=`Jual semua ikan (+${ikan.reduce((a,n)=>a+tas[n]*BARANG[n].jual,0)} koin)`;
   $("pesanToko").textContent=pesan;$("koinToko").textContent=`Koinmu: ${koin}`;
   DAGANGAN.forEach((b,n)=>{
     const t=$("dagangan").children[n], punya=sudahPunya(b);
@@ -1287,7 +1381,7 @@ DAGANGAN.forEach((b,n)=>$("dagangan").append(barisBarang(b.nama,`${n+1}. ${b.nam
 // ---- Tas ----
 function bukaTas(){
   if(!bermain||obrolan||tokoBuka||tasBuka||pindah) return;
-  bunyi.tombol(); tasBuka=true; ditekan.clear(); lepasPad(); $("tas").hidden=false; $("isiTas").scrollTop=0;
+  mancing=null; bunyi.tombol(); tasBuka=true; ditekan.clear(); lepasPad(); $("tas").hidden=false; $("isiTas").scrollTop=0;
   gambarTas(Object.keys(tas).length?"Klik barang untuk memakainya.":"Tasmu masih kosong. Belanja di warung atau kalahkan monster."); $("tutupTas").focus();
 }
 function tutupTas(){bunyi.tombol();tasBuka=false;$("tas").hidden=true;document.activeElement?.blur();tampilStatus()}
@@ -1298,7 +1392,7 @@ function gambarTas(pesan){
   const fokus=document.activeElement?.dataset?.nama, gulir=$("isiTas").scrollTop;
   $("isiTas").replaceChildren(...Object.keys(BARANG).filter(n=>tas[n]).map(n=>{      // urutan mengikuti BARANG
     const b=BARANG[n], dipasang=pakai[b.jenis]===n;
-    const t=barisBarang(n,b.jenis==="makanan"?`${n} x${tas[n]}`:n,b.jenis==="makanan"?"Pakai":dipasang?"Lepas":"Pasang",()=>pakaiBarang(n));
+    const t=barisBarang(n,["makanan","ikan"].includes(b.jenis)?`${n} x${tas[n]}`:n,b.jenis==="ikan"?"Di warung":b.jenis==="makanan"?"Pakai":dipasang?"Lepas":"Pasang",()=>pakaiBarang(n));
     t.dataset.nama=n; t.classList.toggle("dipasang",dipasang); return t;
   }));
   if(fokus)([...$("isiTas").children].find(t=>t.dataset.nama===fokus)||$("tutupTas")).focus({preventScroll:true});
@@ -1307,6 +1401,7 @@ function gambarTas(pesan){
 function pakaiBarang(n){
   const b=BARANG[n]; if(!b||!tas[n]) return;
   let pesan;
+  if(b.jenis==="ikan") return gambarTas(`Bawa ${n} ke warung Bu Sari untuk dijual.`);
   if(b.jenis==="makanan"){
     if(nyawa>=nyawaMaks()) return gambarTas("HP-mu masih penuh. Simpan dulu untuk nanti.");
     const lama=nyawa; nyawa=Math.min(nyawaMaks(),nyawa+b.sembuh);
@@ -1484,7 +1579,9 @@ function gambar(waktu){
     }
     if(ayunan&&pemain.arah==="atas") gambarPentungan();
     if(kebal&&nyawa<nyawaMaks()) c.globalAlpha=diam.matches||(kebal*10|0)%2?.45:1;   // berkedip setelah terluka
+    if(mancing&&pemain.arah==="atas") gambarPancing(waktu);
     c.drawImage(bajuPemain()[pemain.arah][n],x-9,y-23); c.globalAlpha=1;
+    if(mancing&&pemain.arah!=="atas") gambarPancing(waktu);
     if(ayunan&&pemain.arah!=="atas") gambarPentungan();
   }});
   if(mapAktif==="hutan") for(const k of koinJatuh) urut.push({y:k.y,f(){
@@ -1500,7 +1597,7 @@ function gambar(waktu){
     for(const q of MATA[m.jenis]) c.fillRect(Math.round(m.x-a.width/2)+(m.arah>0?q[0]:a.width-q[0]-2),Math.round(m.y-a.height+1)-melayangSetinggi(m)+q[1],2,2); c.globalAlpha=1;
   }
   gambarPartikel(false); angkaTerbang.forEach(gambarAngka);    // setelah cahaya, jadi tetap jelas saat malam
-  if(bermain&&!obrolan&&!tokoBuka&&!tasBuka){                     // balon petunjuk
+  if(bermain&&!obrolan&&!tokoBuka&&!tasBuka&&!mancing){                     // balon petunjuk
     const s=sasaran(), naik=Math.round(Math.sin(t*4));
     if(mapAktif==="desa"&&s?.jenis!=="wira") balon(PAK_WIRA.x,PAK_WIRA.y-40+naik,misi.tahap==="belum"||misi.kayu>=JUMLAH_KAYU?"!":".");
     if(s) balon(s.x,s.atas+naik,"E");
@@ -1596,7 +1693,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
 let lalu=0;
 function putaran(ms){
   const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000);
+  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000);
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
