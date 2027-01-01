@@ -364,7 +364,7 @@ for(let y=-16;y<TINGGI*K-38;y+=34)for(let x=2;x<LEBAR*K-34;x+=36){
   if(kosong&&!(a<56&&b>140&&b<240)) taruh(acak()<.6?"pinus":"jati",a,b);
 }
 isi(JALAN,37,13,7,2);                                // jalan ke gerbang Hutan Dalam di ujung kanan
-taruh("gerbang",650,150); taruh("semak",650,241); taruh("papanRimba",614,240);
+taruh("gerbang",650,150); taruh("obor",638,182); taruh("semak",650,241); taruh("papanRimba",614,240);
 DUNIA.hutan={nama:"Area Hutan & Sungai",peta,benda};
 
 /* ---------- MAP 3: HUTAN DALAM ---------- */
@@ -587,15 +587,11 @@ const GAMBAR={
   jamur:{img:buat(14,11,g=>{for(const [x,y] of [[1,2],[8,4]]){g("#f6e3b4",x+1,y+3,2,3);g("#d8402f",x,y,5,3);g("#d8402f",x+1,y-1,3,1);g("#fff6dc",x+1,y);g("#fff6dc",x+3,y+1)}})},
   api:{cahaya:[[10,11,62]],padat:[1,12,18,8],img:buat(20,21,g=>{g("#8d8f94",1,15,18,5);g("#676a73",1,18,18,2);g("#6b3f22",4,13,12,4);g("#e0562a",6,5,8,10);g("#e0562a",8,2,3,4);g("#f7a52d",7,8,6,7);g("#ffe98a",9,10,3,5)})},
   bunga:{img:buat(18,12,g=>{pohonBulat(g,6,7,4);pohonBulat(g,12,7,4);for(const [x,y] of [[4,4],[9,7],[13,4],[7,9],[14,8]]){g("#e8487a",x,y,2,2);g("#ffd0dc",x,y)}})},
-  // Gerbang dari dua pohon tua: tajuk di atas, lorong gelap setinggi jalan. dasar kecil = pemain selalu tampak di depannya
-  gerbang:{dasar:44,cahaya:[[9,46,40]],padat:[6,28,48,24],tanpaBayangan:true,img:buat(54,92,g=>{
-    g("#16301f",10,46,44,44);g("#0e2016",20,50,34,40);g("#08140d",32,54,22,36);
-    g("#4a2f1c",6,34,8,20);g("#6b4426",6,34,3,20);
-    for(let i=0;i<44;i++){const y=44+Math.round(5*Math.sin(i/9));g("#4a2f1c",10+i,y,1,6);g("#6b4426",10+i,y,1,2)}
-    for(const [x,y,q] of [[16,26,14],[34,18,17],[48,28,15]])for(const [dx,dy,k,w] of [[0,0,q,"#163f2b"],[-1,-2,q-3,"#1f5b45"],[-3,-5,q-8,"#2f7d55"]])for(let j=-k;j<=k;j++){const l=Math.floor(Math.sqrt(k*k-j*j)*.9);g(w,x+dx-l,y+dy+j,l*2,1)}
-    for(const [x,y] of [[10,22],[22,12],[30,26],[42,10],[46,30],[36,36],[16,34]]){g("#5fae66",x,y,4,1);g("#163f2b",x+1,y+3,5,1)}
-    for(const [x,h] of [[18,9],[26,14],[35,8],[44,12],[50,7]]){g("#2f7d55",x,48,1,h);g("#5fae66",x-1,48+h,3,2)}          // sulur menggantung
-    g("#f08028",7,43,4,6);g("#ffe066",8,45,2,3);g("#3a2115",7,49,4,2);
+  // Pintu masuk Hutan Dalam: pohon rapat di atas jalan.
+  gerbang:{padat:[2,40,52,13],tanpaBayangan:true,img:buat(54,55,g=>{
+    for(const x of [10,29,46]){g("#4a2f1c",x,38,6,16);g("#6b4426",x,38,2,16)}
+    for(const [x,y,q] of [[13,26,13],[48,27,14],[31,17,16]])for(const [dx,dy,k,w] of [[0,0,q,"#163f2b"],[-1,-2,q-3,"#1f5b45"],[-3,-5,q-8,"#2f7d55"]])for(let j=-k;j<=k;j++){const l=Math.floor(Math.sqrt(k*k-j*j));g(w,x+dx-l,y+dy+j,l*2,1)}
+    for(const [x,y] of [[6,22],[18,28],[24,10],[36,18],[30,26],[44,22],[49,31]]){g("#5fae66",x,y,4,1);g("#163f2b",x+1,y+3,5,1)}
   })},
   semak:{padat:[3,5,51,27],img:buat(54,34,g=>{for(const [x,y,q] of [[12,20,11],[28,16,13],[44,19,12]])for(const [dx,dy,k,w] of [[0,0,q,"#163f2b"],[-1,-2,q-3,"#1f5b45"],[-2,-4,q-7,"#2f7d55"]])for(let j=-k;j<=k;j++){const l=Math.floor(Math.sqrt(k*k-j*j));g(w,x+dx-l,y+dy+j,l*2,1)}for(const [x,y] of [[8,14],[24,8],[32,18],[42,12],[16,24],[48,22]]){g("#5fae66",x,y,3,1);g("#163f2b",x+1,y+3,4,1)}})},
   obor:{padat:[3,21,4,4],cahaya:[[5,6,52]],img:buat(10,26,g=>{g("#b59a4c",4,9,3,16);g("#8a7235",6,9,1,16);g("#8a7235",4,14,3,1);g("#8a7235",4,20,3,1);g("#f08028",3,2,4,7);g("#f08028",2,4,6,3);g("#ffe066",4,4,2,4)})},
@@ -685,6 +681,10 @@ for(const id in DUNIA){
     if(d.padat) m.penghalang.push([b.x+d.padat[0],b.y+d.padat[1],d.padat[2],d.padat[3]]);
   }
   m.tanah=gambarTanah(id==="desa");
+  if(id==="hutan"){                                    // jalan makin teduh menuju Hutan Dalam
+    const t=m.tanah.getContext("2d");
+    for(let n=0;n<7;n++){t.fillStyle="#0f2a1c30";for(let y=204;y<246;y+=3){const x=652+n*7+((y*7+n*5)%5);t.fillRect(x,y,LEBAR*K-x,3)}}
+  }
 }
 DUNIA.desa.penghalang.push([PAK_WIRA.x-6,PAK_WIRA.y-6,12,7]);
 // Ganti map yang sedang dimainkan
