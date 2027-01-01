@@ -9,25 +9,15 @@
 <style>
 *{box-sizing:border-box}
 h1,h2{font-family:"Pixelify Sans",ui-monospace,monospace}
-html,body{height:100%;margin:0}
+html{height:100%;background:#12301f}
+/* Semua tampilan menempel di body. Di HP tegak, body diputar supaya game selalu mendatar (lihat ukur() di bagian 7) */
+body{position:fixed;left:0;top:0;width:100%;height:100%;margin:0;container-type:size}
+body.putar{transform-origin:0 0;transform:translateX(var(--lebar)) rotate(90deg)}
 body{background:#2f6b3a;color:#3a2115;color-scheme:light;font:400 24px/1.2 "Jersey 15",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{image-rendering:pixelated}
 #layar{position:fixed;left:0;top:0;display:block}
 /* Kotak bergaya papan kayu */
 .papan{background:#f6e3b4;border:4px solid #3a2115;box-shadow:inset 0 0 0 4px #c98a45,0 6px 0 #0005}
-#kiri{position:fixed;left:16px;top:16px;max-width:min(460px,calc(100% - 96px));display:flex;flex-direction:column;align-items:flex-start;gap:14px;pointer-events:none}
-#jam{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:21px;white-space:nowrap}
-#jam svg{flex:none}#teksHari{color:#a3301f}
-#jam:not(.malam) .bulan,#jam.malam .matahari,#jam:not(.hujan) .awan,#jam.hujan .bulan,#jam.hujan .matahari{display:none}
-@media(min-width:601px){#jam{position:fixed;right:84px;top:16px;height:52px}}
-#petunjuk{padding:8px 16px;font-size:21px}
-#status{color:#a3301f}
-#hp,#xp{display:flex;align-items:center;gap:8px}
-#hp>:first-child,#xp>:first-child{min-width:40px}
-#barXp{width:110px;height:12px;border:3px solid #3a2115;background:#8a6a4a;flex:none}
-#isiXp{height:100%;background:#f2c14e;transition:width .2s}
-#barHp{width:110px;height:16px;border:3px solid #3a2115;background:#8a6a4a;flex:none}
-#isiHp{height:100%;transition:width .2s}
 #mulai,#toko{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#12301f66}
 #toko .papan{width:min(460px,100%);max-height:100%;overflow:auto;padding:22px}
 h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
@@ -41,7 +31,7 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #toko .papan>*,#tas .papan>*,#buku .papan>*,#bengkel .papan>*{flex:none}
 #toko #dagangan,#tas #isiTas,#buku #isiBuku,#bengkel #isiBengkel{flex:0 1 auto;min-height:0;overflow:auto;touch-action:pan-y;align-content:start;grid-auto-rows:max-content}
 #toko{z-index:6}
-@media(max-height:450px){#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:12px 16px}#toko h2,#tas h2,#bengkel h2{display:none}#toko p,#tas p,#bengkel p{margin:0 0 4px}#pesanToko{min-height:0}#tutupToko,#tutupTas,#tutupBuku,#tutupBengkel,#tabBengkel button,#tabToko button,#tabPeti button,#tabLapak button,#tabKurir button,#tabBuku button{min-height:44px;padding:2px}#dagangan,#isiTas{margin-bottom:6px}}
+@container (max-height:450px){#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:12px 16px}#toko h2,#tas h2,#bengkel h2{display:none}#toko p,#tas p,#bengkel p{margin:0 0 4px}#pesanToko{min-height:0}#tutupToko,#tutupTas,#tutupBuku,#tutupBengkel,#tabBengkel button,#tabToko button,#tabPeti button,#tabLapak button,#tabKurir button,#tabBuku button{min-height:44px;padding:2px}#dagangan,#isiTas{margin-bottom:6px}}
 #tas p,#bengkel p{margin:0 0 10px}#statRacik{color:#a3301f}
 #statTas{display:flex;flex-wrap:wrap;gap:2px 20px;color:#a3301f}
 #pesanTas{min-height:1.2em}
@@ -61,7 +51,7 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #bukaLapak{background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}#bukaLapak.buka{background:#8a5228;box-shadow:inset 0 -5px 0 #5e3618}
 #isiBengkel .lapak{flex-wrap:wrap;border:4px solid #3a2115;padding-top:8px;gap:6px 12px}.lapak>span{flex:1 1 170px}
 .atur{display:flex;align-items:center;gap:6px}.atur b{min-width:78px;text-align:center}.atur button{min-height:44px;min-width:44px;padding:0 8px 4px;line-height:1}.atur .ambil{background:#e0c48a;color:#3a2115;box-shadow:inset 0 -5px 0 #b98a50}
-@media(max-height:450px){#bukaLapak{min-height:44px;padding:2px}#isiBengkel{margin-bottom:6px}}
+@container (max-height:450px){#bukaLapak{min-height:44px;padding:2px}#isiBengkel{margin-bottom:6px}}
 #isiBengkel .barang[aria-disabled=true]{opacity:1;background:#ece0c0}
 .bahan{display:inline-block;margin-right:12px;white-space:nowrap}.bahan.cukup{color:#2f6b3a}.bahan.kurang{color:#a3301f}
 #isiBuku h3{font-size:24px;font-weight:400;line-height:1.1;margin:4px 0 0;color:#a3301f}
@@ -74,41 +64,23 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 .kalender div{background:#fff6dc;border:3px solid #3a2115;min-height:50px;padding:2px 0;text-align:center;line-height:1}.kalender small{display:block;font-size:16px;margin-top:2px}
 .kalender .lewat{opacity:.5}.kalender .pasar{background:#f7cf8a}.kalender .pesta{background:#cfe6a0}.kalender .kini{outline:3px solid #d8402f;outline-offset:-5px}
 #tabBuku button,#tabKurir button,#tabBengkel button{padding:4px 2px}
-@media(max-width:420px){#tabBengkel button,#tabKurir button{font-size:19px;line-height:1}}
-@media(max-width:360px){#tabBengkel,#tabKurir{gap:4px}#tabBengkel button,#tabKurir button{min-width:0;padding:4px 0;font-size:16px}#tabBengkel button{flex:1 1 auto;font-size:15px}}
-@media(max-width:600px){.kalender{gap:2px}.kalender div{border-width:2px}.kalender .kini{outline-width:2px;outline-offset:-4px}.kalender small{font-size:13px}}
+@container (max-width:420px){#tabBengkel button,#tabKurir button{font-size:19px;line-height:1}}
+@container (max-width:360px){#tabBengkel,#tabKurir{gap:4px}#tabBengkel button,#tabKurir button{min-width:0;padding:4px 0;font-size:16px}#tabBengkel button{flex:1 1 auto;font-size:15px}}
+@container (max-width:600px){.kalender{gap:2px}.kalender div{border-width:2px}.kalender .kini{outline-width:2px;outline-offset:-4px}.kalender small{font-size:13px}}
 .barKerja{height:12px;margin-top:6px;border:3px solid #3a2115;background:#d9c08c}.barKerja i{display:block;height:100%;background:#4f9346}
 .misi .kini{color:#2f6b3a}
 .misi.beres{background:#dcebb4}.misi.beres b span{color:#2f6b3a}
 #jualIkan{width:100%;margin-bottom:10px;padding:4px 12px;background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}
 #tutupToko{width:100%}
 #mulai{align-content:center;gap:22px;background:linear-gradient(#0d241acc,#0d241a66 45%,#0d241acc);text-align:center}
-#mulai h1{font-size:clamp(50px,13vw,120px);line-height:.95;margin:0;color:#ffe9b0;text-shadow:0 4px 0 #a3301f,0 8px 0 #3a2115}
+#mulai h1{font-size:clamp(50px,13cqw,120px);line-height:.95;margin:0;color:#ffe9b0;text-shadow:0 4px 0 #a3301f,0 8px 0 #3a2115}
 #mulai ul{list-style:none;margin:0;padding:12px 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;max-width:640px;font-size:21px}
 #mulai b{font-weight:400;color:#a3301f}
 #tombolMulai{min-width:220px;min-height:68px;font-size:38px}
 #infoSimpan{margin:-8px 0 0;color:#ffe9b0}
 #infoSimpan:empty,.ponsel{display:none}
-@media(max-height:450px){#mulai h1{font-size:50px;white-space:nowrap}#mulai{gap:12px}#tombolMulai{min-height:56px}}
-@media(max-width:360px){#barHp,#barXp{width:64px}}
+@container (max-height:450px){#mulai h1{font-size:50px;white-space:nowrap}#mulai{gap:12px}#tombolMulai{min-height:56px}}
 .layarSentuh .laptop{display:none}.layarSentuh .ponsel{display:block}
-.judul #jam{display:none}
-#tombolTas,#tombolBuku{position:fixed;right:16px;top:82px;width:52px;height:52px;padding:0;z-index:5;background:#f6e3b4;box-shadow:inset 0 -5px 0 #c98a45;display:grid;place-items:center}
-#tombolTas canvas,#tombolBuku canvas{width:32px;height:32px}
-#tombolBuku{top:148px}
-#tombolBuku.perlu{background:#ffb45c}                   /* ada misi yang siap dilaporkan */
-#tombolTas.perlu{background:#ffb45c}                    /* HP rendah dan ada obat di tas */
-.judul #tombolTas,.judul #tombolBuku{display:none}
-#tombolRoda{position:fixed;right:16px;top:262px;width:52px;height:52px;padding:0;z-index:4;background:#f6e3b4;box-shadow:inset 0 -5px 0 #c98a45;display:grid;place-items:center}
-#tombolRoda canvas{width:32px;height:32px}#tombolRoda.dipakai{background:#9fd07a;box-shadow:inset 0 -5px 0 #5f9a45}
-.judul #tombolRoda,.dalamRumah #tombolRoda{display:none}.ngobrol #tombolRoda{visibility:hidden}
-.layarSentuh #tombolRoda{top:auto;right:40px;bottom:216px;width:56px;height:56px;opacity:.88;touch-action:none}
-@media(max-height:520px){#tombolRoda{top:150px}.layarSentuh #tombolRoda{right:114px;bottom:24px;width:54px;height:54px}}
-@media(max-height:350px){.layarSentuh #tombolRoda{right:34px;bottom:118px}}
-#reset{position:fixed;right:16px;top:214px;z-index:5;min-height:36px;padding:2px 12px;font-size:19px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
-@media(max-width:600px){#reset{width:52px;padding:2px 0;min-height:44px}#reset span{display:none}}
-@media(max-height:450px){#tombolBuku{top:82px;right:84px}#reset{right:152px;top:82px;width:52px;min-height:52px;padding:2px 0}#reset span{display:none}}
-.judul #reset{top:16px;right:84px;min-height:52px}
 #menang{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#12301f99}
 #menang .papan{max-width:460px;padding:24px;text-align:center}
 #menang h2{font-size:56px;color:#a3301f}
@@ -126,24 +98,11 @@ button:focus-visible{outline:4px solid #ffd34d}
 #dialog div{flex:1;min-width:0}
 #nama{color:#a3301f}
 #teks{min-height:3em;margin:0}
-@media(max-width:600px){#teks{min-height:5.8em}}
+@container (max-width:600px){#teks{min-height:5.8em}}
 #lanjut{font-size:20px;color:#6b4426;text-align:right}
-#suara{position:fixed;right:16px;top:16px;width:52px;height:52px;padding:0;z-index:5;background:#f6e3b4;box-shadow:inset 0 -5px 0 #c98a45;display:grid;place-items:center}
-#suara:not(.bisu) .mati,#suara.bisu .nyala{display:none}
-#namaMap{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 26px;font-size:32px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
-#namaMap.tampil{opacity:1}
-/* Peta kecil. Ukurannya di layar HP dibuat lebih kecil */
-#minimap{position:fixed;right:84px;top:82px;width:176px;height:112px;border:3px solid #3a2115;opacity:.84;pointer-events:none;z-index:4}
-.judul #minimap{display:none}
-/* Tulisan "Memasuki: ..." yang memudar sendiri */
-#masukArea{position:fixed;left:50%;top:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);font-size:38px;line-height:1.1;text-align:center;color:#fff6dc;text-shadow:3px 0 #2b1a17,-3px 0 #2b1a17,0 3px #2b1a17,0 -3px #2b1a17,2px 2px #2b1a17,-2px 2px #2b1a17,2px -2px #2b1a17,-2px -2px #2b1a17;opacity:0;transition:opacity .5s;pointer-events:none;z-index:4}
-#masukArea.tampil{opacity:.95}
-@media(max-width:1000px){#masukArea{top:216px;font-size:32px}}
-@media(max-width:600px){#minimap{right:16px;top:274px;width:110px;height:70px}#masukArea{top:360px;font-size:30px}}
-@media(max-height:450px){#minimap{right:116px;top:146px;width:110px;height:70px}#masukArea{top:172px;right:auto;font-size:28px}}
 /* Saat ngobrol: tombol yang tidak dipakai disembunyikan supaya tidak menumpuk dengan kotak dialog */
-.ngobrol #pad,.ngobrol #tombolSerang,.ngobrol #namaMap,.ngobrol #masukArea{visibility:hidden}
-@media(max-width:940px),(max-height:600px){.ngobrol #tombolE,.ngobrol #minimap,.ngobrol #tombolTas,.ngobrol #tombolBuku,.ngobrol #reset{visibility:hidden}}
+.ngobrol #pad,.ngobrol #tombolSerang{visibility:hidden}
+@container (max-width:940px) or (max-height:600px){.ngobrol #tombolE,.ngobrol #kanan{visibility:hidden}}
 /* Tombol sentuh, muncul otomatis di HP/tablet (kelas layarSentuh dipasang di bagian 5) */
 .sentuh{display:none;position:fixed;opacity:.88;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .layarSentuh:not(.judul) .sentuh{display:block}
@@ -155,52 +114,121 @@ button:focus-visible{outline:4px solid #ffd34d}
 #tombolE{right:32px;bottom:134px;width:72px;height:72px;padding:0;font-size:40px;background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}
 #tombolSerang.tekan,#tombolE.tekan{opacity:1;transform:translateY(4px);box-shadow:none}
 /* ---- Layar kecil: HP tegak, HP mendatar, dan tablet ---- */
-@media(max-width:1100px){#masukArea,#namaMap{top:calc(50% + 56px);transform:translateX(-50%)}#namaMap{font-size:26px;padding:6px 18px}}   /* di bawah pemain, jauh dari papan info */
+   /* di bawah pemain, jauh dari papan info */
 #menang,#yakin,#toko,#tas,#buku,#bengkel{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #menang .papan,#yakin .papan,#dialog{max-height:100%;overflow:auto;touch-action:pan-y}
 #dialog{max-height:calc(100% - 32px)}
 #mulai{align-content:safe center;overflow:auto;touch-action:pan-y}
-@media(max-width:600px){
-  #kiri{gap:8px}#petunjuk{font-size:19px;padding:8px 12px}
-  #minimap{position:static}#masukArea{font-size:28px;top:calc(50% + 44px)}#namaMap{font-size:22px;top:calc(50% + 44px)}
+@container (max-width:600px){
   #dialog{display:block;padding:14px 16px;font-size:22px}#dialog canvas{float:left;width:56px;height:56px;margin:0 12px 4px 0}#teks{min-height:4.8em}
   #mulai{padding-top:80px}
 }
-@media(max-height:600px){#mulai h1{font-size:clamp(44px,min(13vw,17vh),120px)}#mulai{padding-top:76px}}
-@media(max-height:450px){
-  #mulai{gap:10px;padding:12px 16px}.judul #reset{right:auto;left:16px}#menang h2{font-size:34px}#menang .papan,#yakin .papan{padding:12px 20px}#menang p{margin:0 0 6px}#menang button{min-height:44px}
-  #namaJam{display:none}
-  #jam{position:fixed;right:84px;top:16px;height:52px}#petunjuk{font-size:19px;padding:6px 12px;max-width:calc(100vw - 270px)}
-  #minimap{position:fixed}#masukArea,#namaMap{top:calc(50% + 48px);font-size:24px}#namaMap{max-width:max(240px,calc(100% - 400px));padding:4px 14px}
+@container (max-height:600px){#mulai h1{font-size:clamp(44px,min(13cqw,17cqh),120px)}#mulai{padding-top:76px}}
+@container (max-height:450px){
+  #mulai{gap:10px;padding:12px 16px}#menang h2{font-size:34px}#menang .papan,#yakin .papan{padding:12px 20px}#menang p{margin:0 0 6px}#menang button{min-height:44px}
   #dialog{bottom:12px;padding:12px 16px;font-size:22px}#dialog canvas{width:56px;height:56px}#teks{min-height:2.4em}
   #toko,#tas,#buku,#bengkel{padding:8px 16px;font-size:21px}
 }
-.dalamRumah #minimap{display:none}
-@media(max-width:600px),(max-height:450px){.dalamRumah:not(.judul) #reset{display:none}}
-@media(max-height:560px){#toko h2{display:none}#pesanToko{min-height:1.2em}}
-@media(max-height:560px) and (min-width:500px){#toko .papan{position:relative}#koinToko{position:absolute;right:26px;top:88px}#pesanToko{padding-right:130px}}
-@media(max-height:450px){#toko .papan{position:relative}#koinToko{position:absolute;right:20px;top:60px}#pesanToko{padding-right:130px}#tabToko{order:-1;margin-bottom:6px}#jualIkan{min-height:36px;padding:0;margin-bottom:6px}}
-@media(max-height:520px){#menang .papan{font-size:20px;padding:12px 18px 16px}#menang p{margin:0 0 8px}#menang h2{font-size:34px}#pad{width:150px;height:150px}#tombolSerang{width:84px;height:84px}#tombolE{bottom:120px;width:64px;height:64px}}
-@media(max-height:350px){#tombolE{right:116px;bottom:24px}#mulai ul{font-size:19px;padding:6px 16px}#petunjuk{font-size:18px}}
-@media(max-width:360px){#toko,#tas,#buku,#bengkel{padding:8px;font-size:21px}#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:14px}}
+@container (max-height:560px){#toko h2{display:none}#pesanToko{min-height:1.2em}}
+@container (max-height:560px) and (min-width:500px){#toko .papan{position:relative}#koinToko{position:absolute;right:26px;top:88px}#pesanToko{padding-right:130px}}
+@container (max-height:450px){#toko .papan{position:relative}#koinToko{position:absolute;right:20px;top:60px}#pesanToko{padding-right:130px}#tabToko{order:-1;margin-bottom:6px}#jualIkan{min-height:36px;padding:0;margin-bottom:6px}}
+@container (max-height:520px){#menang .papan{font-size:20px;padding:12px 18px 16px}#menang p{margin:0 0 8px}#menang h2{font-size:34px}#pad{width:150px;height:150px}#tombolSerang{width:84px;height:84px}#tombolE{bottom:120px;width:64px;height:64px}}
+@container (max-height:350px){#tombolE{right:116px;bottom:24px}#mulai ul{font-size:19px;padding:6px 16px}}
+@container (max-width:360px){#toko,#tas,#buku,#bengkel{padding:8px;font-size:21px}#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:14px}}
+.putar :is(#dagangan,#isiTas,#isiBuku,#isiBengkel,#isiAtur,#mulai,#dialog,#menang .papan,#yakin .papan){touch-action:pan-x pan-y!important}
+/* ---- Papan info (kiri atas) ---- */
+#kiri{position:fixed;left:12px;top:12px;max-width:calc(100% - 300px);pointer-events:none;z-index:4}
+#petunjuk{padding:8px 14px 9px;font-size:20px;line-height:1.1;width:fit-content;max-width:min(330px,100%);opacity:.94;box-shadow:inset 0 0 0 3px #c98a45,0 4px 0 #0004}
+#baris{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#barHp{position:relative;width:120px;height:20px;border:3px solid #3a2115;background:#8a6a4a}
+#barHp i,#barXp i{display:block;height:100%;transition:width .25s}
+#angkaHp{position:absolute;inset:0;font-size:17px;line-height:14px;text-align:center;color:#fff;text-shadow:1px 1px 0 #3a2115,-1px 0 0 #3a2115,0 -1px 0 #3a2115}
+#barXp{width:120px;height:9px;margin-top:-3px;border:3px solid #3a2115;background:#8a6a4a}#barXp i{background:#f2c14e}
+#uang{display:flex;align-items:center;gap:5px;color:#a3301f}#uang canvas{width:20px;height:20px}
+#tugas{margin-top:5px;font-size:19px;color:#6b4426}#tugas:empty{display:none}
+/* ---- Bar menu, jam, dan peta kecil (kanan atas) ---- */
+#kanan{position:fixed;right:12px;top:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#menu{display:flex;border:4px solid #3a2115;background:#3a2115;gap:3px;box-shadow:0 4px 0 #0004;pointer-events:auto}
+#menu button,#tombolRoda{width:46px;height:44px;min-height:0;padding:0 0 3px;border:0;background:#f6e3b4;box-shadow:inset 0 -4px 0 #c98a45;display:grid;place-items:center}
+#menu canvas{width:32px;height:32px}
+@media(hover:hover){#menu button:hover{background:#fff6dc}}
+#menu .perlu{background:#ffb45c}                        /* ada misi yang siap dilaporkan, atau HP rendah dan ada obat di tas */
+#menu #tombolRoda.dipakai{background:#9fd07a;box-shadow:inset 0 -4px 0 #5f9a45}
+#jam{display:flex;align-items:center;gap:7px;padding:2px 10px;font-size:20px;white-space:nowrap;background:#f6e3b4;border:3px solid #3a2115;opacity:.94}
+#jam svg{flex:none;width:18px;height:18px}#teksHari{color:#a3301f}
+#jam:not(.malam) .bulan,#jam.malam .matahari,#jam:not(.hujan) .awan,#jam.hujan .bulan,#jam.hujan .matahari{display:none}
+#minimap{width:154px;height:98px;border:3px solid #3a2115;opacity:.84;margin-top:-5px}
+.dalamRumah #minimap,.dalamRumah #tombolRoda,.judul :is(#jam,#minimap,#menu>:not(#tombolAtur)){display:none}
+@container (max-width:1000px){#namaJam{display:none}}
+@container (max-height:520px){#minimap{width:110px;height:70px}#jam{font-size:18px;padding:0 8px}}
+/* HP: papan info dan bar menu dibuat lebih kecil. ::after = area sentuhnya tetap lebih luas dari gambarnya */
+@container (max-height:520px){
+  #kiri{left:8px;top:8px;max-width:calc(100% - 232px)}#petunjuk{padding:4px 9px 5px;font-size:16px;border-width:3px;box-shadow:inset 0 0 0 2px #c98a45;max-width:min(230px,100%)}
+  #baris{gap:7px}#barHp,#barXp{width:80px;border-width:2px}#barHp{height:15px}#barXp{height:6px;margin-top:-2px}#angkaHp{font-size:13px;line-height:11px}
+  #uang canvas{width:14px;height:14px}#uang{gap:3px}#tugas{font-size:15px;margin-top:3px;line-height:1.05}
+  #kanan{right:8px;top:8px;gap:6px}#menu{border-width:3px;gap:2px;box-shadow:none}
+  #menu button:not(#tombolRoda){position:relative;width:36px;height:32px;padding-bottom:2px;box-shadow:inset 0 -3px 0 #c98a45}#menu button:not(#tombolRoda) canvas{width:24px;height:24px}
+  #menu button:not(#tombolRoda)::after{content:"";position:absolute;inset:-8px -1px -9px}
+  #jam{font-size:15px;gap:5px;padding:0 6px;border-width:2px}#jam svg{width:14px;height:14px}#minimap{width:94px;height:60px;border-width:2px;margin-top:-4px}
+}
+/* Sepeda/gerobak: di layar sentuh pindah ke dekat jempol kanan */
+.layarSentuh #tombolRoda{position:fixed;right:40px;bottom:216px;width:56px;height:56px;border:4px solid #3a2115;opacity:.88;touch-action:none}
+@container (max-height:520px){.layarSentuh #tombolRoda{right:114px;bottom:24px;width:54px;height:54px}}
+@container (max-height:350px){.layarSentuh #tombolRoda{right:119px;bottom:96px}}
+/* ---- Tulisan yang muncul sebentar lalu memudar ---- */
+#masukArea,#namaMap{position:fixed;left:50%;top:22px;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;z-index:4;opacity:0;transform:translate(-50%,-10px);transition:opacity .45s ease,transform .45s ease}
+#masukArea.tampil,#namaMap.tampil{opacity:1;transform:translate(-50%,0)}
+#masukArea{font-size:34px;line-height:1.1;color:#fff6dc;text-shadow:3px 0 #2b1a17,-3px 0 #2b1a17,0 3px #2b1a17,0 -3px #2b1a17,2px 2px #2b1a17,-2px 2px #2b1a17,2px -2px #2b1a17,-2px -2px #2b1a17}
+#namaMap{padding:6px 18px 8px;font-size:24px;line-height:1.1;color:#fff6dc;background:#2b1a17d9;border:3px solid #2b1a17;text-wrap:balance}
+@container (max-width:1100px){#masukArea,#namaMap{top:104px;max-width:calc(100% - 290px)}#masukArea{font-size:28px}#namaMap{font-size:21px;padding:4px 14px 6px}}
+@container (max-height:520px){#masukArea,#namaMap{top:82px;max-width:calc(100% - 232px)}#namaMap{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#masukArea,#namaMap{transform:translate(-50%,0)}}
+/* ---- Jeda & pengaturan ---- */
+body:not(.judul) #reset{display:none}
+#reset{position:fixed;left:12px;top:12px;z-index:5;min-height:44px;padding:2px 14px;font-size:20px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
+#atur{position:fixed;inset:0;z-index:7;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:12px 16px;background:#12301f99}
+#atur .papan{width:min(680px,100%);max-height:100%;padding:18px 20px;display:flex;flex-direction:column}
+#isiAtur{flex:0 1 auto;min-height:0;overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px 24px;align-items:start;margin-bottom:12px}
+#atur h3{font-size:24px;font-weight:400;line-height:1.1;margin:0 0 6px;color:#a3301f}
+.volume{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px 8px;align-items:center;margin-bottom:10px}.volume span{grid-column:1/-1}
+.volume button,#suara,#layarPenuh{min-height:44px;padding:0 0 4px;line-height:1;background:#e0c48a;color:#3a2115;box-shadow:inset 0 -5px 0 #b98a50}
+.volume div{display:flex;gap:3px;height:26px}.volume i{flex:1;background:#d9c08c;border:2px solid #3a2115}.volume i.isi{background:#4f9346}
+.bisu .volume i.isi{background:#a89a7c}
+#suara,#layarPenuh{width:100%;margin-bottom:8px;font-size:22px}
+#daftarTombol{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;font-size:20px;line-height:1.15;align-items:center}
+#daftarTombol dt{justify-self:start;padding:1px 8px 3px;background:#fff6dc;border:2px solid #3a2115;box-shadow:inset 0 -3px 0 #e0c48a}#daftarTombol dd{margin:0}
+#infoAtur{margin:0 0 8px;color:#6b4426}
+#kakiAtur{display:flex;gap:10px;flex:none}#kakiAtur button{flex:1;padding:4px 12px}#aturReset{background:#fff6dc;color:#3a2115;box-shadow:inset 0 -5px 0 #e0c48a}
+@container (max-height:450px){#atur .papan{padding:12px 16px;font-size:21px}#atur h2,#infoAtur{display:none}#atur h3{font-size:22px;margin-bottom:2px}#isiAtur{margin-bottom:8px}#kakiAtur button{min-height:44px}#daftarTombol{font-size:19px}}
+@container (max-height:450px){#reset,.judul #menu button{min-height:36px}#reset{font-size:17px;padding:0 8px;left:8px;top:8px}#reset span{display:none}}
+@container (max-height:450px) and (max-width:660px){#mulai h1{font-size:40px}}
+@container (max-width:460px){#isiAtur{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body class="judul">
 <canvas id="layar"></canvas>
-<div id="kiri">
-  <div id="petunjuk" class="papan" hidden><div id="hp"><span>HP</span><div id="barHp"><div id="isiHp"></div></div><span id="angkaHp"></span></div><div id="xp"><span id="teksLevel"></span><div id="barXp"><div id="isiXp"></div></div><span id="angkaXp"></span></div><div id="tugas" aria-live="polite"></div><div id="status"></div></div>
-  <div id="jam" class="papan"><span id="teksHari">Hari 1</span><svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path class="matahari" fill="#e0862a" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><g class="awan"><path fill="#6f7f92" d="M3 1h4v1h2v1h1v3H1V3h1V2h1z"/><path fill="#3f8fc4" d="M2 7h1v2H2zM5 8h1v2H5zM8 7h1v2H8z"/></g><path class="bulan" fill="#39508f" d="M4 1h3v1H6v1H5v4h1v1h1v1h3v1H8v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg><span id="teksJam"></span><span id="namaJam"></span></div>
+<div id="kiri"><div id="petunjuk" class="papan" hidden>
+  <div id="baris"><span id="teksLevel"></span><div><div id="barHp" title="HP"><i id="isiHp"></i><span id="angkaHp"></span></div><div id="barXp" title="XP"><i id="isiXp"></i></div></div><span id="uang" title="Koin"><canvas id="ikonKoin" width="10" height="10"></canvas><span id="status"></span></span></div>
+  <div id="tugas" aria-live="polite"></div>
+</div></div>
+
+<!-- Bar menu di pojok kanan atas, lalu jam dan peta kecil di bawahnya -->
+<div id="kanan">
+  <div id="menu">
+    <button id="tombolRoda" hidden aria-label="Naik atau turun kendaraan (R)" title="Kendaraan (R)"><canvas id="ikonRoda" width="16" height="16"></canvas></button>
+    <button id="tombolTas" aria-label="Buka tas (I)" title="Tas (I)"><canvas id="ikonTas" width="16" height="16"></canvas></button>
+    <button id="tombolBuku" aria-label="Buka buku misi (Q)" title="Misi (Q)"><canvas id="ikonBuku" width="16" height="16"></canvas></button>
+    <button id="tombolProfesi" aria-label="Lihat level profesi" title="Level profesi"><canvas id="ikonProfesi" width="16" height="16"></canvas></button>
+    <button id="tombolReputasi" aria-label="Lihat reputasi desa" title="Reputasi"><canvas id="ikonReputasi" width="16" height="16"></canvas></button>
+    <button id="tombolAtur" aria-label="Jeda dan pengaturan (Esc)" title="Jeda &amp; pengaturan (Esc)"><canvas id="ikonAtur" width="16" height="16"></canvas></button>
+  </div>
+  <div id="jam"><span id="teksHari">Hari 1</span><svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path class="matahari" fill="#e0862a" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><g class="awan"><path fill="#6f7f92" d="M3 1h4v1h2v1h1v3H1V3h1V2h1z"/><path fill="#3f8fc4" d="M2 7h1v2H2zM5 8h1v2H5zM8 7h1v2H8z"/></g><path class="bulan" fill="#39508f" d="M4 1h3v1H6v1H5v4h1v1h1v1h3v1H8v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg><span id="teksJam"></span><span id="namaJam"></span></div>
   <canvas id="minimap" width="176" height="112" role="img" aria-label="Peta kecil"></canvas>
 </div>
 
-<button id="suara" aria-label="Matikan suara (M)" title="Suara (M)"><svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" fill="#3a2115"><path d="M2 6h3V5h1V4h1V3h2v10H7v-1H6v-1H5v-1H2z"/><path class="nyala" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="mati" fill="#a3301f" d="M10 6h1v1h1v1h1V7h1V6h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V8h-1V7h-1z"/></svg></button>
-<button id="tombolTas" aria-label="Buka tas (I)" title="Tas (I)"><canvas id="ikonTas" width="16" height="16"></canvas></button>
-<button id="tombolBuku" aria-label="Buka buku misi (Q)" title="Buku misi (Q)"><canvas id="ikonBuku" width="16" height="16"></canvas></button>
-<button id="tombolRoda" hidden aria-label="Naik atau turun kendaraan (R)" title="Kendaraan (R)"><canvas id="ikonRoda" width="16" height="16"></canvas></button>
-
 <div id="masukArea" role="status"></div>
-<div id="namaMap" class="papan" role="status"></div>
+<div id="namaMap" role="status"></div>
 
 <div id="pad" class="sentuh" aria-hidden="true"><svg viewBox="0 0 48 48" shape-rendering="crispEdges">
 <path d="M16 0h16v16h16v16H32v16H16V32H0V16h16z" fill="#3a2115"/><path d="M18 2h12v16h16v12H30v16H18V30H2V18h16z" fill="#f6e3b4"/>
@@ -234,7 +262,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 
 <div id="buku" hidden><div class="papan" role="dialog" aria-labelledby="judulBuku">
   <h2 id="judulBuku">Buku misi</h2>
-  <div id="tabBuku"><button id="tabMisi">Misi</button><button id="tabProfesi">Profesi</button><button id="tabKalender">Kalender</button></div>
+  <div id="tabBuku"><button id="tabMisi">Misi</button><button id="tabProfesi">Profesi</button><button id="tabReputasi">Reputasi</button><button id="tabKalender">Kalender</button></div>
   <div id="isiBuku"></div>
   <button id="tutupBuku">Tutup buku</button>
 </div></div>
@@ -261,7 +289,8 @@ button:focus-visible{outline:4px solid #ffd34d}
     <li class="laptop"><b>I</b> buka tas</li>
     <li class="laptop"><b>Q</b> buku misi</li>
     <li class="laptop"><b>R</b> naik sepeda atau gerobak</li>
-    <li class="ponsel">Pakai tombol di layar untuk jalan, ngobrol dan memancing (E), menyerang, membuka tas, dan buku misi</li>
+    <li class="laptop"><b>Esc</b> jeda dan pengaturan</li>
+    <li class="ponsel">Miringkan HP-mu. Jalan dengan jempol kiri, lalu <b>E</b> untuk ngobrol dan mengambil barang</li>
   </ul>
 </div>
 
@@ -270,6 +299,36 @@ button:focus-visible{outline:4px solid #ffd34d}
   <p id="isiMenang"></p>
   <p id="xpMenang"></p>
   <button id="tutupMenang">Ambil hadiah</button>
+</div></div>
+
+<div id="atur" hidden><div class="papan" role="dialog" aria-labelledby="judulAtur">
+  <h2 id="judulAtur">Jeda</h2>
+  <p id="infoAtur"></p>
+  <div id="isiAtur">
+    <section id="aturSuara"><h3>Suara</h3>
+      <div class="volume"><span id="teksMusik"></span><button data-jalur="musik" data-geser="-1" aria-label="Kecilkan musik">-</button><div id="barMusik" aria-hidden="true"></div><button data-jalur="musik" data-geser="1" aria-label="Besarkan musik">+</button></div>
+      <div class="volume"><span id="teksEfek"></span><button data-jalur="efek" data-geser="-1" aria-label="Kecilkan efek suara">-</button><div id="barEfek" aria-hidden="true"></div><button data-jalur="efek" data-geser="1" aria-label="Besarkan efek suara">+</button></div>
+      <button id="suara"></button>
+      <button id="layarPenuh" hidden>Layar penuh</button>
+    </section>
+    <section><h3>Kontrol</h3><dl id="daftarTombol">
+      <dt class="laptop">WASD / panah</dt><dd class="laptop">Jalan</dd>
+      <dt class="laptop">E</dt><dd class="laptop">Ngobrol, ambil, memancing</dd>
+      <dt class="laptop">Spasi</dt><dd class="laptop">Serang</dd>
+      <dt class="laptop">I</dt><dd class="laptop">Tas</dd>
+      <dt class="laptop">Q</dt><dd class="laptop">Buku misi</dd>
+      <dt class="laptop">R</dt><dd class="laptop">Naik sepeda atau gerobak</dd>
+      <dt class="laptop">1-9</dt><dd class="laptop">Pilih barang di daftar</dd>
+      <dt class="laptop">M</dt><dd class="laptop">Suara nyala atau mati</dd>
+      <dt class="laptop">Esc</dt><dd class="laptop">Jeda, atau tutup panel</dd>
+      <dt class="ponsel">Tanda +</dt><dd class="ponsel">Jalan, tahan dengan jempol kiri</dd>
+      <dt class="ponsel">E</dt><dd class="ponsel">Ngobrol, ambil, memancing</dd>
+      <dt class="ponsel">Serang</dt><dd class="ponsel">Pukul monster</dd>
+      <dt class="ponsel">Sepeda</dt><dd class="ponsel">Naik atau turun kendaraan</dd>
+      <dt class="ponsel">Ikon atas</dt><dd class="ponsel">Tas, misi, profesi, reputasi, dan jeda</dd>
+    </dl></section>
+  </div>
+  <div id="kakiAtur"><button id="aturReset">Hapus progres</button><button id="tutupAtur">Lanjut main</button></div>
 </div></div>
 
 <button id="reset" aria-label="Reset Save" hidden>Reset<span> Save</span></button>
@@ -528,6 +587,9 @@ const BOSS_PESISIR = {map:"pesisir", jenis:"yuyu", nama:"Yuyu Kangkang", x1:545,
 const MUNCUL_LAGI = 60;          // detik sampai monster yang kabur kembali
 const PANJANG_HARI = 240;        // lama satu hari penuh di game, dalam detik (240 = 4 menit)
 const JAM_MULAI = 8;             // game dimulai jam 08:00
+const LANGKAH_VOLUME = 10;       // jumlah kotak volume di menu Pengaturan
+// Sebutan di tab Reputasi: [mulai dari kepercayaan berapa persen, sebutannya]
+const GELAR_REPUTASI = [[0,"Warga Baru"],[20,"Mulai Dikenal"],[45,"Dipercaya Warga"],[70,"Kebanggaan Desa"],[100,"Pahlawan Desa"]];
 const VOLUME = 0.8;              // keras suara: 0 (senyap) sampai 1 (paling keras)
 const VOLUME_HUJAN = 0.22;       // keras suara hujan (0 = tanpa suara)
 const CUACA = {cerah:[60,120], hujan:[25,45]};  // lamanya dalam detik, dipilih acak di antara dua angka
@@ -1437,22 +1499,25 @@ function menabrak(x,y){
 /* =====================================================================
    4b. SUARA  (dibuat langsung oleh browser lewat Web Audio API, tanpa mp3)
    ===================================================================== */
-let audio=null, utama=null, jalurMusik=null, desis=null, suaraHujan=null, bisu=false;  // audio = mesin suara, utama = pengatur volume
+let audio=null, utama=null, jalurMusik=null, jalurEfek=null, desis=null, suaraHujan=null, bisu=false;  // audio = mesin suara, utama = pengatur volume
 try{bisu=localStorage.getItem("desa-bisu")==="1"}catch{}
+const volume={musik:LANGKAH_VOLUME,efek:LANGKAH_VOLUME};     // diatur di menu Pengaturan
+try{const v=JSON.parse(localStorage.getItem("desa-volume")); for(const k in volume) if(Number.isInteger(v?.[k])&&v[k]>=0&&v[k]<=LANGKAH_VOLUME) volume[k]=v[k]}catch{}
+function pasangVolume(){if(audio){jalurMusik.gain.value=VOLUME_MUSIK*volume.musik/LANGKAH_VOLUME; jalurEfek.gain.value=volume.efek/LANGKAH_VOLUME}}
 // Browser baru mengizinkan suara setelah pemain menekan sesuatu, jadi dipanggil dari tombol Mulai
 function nyalakanSuara(){
   const Mesin=window.AudioContext||window.webkitAudioContext;
   if(audio||!Mesin) return;
   audio=new Mesin(); utama=audio.createGain();
   utama.gain.value=bisu?0:VOLUME; utama.connect(audio.destination);
-  jalurMusik=audio.createGain(); jalurMusik.gain.value=VOLUME_MUSIK; jalurMusik.connect(utama);
+  jalurMusik=audio.createGain(); jalurMusik.connect(utama); jalurEfek=audio.createGain(); jalurEfek.connect(utama); pasangVolume();
   desis=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);        // 1 detik bunyi "ssss" untuk langkah kaki
   const d=desis.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   // Hujan: desis lembut yang terus berputar. Volumenya diatur di bagian 6d
   const isi=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate), h=isi.getChannelData(0), s=audio.createBufferSource(), f=audio.createBiquadFilter();
   for(let i=0;i<h.length;i++) h[i]=(Math.random()*2-1)*(.7+(Math.random()<.002?1:0));       // sesekali ada tetes yang lebih jelas
   s.buffer=isi; s.loop=true; f.type="lowpass"; f.frequency.value=2600;
-  suaraHujan=audio.createGain(); suaraHujan.gain.value=0; s.connect(f); f.connect(suaraHujan); suaraHujan.connect(utama); s.start();
+  suaraHujan=audio.createGain(); suaraHujan.gain.value=0; s.connect(f); f.connect(suaraHujan); suaraHujan.connect(jalurEfek); s.start();
 }
 function siap(){
   if(!audio||bisu) return false;
@@ -1460,7 +1525,7 @@ function siap(){
   return true;
 }
 // Volume naik cepat lalu mengecil halus, supaya tidak ada bunyi "klik" kasar
-function amplop(keras,mulai,lama,naik=.008,tujuan=utama){
+function amplop(keras,mulai,lama,naik=.008,tujuan=jalurEfek){
   const a=audio.createGain(), t=audio.currentTime+mulai;
   a.gain.value=.0001; a.gain.setValueAtTime(.0001,t);   // senyap sampai waktunya tiba
   a.gain.exponentialRampToValueAtTime(keras,t+naik);
@@ -1468,7 +1533,7 @@ function amplop(keras,mulai,lama,naik=.008,tujuan=utama){
   a.connect(tujuan); return a;
 }
 // Satu nada. frek = tinggi nada (Hz), bentuk: "square" khas game jadul, "sine" lembut
-function nada(frek,mulai,lama,bentuk="square",keras=.15,frekAkhir=frek,tujuan=utama){
+function nada(frek,mulai,lama,bentuk="square",keras=.15,frekAkhir=frek,tujuan=jalurEfek){
   const o=audio.createOscillator(), t=audio.currentTime+mulai;
   o.type=bentuk; o.frequency.setValueAtTime(frek,t); o.frequency.exponentialRampToValueAtTime(frekAkhir,t+lama);
   o.connect(amplop(keras,mulai,lama,.008,tujuan)); o.start(t); o.stop(t+lama+.02);
@@ -1554,7 +1619,7 @@ function mainkanMusik(){                 // dipanggil terus; menyiapkan nada sed
 }
 function aturBisu(b){
   bisu=b; if(utama) utama.gain.value=b?0:VOLUME;
-  $("suara").classList.toggle("bisu",b); $("suara").setAttribute("aria-pressed",b);
+  $("aturSuara").classList.toggle("bisu",b); $("suara").textContent=b?"Suara: mati":"Suara: nyala";
   try{localStorage.setItem("desa-bisu",b?"1":"0")}catch{}
 }
 
@@ -1568,7 +1633,13 @@ const ditekan=new Set(); let sentuh=null, bermain=false;
 addEventListener("keydown",e=>{
   if(!$("yakin").hidden){if(e.code==="Escape")tutupYakin();return}
   if(!$("menang").hidden){if(e.code==="Escape")bolehTutup=0;if(["KeyE","Escape"].includes(e.code)&&!e.repeat)tutupMenang();return}
-  if(!bermain||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(jedaGame){
+    if(e.code==="Escape"){e.preventDefault();if(!e.repeat)tutupAtur()}
+    else if(e.code==="KeyM"&&!e.repeat) aturBisu(!bisu);
+    return;
+  }
+  if(!bermain) return;
   if(e.code==="KeyM"){if(!e.repeat)aturBisu(!bisu);return}
   if(tokoBuka){
     if(e.code==="KeyE"||e.code==="Escape"){e.preventDefault();if(!e.repeat)tutupToko()}
@@ -1583,6 +1654,7 @@ addEventListener("keydown",e=>{
     return;
   }
   if(bukuBuka){if(["KeyQ","KeyE","Escape"].includes(e.code)){e.preventDefault();if(!e.repeat)tutupBuku()}return}
+  if(e.code==="Escape"){e.preventDefault();if(!e.repeat)bukaAtur();return}
   if(e.code==="KeyI"){if(!e.repeat)bukaTas();return}
   if(e.code==="KeyQ"){if(!e.repeat)bukaBuku();return}
   if(e.code==="KeyR"){if(!e.repeat)gantiKendaraan();return}
@@ -1592,6 +1664,7 @@ addEventListener("keydown",e=>{
 });
 // Layar sentuh: dikenali dari jenis perangkat, atau saat layar pertama kali disentuh jari (laptop layar sentuh)
 const alatSentuh=matchMedia("(pointer:coarse)");
+const hpKecil=()=>alatSentuh.matches&&Math.min(innerWidth,innerHeight)<=600;       // HP, bukan tablet
 const pakaiSentuh=ya=>document.body.classList.toggle("layarSentuh",ya);
 pakaiSentuh(alatSentuh.matches); alatSentuh.onchange=()=>pakaiSentuh(alatSentuh.matches);
 addEventListener("pointerdown",e=>{if(e.pointerType==="touch")pakaiSentuh(true)},true);
@@ -1605,10 +1678,46 @@ const lepasSemua=()=>{ditekan.clear();lepasPad()};
 addEventListener("blur",lepasSemua); addEventListener("contextmenu",()=>ditekan.clear());   // pad tidak ikut dilepas: tekan lama di HP juga memicu ini
 document.addEventListener("visibilitychange",()=>{if(document.hidden)lepasSemua()});
 aturBisu(bisu);
-$("suara").onclick=()=>{aturBisu(!bisu);$("suara").blur();bunyi.tombol()};
+$("suara").onclick=()=>{aturBisu(!bisu);bunyi.tombol()};
+// ---- Menu jeda & pengaturan. Selama terbuka, seluruh dunia berhenti (lihat putaran() di bagian paling bawah)
+let jedaGame=false, mainSebelumJeda=false;
+function gambarAtur(){
+  for(const [k,nama,id] of [["musik","Musik","Musik"],["efek","Efek suara","Efek"]]){
+    $("teks"+id).textContent=`${nama}: ${volume[k]?Math.round(volume[k]/LANGKAH_VOLUME*100)+"%":"mati"}`;
+    $("bar"+id).replaceChildren(...Array.from({length:LANGKAH_VOLUME},(_,i)=>{const e=document.createElement("i");e.className=i<volume[k]?"isi":"";return e}));
+  }
+  $("judulAtur").textContent=mainSebelumJeda?"Jeda":"Pengaturan"; $("tutupAtur").textContent=mainSebelumJeda?"Lanjut main":"Tutup";
+  $("infoAtur").textContent=mainSebelumJeda?`Level ${level}, ${level>=LEVEL_MAKS?"XP penuh":`XP ${xp}/${xpButuh()}`}. Serang ${serangan()}, tahan ${pertahanan()}. Game berhenti sampai kamu lanjut main.`:"";
+  $("aturReset").hidden=$("reset").hidden; $("layarPenuh").hidden=!document.fullscreenEnabled||!document.body.classList.contains("layarSentuh");
+  $("layarPenuh").textContent=document.fullscreenElement?"Keluar dari layar penuh":"Layar penuh";
+}
+function bukaAtur(){
+  if(jedaGame||!$("yakin").hidden||!$("menang").hidden) return;
+  simpan(); bunyi.tombol(); mainSebelumJeda=bermain; jedaGame=true; bermain=false; lepasSemua(); gambarAtur(); $("atur").hidden=false; $("isiAtur").scrollTop=0; $("tutupAtur").focus();
+}
+function tutupAtur(){
+  if(!jedaGame) return;
+  jedaGame=false; bermain=mainSebelumJeda; $("atur").hidden=true; bunyi.tombol(); if(bermain)document.activeElement?.blur(); else $("tombolMulai").focus();
+}
+$("tombolAtur").onclick=()=>{$("tombolAtur").blur();bukaAtur()};
+$("tutupAtur").onclick=tutupAtur;
+$("aturReset").onclick=()=>{tutupAtur();$("reset").onclick()};
+for(const b of document.querySelectorAll(".volume button")) b.onclick=()=>{
+  const k=b.dataset.jalur; volume[k]=Math.max(0,Math.min(LANGKAH_VOLUME,volume[k]+Number(b.dataset.geser)));
+  try{nyalakanSuara()}catch{audio=null}
+  if(bisu) aturBisu(false);
+  pasangVolume(); gambarAtur(); bunyi.tombol(); try{localStorage.setItem("desa-volume",JSON.stringify(volume))}catch{}
+};
+// ---- HP selalu mendatar. Android: layar penuh lalu dikunci mendatar. iPhone tidak mengizinkan itu, jadi gambarnya yang diputar (ukur())
+function layarPenuh(){
+  if(!document.fullscreenEnabled) return;
+  document.documentElement.requestFullscreen({navigationUI:"hide"}).then(()=>screen.orientation?.lock?.("landscape")).catch(()=>{});
+}
+$("layarPenuh").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else layarPenuh()};
+document.addEventListener("fullscreenchange",()=>{if(jedaGame)gambarAtur()});
 $("tombolMulai").onclick=()=>{
   try{nyalakanSuara()}catch{audio=null}                 // tanpa mesin suara, game tetap jalan
-  bunyi.tombol();
+  bunyi.tombol(); if(hpKecil()) layarPenuh();
   $("mulai").hidden=true; $("petunjuk").hidden=false; document.body.classList.remove("judul");
   bermain=true; tabLain=false; kebal=1.5; $("tombolMulai").blur(); window.focus(); sambutArea(); simpan(); $("reset").hidden=!bisaSimpan;
 };
@@ -1631,7 +1740,7 @@ function arahPad(a){
 }
 const lepasPad=()=>arahPad(null);
 function geserPad(e){
-  const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y);
+  const r=pad.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,[x,y]=putar?[b,-a]:[a,b],d=Math.hypot(x,y);
   arahPad(d<12?null:[Math.abs(x)>d*.38?Math.sign(x):0,Math.abs(y)>d*.38?Math.sign(y):0]);
 }
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);geserPad(e)};
@@ -1682,7 +1791,8 @@ function cekPintu(dy,mentok){
 function prosesPindah(dt){
   if(!obrolan){                                        // selama ngobrol, tulisan menunggu sampai dialog ditutup
   if(lamaArea>0&&(lamaArea-=dt)<=.5) $("masukArea").classList.remove("tampil"),lamaArea=0;   // setengah detik terakhir untuk memudar
-  if(lamaNama>0&&(lamaNama-=dt)<=0){const lanjut=antrePesan; $("namaMap").classList.remove("tampil"); if(lanjut.length){pengumuman(lanjut.shift());antrePesan=lanjut}}
+  if(lamaNama>0&&(lamaNama-=dt)<=.5) $("namaMap").classList.remove("tampil");      // memudar dulu, baru pesan berikutnya
+  if(lamaNama<0){const lanjut=antrePesan; lamaNama=0; if(lanjut.length){pengumuman(lanjut.shift());antrePesan=lanjut}}
   }
   if(!pindah) return;
   pindah.t+=dt;
@@ -1750,7 +1860,7 @@ function tambahXp(n){
 }
 let lamaArea=0;
 function sambutArea(){$("masukArea").textContent="Memasuki: "+DUNIA[mapAktif].nama.replace(/^Area /,"");$("masukArea").classList.add("tampil");lamaArea=LAMA_NAMA_AREA;antrePesan=[];lamaNama=0;$("namaMap").classList.remove("tampil")}
-const LAMA_PESAN=2.4; let antrePesan=[];
+const LAMA_PESAN=2.6; let antrePesan=[];
 // Dua pesan yang datang bersamaan (misalnya dapat barang lalu naik level) tampil bergantian
 function pengumuman(teks){
   if(lamaNama>LAMA_PESAN-.05){antrePesan.push(teks);return}
@@ -3015,8 +3125,8 @@ function kartuHarian(h){
 }
 let tabBuku="misi";
 function gambarBuku(){
-  $("judulBuku").textContent=bukaPapan?"Papan pengumuman":tabBuku==="profesi"?"Profesimu":tabBuku==="kalender"?"Kalender desa":"Buku misi"; $("tutupBuku").textContent=bukaPapan?"Tutup (E)":"Tutup buku";
-  $("tabBuku").hidden=bukaPapan; $("tabMisi").setAttribute("aria-pressed",tabBuku==="misi"); $("tabProfesi").setAttribute("aria-pressed",tabBuku==="profesi"); $("tabKalender").setAttribute("aria-pressed",tabBuku==="kalender");
+  $("judulBuku").textContent=bukaPapan?"Papan pengumuman":tabBuku==="profesi"?"Profesimu":tabBuku==="reputasi"?"Reputasi desa":tabBuku==="kalender"?"Kalender desa":"Buku misi"; $("tutupBuku").textContent=bukaPapan?"Tutup (E)":"Tutup buku";
+  $("tabBuku").hidden=bukaPapan; $("tabMisi").setAttribute("aria-pressed",tabBuku==="misi"); $("tabProfesi").setAttribute("aria-pressed",tabBuku==="profesi"); $("tabKalender").setAttribute("aria-pressed",tabBuku==="kalender"); $("tabReputasi").setAttribute("aria-pressed",tabBuku==="reputasi");
   if(bukaPapan){
     const p=document.createElement("p"); p.textContent=harian.every(h=>h.beres)?"Semua beres, hebat! Misi baru datang besok pagi.":`Hadiah langsung diterima begitu misi selesai. Misi berganti tiap jam ${String(JAM_MISI_BARU).padStart(2,"0")}:00 pagi.`;
     const q=document.createElement("p"); q.textContent=`${teksPasar()}. ${teksPesta()}.`;
@@ -3024,6 +3134,7 @@ function gambarBuku(){
   }
   const el=(jenis,teks,kelas)=>{const e=document.createElement(jenis);e.textContent=teks;if(kelas)e.className=kelas;return e};
   if(tabBuku==="kalender") return $("isiBuku").replaceChildren(...gambarKalender());
+  if(tabBuku==="reputasi") return $("isiBuku").replaceChildren(...gambarReputasi());
   if(tabBuku==="profesi") return $("isiBuku").replaceChildren(...Object.keys(PROFESI).map(kartuProfesi));
   const semua=daftarMisi(), isi=[];
   const kartu=m=>{
@@ -3042,13 +3153,34 @@ function gambarBuku(){
   isi.push(el("h3",`Sudah selesai (${beres.length})`),...(beres.length?beres.map(kartu):[el("p","Belum ada.")]));
   $("isiBuku").replaceChildren(...isi);
 }
-function bukaBuku(papan){
+function gambarReputasi(){
+  const kartu=(judul,kanan,baris,persen)=>{
+    const k=document.createElement("div"), b=document.createElement("b"), s=document.createElement("span"); k.className="misi"; b.textContent=judul; s.textContent=kanan; b.append(s); k.append(b);
+    if(persen!==undefined){const a=document.createElement("div"), i=document.createElement("i"); a.className="barKerja"; i.style.width=persen+"%"; a.append(i); k.append(a)}
+    for(const t of baris){const e=document.createElement("small"); e.textContent=t; k.append(e)} return k;
+  };
+  const n=tabib.percaya, kini=GELAR_REPUTASI.filter(g=>g[0]<=n).pop()[1], lanjut=GELAR_REPUTASI.find(g=>g[0]>n), m=daftarMisi();
+  return [
+    kartu(kini,`${n}%`,["Kepercayaan warga padamu.",lanjut?`Sebutan berikutnya: ${lanjut[1]} di ${lanjut[0]}%.`:"Ini sebutan tertinggi."],n),
+    kartu("Keuntunganmu",`+${n}%`,[`Upah mengobati warga naik ${n}%.`,`Upah pesanan warga naik ${Math.round(n/2)}%.`]),
+    kartu("Cara menaikkannya","",[`Sembuhkan pasien di Klinik: +${TEPAT.percaya}% kalau obatnya langsung tepat.`,`Sembuhkan warga yang sakit di Pasar: +${TAMBAH_PERCAYA}%.`,`Antar pesanan warga: +${PERCAYA_PESANAN}%.`]),
+    kartu("Jasamu untuk desa","",[`Warga disembuhkan: ${tabib.sembuh}`,`Misi selesai: ${m.filter(a=>a.tahap==="selesai").length} dari ${m.length}`,`${PROYEK.nama}: ${proyekJadi()?"sudah berdiri":`${Math.round(kemajuan()*100)}% terkumpul`}`])
+  ];
+}
+function bukaBuku(papan,tab="misi"){
   if(!bermain||obrolan||tokoBuka||tasBuka||bukuBuka||bengkelBuka||pindah) return;
-  mancing=null; bunyi.tombol(); bukuBuka=true; tabBuku="misi"; bukaPapan=papan===true; if(bukaPapan)harianDilihat=true; ditekan.clear(); lepasPad(); gambarBuku(); $("buku").hidden=false; $("isiBuku").scrollTop=0; $("tutupBuku").focus();
+  mancing=null; bunyi.tombol(); bukuBuka=true; tabBuku=tab; bukaPapan=papan===true; if(bukaPapan)harianDilihat=true; ditekan.clear(); lepasPad(); gambarBuku(); $("buku").hidden=false; $("isiBuku").scrollTop=0; $("tutupBuku").focus();
 }
 function tutupBuku(){bunyi.tombol();bukuBuka=false;$("buku").hidden=true;document.activeElement?.blur();simpan()}
 $("tombolBuku").onclick=()=>{$("tombolBuku").blur();bukaBuku()};
-for(const [id,t] of [["tabMisi","misi"],["tabProfesi","profesi"],["tabKalender","kalender"]]) $(id).onclick=()=>{tabBuku=t;bunyi.tombol();gambarBuku();$("isiBuku").scrollTop=0};
+$("tombolProfesi").onclick=()=>{$("tombolProfesi").blur();bukaBuku(false,"profesi")};
+$("tombolReputasi").onclick=()=>{$("tombolReputasi").blur();bukaBuku(false,"reputasi")};
+const gambarIkon=(id,lukis)=>$(id).getContext("2d").drawImage(buat(16,16,lukis),0,0);
+gambarIkon("ikonProfesi",g=>{g("#b8c4cc",3,2,9,4);g("#e6eef2",3,2,9,1);g("#8795a0",11,3,2,3);g("#a8683a",6,6,3,8);g("#7a4826",8,6,1,8)});                                        // palu
+gambarIkon("ikonReputasi",g=>{g("#d8402f",2,3,5,5);g("#d8402f",9,3,5,5);g("#d8402f",3,5,10,5);g("#d8402f",5,10,6,2);g("#d8402f",7,12,2,1);g("#ff9a8c",3,4,2,2)});       // hati
+gambarIkon("ikonAtur",g=>{g("#6b7a86",7,1,2,14);g("#6b7a86",1,7,14,2);g("#6b7a86",3,3,2,2);g("#6b7a86",11,3,2,2);g("#6b7a86",3,11,2,2);g("#6b7a86",11,11,2,2);g("#8b9aa6",4,4,8,8);g("#f6e3b4",6,6,4,4)});   // roda gigi
+$("ikonKoin").getContext("2d").drawImage(GAMBAR.koin.img,0,0);
+for(const [id,t] of [["tabMisi","misi"],["tabProfesi","profesi"],["tabReputasi","reputasi"],["tabKalender","kalender"]]) $(id).onclick=()=>{tabBuku=t;bunyi.tombol();gambarBuku();$("isiBuku").scrollTop=0};
 $("tutupBuku").onclick=tutupBuku;
 $("buku").onclick=e=>{if(e.target===$("buku"))tutupBuku()};
 $("ikonBuku").getContext("2d").drawImage(buat(16,16,g=>{g("#a3301f",2,1,12,14);g("#d8402f",3,1,10,12);g("#fff6dc",4,12,10,2);g("#7a2015",2,1,2,14);g("#f7c52d",8,3,2,5);g("#f7c52d",8,9,2,2)}),0,0);
@@ -3094,9 +3226,8 @@ function tampilStatus(){
   $("isiHp").style.width=nyawa/nyawaMaks()*100+"%"; $("isiHp").style.background=nyawa>nyawaMaks()*.5?"#4f9346":nyawa>nyawaMaks()*.25?"#e0862a":"#c9302a";
   $("angkaHp").textContent=`${nyawa}/${nyawaMaks()}`;
   $("teksLevel").textContent=`Lv ${level}`; $("isiXp").style.width=(level>=LEVEL_MAKS?100:xp/xpButuh()*100)+"%";
-  $("angkaXp").textContent=level>=LEVEL_MAKS?"Maks":`${xp}/${xpButuh()} XP`;
   $("tugas").textContent=tujuan();
-  $("status").textContent=(misi.tahap==="selesai"?"":`Kayu: ${misi.kayu}/${JUMLAH_KAYU} | `)+`Koin: ${koin} | Serang ${serangan()} | Tahan ${pertahanan()}`;
+  $("status").textContent=koin;
   $("tombolTas").classList.toggle("perlu",nyawa<=nyawaMaks()*.3&&Object.keys(tas).some(n=>BARANG[n].sembuh));
   $("tombolBuku").classList.toggle("perlu",daftarMisi().some(m=>m.tahap==="cari"&&m.siap));
   if(bermain) simpan();                                 // koin, tas, atau misi berubah: langsung simpan
@@ -3400,13 +3531,16 @@ function urutkanHewan(urut){
    7. MENGGAMBAR LAYAR
    ===================================================================== */
 const layar=$("layar"), c=layar.getContext("2d");
+let putar=false, lebarLayar=0, tinggiLayar=0;           // putar = HP dipegang tegak, jadi seluruh game diputar 90 derajat
 function ukur(){
-  const w=innerWidth,h=innerHeight;
+  putar=hpKecil()&&innerHeight>innerWidth;
+  const w=lebarLayar=putar?innerHeight:innerWidth, h=tinggiLayar=putar?innerWidth:innerHeight, b=document.body;
+  b.classList.toggle("putar",putar); b.style.width=w+"px"; b.style.height=h+"px"; b.style.setProperty("--lebar",innerWidth+"px");
   const skala=Math.max(1,Math.ceil(w/(LEBAR*K)),Math.ceil(h/(TINGGI*K)),Math.round(Math.sqrt(w*h/68000)));
   layar.width=Math.ceil(w/skala); layar.height=Math.ceil(h/skala);
   layar.style.width=layar.width*skala+"px"; layar.style.height=layar.height*skala+"px";
 }
-addEventListener("resize",ukur); ukur();
+addEventListener("resize",ukur); alatSentuh.addEventListener("change",ukur); ukur();
 const diam=matchMedia("(prefers-reduced-motion:reduce)");
 const gerombol=pusat=>{c.fillStyle="#1d3b2a55";c.fillRect(pusat.x-6|0,(pusat.y|0)-2,12,3);c.fillRect(pusat.x-4|0,(pusat.y|0)-3,8,5)};
 function balon(tengah,y,isi){
@@ -3453,7 +3587,7 @@ const BENTUK={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111
 function gambarAngka(a){
   const u=2, l=a.teks.length*4*u-u, naik=diam.matches?0:Math.round(16*(1-(1-Math.min(1,a.t/.5))**2));   // melesat lalu melambat
   const x0=Math.round(a.x-l/2), y0=Math.round(a.y-10-naik);
-  c.globalAlpha=jepit(((a.lama||.8)-a.t)*4,0,1);
+  c.globalAlpha=jepit((1-a.t/(a.lama||.8))*2.2,0,1);   // separuh terakhir untuk memudar
   for(const garis of [true,false]) [...a.teks].forEach((h,i)=>[...(BENTUK[h]||HURUF[h]||"")].forEach((isi,j)=>{
     if(isi!=="1") return;
     const x=x0+(i*4+j%3)*u, y=y0+(j/3|0)*u;
@@ -3465,7 +3599,7 @@ function gambar(waktu){
   const t=diam.matches?0:waktu; let kx=Math.round(jepit(pemain.x-layar.width/2,0,LEBAR*K-layar.width)), ky=Math.round(jepit(pemain.y-12-layar.height/2,layar.width<260?-90:0,TINGGI*K-layar.height));
   if(DUNIA[mapAktif].dalam){                            // di dalam rumah: ruangan di tengah layar, baru bergeser kalau layarnya sempit
     const kamera=(pos,awal,uk,l)=>Math.round(uk<=l?awal+(uk-l)/2:jepit(pos-l/2,awal,awal+uk-l));
-    const atas=innerWidth<=600||innerHeight<=450?50:0;       // di HP: sisakan tempat untuk papan HP di atas
+    const atas=tinggiLayar<=450?34:0;       // di HP: sisakan tempat untuk papan HP di atas
     kx=kamera(pemain.x,RUANG.x-8,RUANG.w+16,layar.width); ky=kamera(pemain.y-12-atas/2,RUANG.y-8-atas,RUANG.h+24+atas,layar.height);
   }
   c.setTransform(1,0,0,1,-kx,-ky);                     // kamera mengikuti pemain
@@ -3540,7 +3674,7 @@ function gambar(waktu){
   }
   if(melayang){                                         // barang yang baru didapat melayang naik
     const m=melayang.img;
-    c.drawImage(m,Math.round(pemain.x-m.width/2),Math.round(pemain.y-34-melayang.t*14));
+    c.globalAlpha=jepit((1-melayang.t)*2.5,0,1); c.drawImage(m,Math.round(pemain.x-m.width/2),Math.round(pemain.y-34-melayang.t*14)); c.globalAlpha=1;
   }
   if(gelap()>0){                                        // tirai hitam saat pindah map
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=gelap(); c.fillStyle="#0d1a14";
@@ -3683,7 +3817,8 @@ function layarJudul(){
 // Tutup semua dialog dan panel, dipakai sebelum kembali ke layar judul
 function tutupSemua(){
   obrolan=null; pindah=null; melayang=null; dorong=null; tokoBuka=tasBuka=bukuBuka=bengkelBuka=false; modePeti=null; siapTidur=0; for(const w of WARGA) w.npc.arah="bawah";
-  for(const id of ["dialog","toko","yakin","menang","tas","buku","bengkel"]) $(id).hidden=true;
+  for(const id of ["dialog","toko","yakin","menang","tas","buku","bengkel","atur"]) $(id).hidden=true;
+  jedaGame=false;
   document.body.classList.remove("ngobrol"); antrePesan=[]; lamaNama=lamaArea=0; lepasSemua();
   for(const id of ["namaMap","masukArea"]) $(id).classList.remove("tampil");
   for(const m of monster) Object.assign(m,monsterBaru(m));
@@ -3692,7 +3827,7 @@ function tutupSemua(){
 let tabLain=false;
 addEventListener("storage",e=>{
   if(e.key!==KUNCI_SIMPAN&&e.key!==null) return;
-  tabLain||=bermain||!$("yakin").hidden; tutupSemua(); pasangData(bacaSimpanan()||DATA_AWAL); layarJudul();
+  tabLain||=bermain||!$("yakin").hidden||(jedaGame&&mainSebelumJeda); tutupSemua(); pasangData(bacaSimpanan()||DATA_AWAL); layarJudul();
   if(tabLain) $("infoSimpan").textContent="Game sedang dimainkan di tab lain. Tekan tombol di atas untuk main di sini.";
 });
 // Tombol Reset Save, selalu bertanya dulu
@@ -3713,9 +3848,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
    8. PUTARAN GAME  (diulang terus sekitar 60x per detik)
    ===================================================================== */
 let lalu=0;
+let waktuGambar=0;
 function putaran(ms){
-  const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanLadang(dt); majukanPasien(dt); majukanKlinik(); majukanPesanan(dt); majukanKendaraan(); majukanLapak(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
+  const dt=jedaGame?0:Math.min((ms-lalu)/1000,.05); lalu=ms;       // 0 = waktu berhenti selama menu jeda terbuka
+  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanLadang(dt); majukanPasien(dt); majukanKlinik(); majukanPesanan(dt); majukanKendaraan(); majukanLapak(dt); majukanEfek(dt); tulisDialog(dt); if(!jedaGame)waktuGambar+=dt; gambar(waktuGambar); gambarMini();
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
