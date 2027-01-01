@@ -88,7 +88,7 @@ h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:#a3301f}
 #reset{position:fixed;right:16px;top:214px;z-index:5;min-height:36px;padding:2px 12px;font-size:19px;background:#f6e3b4;color:#3a2115;box-shadow:inset 0 -4px 0 #c98a45}
 @media(max-width:600px){#reset{width:52px;padding:2px 0;min-height:44px}#reset span{display:none}}
 @media(max-height:450px){#tombolBuku{top:82px;right:84px}#reset{right:152px;top:82px;width:52px;min-height:52px;padding:2px 0}#reset span{display:none}}
-.judul #reset{top:82px;right:16px}
+.judul #reset{top:16px;right:84px;min-height:52px}
 #menang{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#12301f99}
 #menang .papan{max-width:460px;padding:24px;text-align:center}
 #menang h2{font-size:56px;color:#a3301f}
@@ -121,6 +121,9 @@ button:focus-visible{outline:4px solid #ffd34d}
 @media(max-width:1000px){#masukArea{top:216px;font-size:32px}}
 @media(max-width:600px){#minimap{right:16px;top:274px;width:110px;height:70px}#masukArea{top:360px;font-size:30px}}
 @media(max-height:450px){#minimap{right:116px;top:146px;width:110px;height:70px}#masukArea{top:172px;right:auto;font-size:28px}}
+/* Saat ngobrol: tombol yang tidak dipakai disembunyikan supaya tidak menumpuk dengan kotak dialog */
+.ngobrol #pad,.ngobrol #tombolSerang,.ngobrol #namaMap,.ngobrol #masukArea{visibility:hidden}
+@media(max-width:940px),(max-height:600px){.ngobrol #tombolE,.ngobrol #minimap,.ngobrol #tombolTas,.ngobrol #tombolBuku,.ngobrol #reset{visibility:hidden}}
 /* Tombol sentuh, muncul otomatis di HP/tablet (kelas layarSentuh dipasang di bagian 5) */
 .sentuh{display:none;position:fixed;opacity:.88;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .layarSentuh:not(.judul) .sentuh{display:block}
@@ -131,6 +134,29 @@ button:focus-visible{outline:4px solid #ffd34d}
 #tombolSerang{right:20px;bottom:24px;width:96px;height:96px;padding:0;font-size:28px}
 #tombolE{right:32px;bottom:134px;width:72px;height:72px;padding:0;font-size:40px;background:#2f6b3a;box-shadow:inset 0 -5px 0 #1f4a28}
 #tombolSerang.tekan,#tombolE.tekan{opacity:1;transform:translateY(4px);box-shadow:none}
+/* ---- Layar kecil: HP tegak, HP mendatar, dan tablet ---- */
+@media(max-width:1100px){#masukArea,#namaMap{top:calc(50% + 56px);transform:translateX(-50%)}#namaMap{font-size:26px;padding:6px 18px}}   /* di bawah pemain, jauh dari papan info */
+#menang,#yakin,#toko,#tas,#buku,#bengkel{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#menang .papan,#yakin .papan,#dialog{max-height:100%;overflow:auto;touch-action:pan-y}
+#dialog{max-height:calc(100% - 32px)}
+#mulai{align-content:safe center;overflow:auto;touch-action:pan-y}
+@media(max-width:600px){
+  #kiri{gap:8px}#petunjuk{font-size:19px;padding:8px 12px}
+  #minimap{position:static}#masukArea{font-size:28px;top:calc(50% + 44px)}#namaMap{font-size:22px;top:calc(50% + 44px)}
+  #dialog{display:block;padding:14px 16px;font-size:22px}#dialog canvas{float:left;width:56px;height:56px;margin:0 12px 4px 0}#teks{min-height:4.8em}
+  #mulai{padding-top:80px}
+}
+@media(max-height:600px){#mulai h1{font-size:clamp(44px,min(13vw,17vh),120px)}#mulai{padding-top:76px}}
+@media(max-height:450px){
+  #mulai{gap:10px;padding:12px 16px}.judul #reset{right:auto;left:16px}#menang h2{font-size:34px}#menang .papan,#yakin .papan{padding:12px 20px}#menang p{margin:0 0 6px}#menang button{min-height:44px}
+  #jam{position:fixed;right:84px;top:16px;height:52px}#petunjuk{font-size:19px;padding:6px 12px;max-width:calc(100vw - 270px)}
+  #minimap{position:fixed}#masukArea,#namaMap{top:calc(50% + 48px);font-size:24px}#namaMap{max-width:max(240px,calc(100% - 400px));padding:4px 14px}
+  #dialog{bottom:12px;padding:12px 16px;font-size:22px}#dialog canvas{width:56px;height:56px}#teks{min-height:2.4em}
+  #toko,#tas,#buku,#bengkel{padding:8px 16px;font-size:21px}
+}
+@media(max-height:520px){#menang .papan{font-size:20px;padding:12px 18px 16px}#menang p{margin:0 0 8px}#menang h2{font-size:34px}#pad{width:150px;height:150px}#tombolSerang{width:84px;height:84px}#tombolE{bottom:120px;width:64px;height:64px}}
+@media(max-height:350px){#tombolE{right:116px;bottom:24px}#mulai ul{font-size:19px;padding:6px 16px}#petunjuk{font-size:18px}}
+@media(max-width:360px){#toko,#tas,#buku,#bengkel{padding:8px;font-size:21px}#toko .papan,#tas .papan,#buku .papan,#bengkel .papan{padding:14px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -139,13 +165,13 @@ button:focus-visible{outline:4px solid #ffd34d}
 <div id="kiri">
   <div id="petunjuk" class="papan" hidden><div id="hp"><span>HP</span><div id="barHp"><div id="isiHp"></div></div><span id="angkaHp"></span></div><div id="xp"><span id="teksLevel"></span><div id="barXp"><div id="isiXp"></div></div><span id="angkaXp"></span></div><div id="tugas" aria-live="polite"></div><div id="status"></div></div>
   <div id="jam" class="papan"><svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path class="matahari" fill="#e0862a" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><g class="awan"><path fill="#6f7f92" d="M3 1h4v1h2v1h1v3H1V3h1V2h1z"/><path fill="#3f8fc4" d="M2 7h1v2H2zM5 8h1v2H5zM8 7h1v2H8z"/></g><path class="bulan" fill="#39508f" d="M4 1h3v1H6v1H5v4h1v1h1v1h3v1H8v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg><span id="teksJam"></span></div>
+  <canvas id="minimap" width="176" height="112" role="img" aria-label="Peta kecil"></canvas>
 </div>
 
 <button id="suara" aria-label="Matikan suara (M)" title="Suara (M)"><svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" fill="#3a2115"><path d="M2 6h3V5h1V4h1V3h2v10H7v-1H6v-1H5v-1H2z"/><path class="nyala" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="mati" fill="#a3301f" d="M10 6h1v1h1v1h1V7h1V6h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V8h-1V7h-1z"/></svg></button>
 <button id="tombolTas" aria-label="Buka tas (I)" title="Tas (I)"><canvas id="ikonTas" width="16" height="16"></canvas></button>
 <button id="tombolBuku" aria-label="Buka buku misi (Q)" title="Buku misi (Q)"><canvas id="ikonBuku" width="16" height="16"></canvas></button>
 
-<canvas id="minimap" width="176" height="112" role="img" aria-label="Peta kecil"></canvas>
 <div id="masukArea" role="status"></div>
 <div id="namaMap" class="papan" role="status"></div>
 
@@ -1010,7 +1036,7 @@ const TOMBOL={KeyW:"atas",ArrowUp:"atas",KeyS:"bawah",ArrowDown:"bawah",KeyA:"ki
 const ditekan=new Set(); let sentuh=null, bermain=false;
 addEventListener("keydown",e=>{
   if(!$("yakin").hidden){if(e.code==="Escape")tutupYakin();return}
-  if(!$("menang").hidden){if(["KeyE","Escape"].includes(e.code)&&!e.repeat)tutupMenang();return}
+  if(!$("menang").hidden){if(e.code==="Escape")bolehTutup=0;if(["KeyE","Escape"].includes(e.code)&&!e.repeat)tutupMenang();return}
   if(!bermain||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.code==="KeyM"){if(!e.repeat)aturBisu(!bisu);return}
   if(tokoBuka){
@@ -1042,14 +1068,17 @@ addEventListener("keydown",e=>{if(TOMBOL[e.code]&&!alatSentuh.matches)pakaiSentu
 let awalTekan=null;
 addEventListener("pointerdown",e=>awalTekan=e.target,true);
 addEventListener("click",e=>{if(e.detail&&awalTekan?.closest?.(".sentuh")&&!e.target.closest(".sentuh")){e.stopImmediatePropagation();e.preventDefault()}},true);
-addEventListener("keyup",e=>ditekan.delete(e.code));
-addEventListener("blur",()=>{ditekan.clear();lepasPad()});
+addEventListener("keyup",e=>{if(e.key==="Meta")ditekan.clear();else ditekan.delete(e.code)});   // Mac: tombol lain tidak melapor "dilepas" selama Cmd ditahan
+const lepasSemua=()=>{ditekan.clear();lepasPad()};
+addEventListener("blur",lepasSemua); addEventListener("contextmenu",()=>ditekan.clear());   // pad tidak ikut dilepas: tekan lama di HP juga memicu ini
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lepasSemua()});
 aturBisu(bisu);
 $("suara").onclick=()=>{aturBisu(!bisu);$("suara").blur();bunyi.tombol()};
 $("tombolMulai").onclick=()=>{
-  nyalakanSuara(); bunyi.tombol();
+  try{nyalakanSuara()}catch{audio=null}                 // tanpa mesin suara, game tetap jalan
+  bunyi.tombol();
   $("mulai").hidden=true; $("petunjuk").hidden=false; document.body.classList.remove("judul");
-  bermain=true; kebal=1.5; $("tombolMulai").blur(); window.focus(); sambutArea(); simpan(); $("reset").hidden=!bisaSimpan;
+  bermain=true; tabLain=false; kebal=1.5; $("tombolMulai").blur(); window.focus(); sambutArea(); simpan(); $("reset").hidden=!bisaSimpan;
 };
 // Bereaksi begitu jari menempel, jadi bisa jalan dan menyerang bersamaan dengan dua jempol
 function tombolSentuh(id,jalankan){
@@ -1074,7 +1103,7 @@ function geserPad(e){
 }
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);geserPad(e)};
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))geserPad(e)};
-pad.onpointerup=pad.onpointercancel=lepasPad; pad.oncontextmenu=e=>e.preventDefault();
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=lepasPad; pad.oncontextmenu=e=>e.preventDefault();
 
 function gerak(dt){
   let dx=0,dy=0;
@@ -1109,8 +1138,10 @@ function cekKeluar(dx){
   pindah={ke:k.ke,sisi,t:0,sudah:false}; bunyi.pindah();
 }
 function prosesPindah(dt){
+  if(!obrolan){                                        // selama ngobrol, tulisan menunggu sampai dialog ditutup
   if(lamaArea>0&&(lamaArea-=dt)<=.5) $("masukArea").classList.remove("tampil"),lamaArea=0;   // setengah detik terakhir untuk memudar
-  if(lamaNama>0&&(lamaNama-=dt)<=0) $("namaMap").classList.remove("tampil");
+  if(lamaNama>0&&(lamaNama-=dt)<=0){const lanjut=antrePesan; $("namaMap").classList.remove("tampil"); if(lanjut.length){pengumuman(lanjut.shift());antrePesan=lanjut}}
+  }
   if(!pindah) return;
   pindah.t+=dt;
   if(!pindah.sudah&&pindah.t>=LAMA_FADE){              // layar sudah gelap: tukar map
@@ -1126,7 +1157,7 @@ function prosesPindah(dt){
     tampilStatus();
   }
   if(pindah.t>=LAMA_FADE*2){
-    const p=pindah.pingsan; pindah=null;
+    const p=pindah.pingsan; pindah=null; simpan();      // langsung disimpan, jadi refresh tidak mengembalikanmu ke map lama
     if(p) ngobrol("Kamu terbangun di desa",[`Kamu pingsan di ${p}, lalu warga menggotongmu pulang. Nyawamu sudah penuh lagi.`,"Koin, kayu, dan isi tasmu masih aman."]);
   }
 }
@@ -1153,8 +1184,13 @@ function tambahXp(n){
   }
 }
 let lamaArea=0;
-function sambutArea(){$("masukArea").textContent="Memasuki: "+DUNIA[mapAktif].nama.replace(/^Area /,"");$("masukArea").classList.add("tampil");lamaArea=LAMA_NAMA_AREA}
-function pengumuman(teks){$("namaMap").textContent=teks;$("namaMap").classList.add("tampil");lamaNama=2.4}
+function sambutArea(){$("masukArea").textContent="Memasuki: "+DUNIA[mapAktif].nama.replace(/^Area /,"");$("masukArea").classList.add("tampil");lamaArea=LAMA_NAMA_AREA;antrePesan=[];lamaNama=0;$("namaMap").classList.remove("tampil")}
+const LAMA_PESAN=2.4; let antrePesan=[];
+// Dua pesan yang datang bersamaan (misalnya dapat barang lalu naik level) tampil bergantian
+function pengumuman(teks){
+  if(lamaNama>LAMA_PESAN-.05){antrePesan.push(teks);return}
+  antrePesan=[]; lamaArea=0; $("masukArea").classList.remove("tampil"); $("namaMap").textContent=teks;$("namaMap").classList.add("tampil"); lamaNama=LAMA_PESAN;
+}
 let nyawa=NYAWA_AWAL, kebal=0;          // kebal = sisa detik tidak bisa terluka
 let ayunan=0, jeda=0, dorong=null;      // ayunan & jeda pentungan, dorong = terpental saat diseruduk
 const LAMA_AYUN=.22;
@@ -1215,9 +1251,10 @@ function pesanMenang(m){
   simpan(); bermain=false; ditekan.clear(); lepasPad(); bunyi.menang();
   $("isiMenang").textContent=`${m.nama} ${m.menang}, dan ${m.bonus} koin berjatuhan. Ayo ambil! ${JATUHAN[m.jenis].map(j=>j[0]).join(" dan ")} sudah masuk tasmu.${m===buto&&misiKades==="cari"?" Jangan lupa lapor ke Kepala Desa.":""}`;
   $("xpMenang").textContent=`+${m.xp} XP. Kamu sekarang level ${level}.`;
-  $("menang").hidden=false; $("tutupMenang").focus();
+  $("menang").hidden=false; $("tutupMenang").focus(); bolehTutup=performance.now()+700;
 }
-function tutupMenang(){$("menang").hidden=true;bermain=true;document.activeElement?.blur()}
+let bolehTutup=0;                       // jeda singkat, supaya pesan tidak hilang karena tombol serang masih ditekan
+function tutupMenang(){if(performance.now()<bolehTutup)return; $("menang").hidden=true;bermain=true;document.activeElement?.blur()}
 $("tutupMenang").onclick=tutupMenang;
 // Boss: mondar-mandir, lalu kalau pemain masuk arena: ancang-ancang, seruduk, istirahat
 function gerakBoss(m,dt){
@@ -1424,7 +1461,7 @@ function ngobrol(nama,baris,nanti,wajah){
   baris=baris.map(t=>t.replace("{butuh}",JUMLAH_KAYU).replace("{punya}",misi.kayu).replace("{koin}",UPAH_KOIN));
   obrolan={baris,ke:0,huruf:0,nanti,bersuara:wajah};
   $("nama").textContent=nama; $("wajah").hidden=!wajah;
-  if(wajah){const t=$("wajah").getContext("2d");t.clearRect(0,0,16,16);t.drawImage(wajah.bawah[0],-1,0)} $("dialog").hidden=false; $("petunjuk").hidden=true;
+  if(wajah){const t=$("wajah").getContext("2d");t.clearRect(0,0,16,16);t.drawImage(wajah.bawah[0],-1,0)} $("dialog").hidden=false; $("petunjuk").hidden=true; document.body.classList.add("ngobrol");
   bunyi.tombol();
 }
 // Benda/orang terdekat yang bisa diajak berinteraksi dengan E
@@ -1464,7 +1501,7 @@ function aksi(){
   else if(++obrolan.ke<obrolan.baris.length) obrolan.huruf=0;
   else{
     const nanti=obrolan.nanti; obrolan=null; for(const w of WARGA) w.npc.arah="bawah";
-    $("dialog").hidden=true; $("petunjuk").hidden=false; nanti?.(); tampilStatus();
+    $("dialog").hidden=true; $("petunjuk").hidden=false; document.body.classList.remove("ngobrol"); nanti?.(); tampilStatus();
   }
 }
 
@@ -1741,7 +1778,7 @@ function tampilStatus(){
   $("tombolBuku").classList.toggle("perlu",daftarMisi().some(m=>m.tahap==="cari"&&m.siap));
   if(bermain) simpan();                                 // koin, tas, atau misi berubah: langsung simpan
 }
-function bukaToko(){bunyi.tombol();tokoBuka=true;ditekan.clear();$("toko").hidden=false;$("petunjuk").hidden=true;gambarToko("Mau beli apa, Nak?");$("tutupToko").focus()}
+function bukaToko(){bunyi.tombol();tokoBuka=true;ditekan.clear();lepasPad();$("toko").hidden=false;$("petunjuk").hidden=true;gambarToko("Mau beli apa, Nak?");$("tutupToko").focus()}
 function tutupToko(){bunyi.tombol();tokoBuka=false;$("toko").hidden=true;$("petunjuk").hidden=false;document.activeElement?.blur();tampilStatus()}
 const efekBarang=n=>{const b=BARANG[n];return !b?"Untuk upah tukang":b.asal?b.asal:b.jual?`Laku ${b.jual} koin di warung`:b.sembuh?(b.sembuh>=999?"Memulihkan semua HP":`Memulihkan ${b.sembuh} HP`):b.serangan?`Serangan +${b.serangan}`:`Pertahanan +${b.tahan}`};
 const masukTas=n=>{tas[n]=(tas[n]||0)+1};
@@ -2018,6 +2055,7 @@ function percikan(x,y,arah,warna){
 }
 function angkaLuka(x,y,teks,warna){angkaTerbang.push({x:x+(diam.matches?0:rentang(-4,4)),y,teks:String(teks),warna,t:0})}
 function majukanEfek(dt){
+  if(melayang&&(melayang.t+=dt)>1) melayang=null;
   for(const p of partikel){p.umur+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
   partikel=partikel.filter(p=>p.umur<p.maks);
   for(const a of angkaTerbang) a.t+=dt;
@@ -2103,9 +2141,8 @@ function gambar(waktu){
     if(s) balon(s.x,s.atas+naik,"E");
   }
   if(melayang){                                         // barang yang baru didapat melayang naik
-    melayang.t+=1/60; const m=melayang.img;
+    const m=melayang.img;
     c.drawImage(m,Math.round(pemain.x-m.width/2),Math.round(pemain.y-34-melayang.t*14));
-    if(melayang.t>1) melayang=null;
   }
   if(gelap()>0){                                        // tirai hitam saat pindah map
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=gelap(); c.fillStyle="#0d1a14";
@@ -2209,18 +2246,29 @@ function layarJudul(){
     d?`Tersimpan: level ${level}, ${DUNIA[mapAktif].nama}, ${koin} koin${misi.tahap==="cari"?`, kayu ${misi.kayu}/${JUMLAH_KAYU}`:misi.tahap==="selesai"?", misi kayu selesai":""}`:"";
   $("tombolMulai").focus();
 }
+// Tutup semua dialog dan panel, dipakai sebelum kembali ke layar judul
+function tutupSemua(){
+  obrolan=null; pindah=null; melayang=null; dorong=null; tokoBuka=tasBuka=bukuBuka=bengkelBuka=false; for(const w of WARGA) w.npc.arah="bawah";
+  for(const id of ["dialog","toko","yakin","menang","tas","buku","bengkel"]) $(id).hidden=true;
+  document.body.classList.remove("ngobrol"); antrePesan=[]; lamaNama=lamaArea=0; lepasSemua();
+  for(const id of ["namaMap","masukArea"]) $(id).classList.remove("tampil");
+  for(const m of monster) Object.assign(m,monsterBaru(m));
+}
+// Game dibuka di dua tab: tab yang terakhir dimainkan yang dipakai. Tab ini kembali ke judul supaya tidak menimpa simpanannya
+let tabLain=false;
+addEventListener("storage",e=>{
+  if(e.key!==KUNCI_SIMPAN&&e.key!==null) return;
+  tabLain||=bermain||!$("yakin").hidden; tutupSemua(); pasangData(bacaSimpanan()||DATA_AWAL); layarJudul();
+  if(tabLain) $("infoSimpan").textContent="Game sedang dimainkan di tab lain. Tekan tombol di atas untuk main di sini.";
+});
 // Tombol Reset Save, selalu bertanya dulu
 let tadiBermain=false;
-$("reset").onclick=()=>{tadiBermain=bermain;simpan();bermain=false;ditekan.clear();$("yakin").hidden=false;$("batalReset").focus()};
+$("reset").onclick=()=>{tadiBermain=bermain;simpan();bermain=false;ditekan.clear();lepasPad();$("yakin").hidden=false;$("batalReset").focus()};
 function tutupYakin(){$("yakin").hidden=true;bermain=tadiBermain;$("reset").blur();if(!bermain)$("tombolMulai").focus();else document.activeElement?.blur()}
 $("batalReset").onclick=tutupYakin;
 $("yaReset").onclick=()=>{
   try{localStorage.removeItem(KUNCI_SIMPAN)}catch{}
-  obrolan=null; pindah=null; melayang=null; dorong=null; tokoBuka=tasBuka=bukuBuka=bengkelBuka=false; for(const w of WARGA) w.npc.arah="bawah";
-  for(const id of ["dialog","toko","yakin","menang","tas","buku","bengkel"]) $(id).hidden=true;
-  for(const id of ["namaMap","masukArea"]) $(id).classList.remove("tampil");
-  for(const m of monster) Object.assign(m,monsterBaru(m));
-  pasangData(DATA_AWAL); layarJudul();
+  tutupSemua(); pasangData(DATA_AWAL); layarJudul();
 };
 pasangData(bacaSimpanan()||DATA_AWAL); layarJudul();
 setInterval(simpan,2000);                              // simpan tiap 2 detik,
