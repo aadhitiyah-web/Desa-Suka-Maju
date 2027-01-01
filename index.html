@@ -18,7 +18,7 @@ canvas{image-rendering:pixelated}
 #kiri{position:fixed;left:16px;top:16px;max-width:min(460px,calc(100% - 96px));display:flex;flex-direction:column;align-items:flex-start;gap:14px;pointer-events:none}
 #jam{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:21px;white-space:nowrap}
 #jam svg{flex:none}
-#jam:not(.malam) .bulan,#jam.malam .matahari{display:none}
+#jam:not(.malam) .bulan,#jam.malam .matahari,#jam:not(.hujan) .awan,#jam.hujan .bulan,#jam.hujan .matahari{display:none}
 @media(min-width:601px){#jam{position:fixed;right:84px;top:16px;height:52px}}
 #petunjuk{padding:8px 16px;font-size:21px}
 #status{color:#a3301f}
@@ -138,7 +138,7 @@ button:focus-visible{outline:4px solid #ffd34d}
 <canvas id="layar"></canvas>
 <div id="kiri">
   <div id="petunjuk" class="papan" hidden><div id="hp"><span>HP</span><div id="barHp"><div id="isiHp"></div></div><span id="angkaHp"></span></div><div id="xp"><span id="teksLevel"></span><div id="barXp"><div id="isiXp"></div></div><span id="angkaXp"></span></div><div id="tugas" aria-live="polite"></div><div id="status"></div></div>
-  <div id="jam" class="papan"><svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path class="matahari" fill="#e0862a" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><path class="bulan" fill="#39508f" d="M4 1h3v1H6v1H5v4h1v1h1v1h3v1H8v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg><span id="teksJam"></span></div>
+  <div id="jam" class="papan"><svg viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path class="matahari" fill="#e0862a" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><g class="awan"><path fill="#6f7f92" d="M3 1h4v1h2v1h1v3H1V3h1V2h1z"/><path fill="#3f8fc4" d="M2 7h1v2H2zM5 8h1v2H5zM8 7h1v2H8z"/></g><path class="bulan" fill="#39508f" d="M4 1h3v1H6v1H5v4h1v1h1v1h3v1H8v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg><span id="teksJam"></span></div>
 </div>
 
 <button id="suara" aria-label="Matikan suara (M)" title="Suara (M)"><svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges" fill="#3a2115"><path d="M2 6h3V5h1V4h1V3h2v10H7v-1H6v-1H5v-1H2z"/><path class="nyala" d="M11 6h1v4h-1zM13 4h1v8h-1z"/><path class="mati" fill="#a3301f" d="M10 6h1v1h1v1h1V7h1V6h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1V9h-1v1h-1v1h-1v-1h1V9h1V8h-1V7h-1z"/></svg></button>
@@ -345,6 +345,14 @@ const MUNCUL_LAGI = 60;          // detik sampai monster yang kabur kembali
 const PANJANG_HARI = 240;        // lama satu hari penuh di game, dalam detik (240 = 4 menit)
 const JAM_MULAI = 8;             // game dimulai jam 08:00
 const VOLUME = 0.8;              // keras suara: 0 (senyap) sampai 1 (paling keras)
+const VOLUME_HUJAN = 0.22;       // keras suara hujan (0 = tanpa suara)
+const CUACA = {cerah:[60,120], hujan:[25,45]};  // lamanya dalam detik, dipilih acak di antara dua angka
+const JUMLAH_KUPU = 6;           // kupu-kupu di desa
+// Ayam di desa: posisi awal dan warnanya ("coklat", "putih", atau "anak")
+const AYAM = [
+  {x:110, y:272, warna:"coklat"}, {x:136, y:262, warna:"putih"}, {x:124, y:284, warna:"anak"}, {x:140, y:288, warna:"anak"},
+  {x:318, y:164, warna:"coklat"}, {x:250, y:196, warna:"putih"}, {x:330, y:400, warna:"coklat"}
+];
 const VOLUME_MUSIK = 0.5;        // keras musik latar saja (0 = tanpa musik)
 // Semua barang yang bisa masuk tas. sembuh = HP yang dipulihkan, serangan/tahan = tambahan saat dipasang
 const BARANG = {
@@ -459,7 +467,6 @@ for(const [x,y] of [[140,110],[232,110],[90,118],[366,122],[92,358],[240,240],[1
 taruhPagar();
 taruh("papanKanan",662,179);                         // papan petunjuk di ujung jalan keluar
 for(const [x,y] of [[556,256],[628,272],[668,268],[560,314],[640,316],[672,312],[604,352],[636,364],[668,356],[568,400],[612,404],[650,402],[678,398]]) taruh("jati",x,y);
-taruh("ayam",104,262); taruh("ayam",128,246); taruh("ayam",286,128);
 for(const [x,y] of [[126,172],[228,172],[530,172],[626,172],[130,350],[359,216]]) taruh("lampu",x,y);   // lampu jalan, beri jarak minimal 90 supaya cahayanya tidak menumpuk
 DUNIA.desa={nama:"Desa Sukamaju",peta,benda};
 
@@ -766,7 +773,6 @@ const GAMBAR={
   jamurBesar:{padat:[6,15,8,6],cahaya:[[10,8,22]],img:buat(20,22,g=>{g("#f0e0c0",7,10,6,11);g("#d0b890",11,10,2,11);g("#8d4f9e",2,4,16,7);g("#8d4f9e",4,2,12,2);g("#b47cc4",4,3,8,2);for(const [x,y] of [[5,6],[10,4],[14,7]])g("#ffe9b0",x,y,2,2);g("#6a3a78",2,10,16,1)})},
   peti:{padat:[1,10,20,9],img:buat(22,20,g=>{g("#8f5a2f",1,6,20,13);g("#b57a42",1,5,20,6);g("#d08f52",2,5,18,1);g("#6b3f22",1,11,20,1);for(const x of [3,17]){g("#e0ae33",x,5,2,14)}g("#e0ae33",9,9,4,6);g(GARIS,10,11,2,2)})},
   petiBuka:{img:buat(22,20,g=>{g("#b57a42",1,1,20,6);g("#6b3f22",2,3,18,5);g("#2b1a17",2,8,18,4);g("#f7c52d",5,9,3,2);g("#f7c52d",12,9,4,2);g("#8f5a2f",1,11,20,8);g("#6b3f22",1,11,20,1);for(const x of [3,17]){g("#e0ae33",x,1,2,6);g("#e0ae33",x,12,2,7)}})},
-  ayam:{img:buat(12,12,g=>{g("#b8502c",2,5,7,4);g("#e08a3e",3,6,4,2);g("#2f5b53",1,2,2,5);g("#e08a3e",8,3,2,4);g("#d8402f",8,1,2,2);g("#f2c14e",10,4);g("#f2c14e",4,9,1,2);g("#f2c14e",6,9,1,2)})}
 };
 
 /* Tanah tiap map digambar sekali saja di awal supaya game ringan */
@@ -877,7 +883,7 @@ function menabrak(x,y){
 /* =====================================================================
    4b. SUARA  (dibuat langsung oleh browser lewat Web Audio API, tanpa mp3)
    ===================================================================== */
-let audio=null, utama=null, jalurMusik=null, desis=null, bisu=false;  // audio = mesin suara, utama = pengatur volume
+let audio=null, utama=null, jalurMusik=null, desis=null, suaraHujan=null, bisu=false;  // audio = mesin suara, utama = pengatur volume
 try{bisu=localStorage.getItem("desa-bisu")==="1"}catch{}
 // Browser baru mengizinkan suara setelah pemain menekan sesuatu, jadi dipanggil dari tombol Mulai
 function nyalakanSuara(){
@@ -888,6 +894,11 @@ function nyalakanSuara(){
   jalurMusik=audio.createGain(); jalurMusik.gain.value=VOLUME_MUSIK; jalurMusik.connect(utama);
   desis=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);        // 1 detik bunyi "ssss" untuk langkah kaki
   const d=desis.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  // Hujan: desis lembut yang terus berputar. Volumenya diatur di bagian 6d
+  const isi=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate), h=isi.getChannelData(0), s=audio.createBufferSource(), f=audio.createBiquadFilter();
+  for(let i=0;i<h.length;i++) h[i]=(Math.random()*2-1)*(.7+(Math.random()<.002?1:0));       // sesekali ada tetes yang lebih jelas
+  s.buffer=isi; s.loop=true; f.type="lowpass"; f.frequency.value=2600;
+  suaraHujan=audio.createGain(); suaraHujan.gain.value=0; s.connect(f); f.connect(suaraHujan); suaraHujan.connect(utama); s.start();
 }
 function siap(){
   if(!audio||bisu) return false;
@@ -932,6 +943,7 @@ const bunyi={
   pingsan(){if(!siap())return; [392,330,262,196].forEach((f,i)=>nada(f,i*.16,.3,"triangle",.25))},
   tombol(){if(!siap())return; nada(440,0,.06,"square",.16,560); nada(660,.05,.08,"square",.12)},   // "ti-tik"
   bicara(){if(!siap())return; nada(150+Math.random()*50,0,.06,"triangle",.28,130)},       // gumaman Pak Wira
+  ayam(){if(!siap())return; [0,.1,.24].forEach((m,i)=>nada(i===2?760:560,m,i===2?.16:.07,"triangle",.13,i===2?430:480))},   // "pe-tok!"
   langkah(){
     if(!siap())return;
     const u=ubin(pemain.x/K|0,(pemain.y-2)/K|0);
@@ -1851,7 +1863,7 @@ const lapisan=kanvas(1,1), lt=lapisan.getContext("2d");
 const lampuKini=()=>DUNIA[mapAktif].teduh?Math.max(.6,terangLampu(jam)):terangLampu(jam);   // di Hutan Dalam obor selalu menyala
 const TEDUH=[.68,.78,.8];                // Hutan Dalam lebih gelap dari luar: pengali merah, hijau, biru
 function gambarCahaya(kx,ky,t){
-  const teduh=DUNIA[mapAktif].teduh, [m,h,b]=warnaLangit(jam).map((w,i)=>teduh?Math.round(w*TEDUH[i]):w), lampu=lampuKini();
+  const teduh=DUNIA[mapAktif].teduh, [m,h,b]=warnaLangit(jam).map((w,i)=>Math.round(w*(teduh?TEDUH[i]:1)*(1-[.24,.17,.07][i]*cuaca.kuat))), lampu=lampuKini();   // hujan: langit sedikit mendung
   if(m+h+b===765&&!lampu) return;       // siang bolong: tidak perlu apa-apa
   if(lapisan.width!==layar.width||lapisan.height!==layar.height){lapisan.width=layar.width;lapisan.height=layar.height}
   lt.globalCompositeOperation="source-over"; lt.globalAlpha=1;
@@ -1869,6 +1881,104 @@ function gambarCahaya(kx,ky,t){
   c.globalCompositeOperation="multiply"; c.drawImage(lapisan,0,0);   // warnai seluruh layar
   if(lampu){c.globalCompositeOperation="source-over";sinar(c,.42)}   // pendar hangat di sekitar lampu
   c.globalCompositeOperation="source-over"; c.setTransform(1,0,0,1,-kx,-ky);
+}
+
+/* =====================================================================
+   6d. CUACA & HEWAN DESA  (hanya pemanis, tidak memengaruhi permainan)
+   ===================================================================== */
+const acakAntara=([a,b])=>a+Math.random()*(b-a);
+// kuat = seberapa deras hujan di layar (0 sampai 1), naik dan turun pelan-pelan
+const cuaca={hujan:false, sisa:acakAntara(CUACA.cerah)*.6, kuat:0};
+function majukanCuaca(dt){
+  if(bermain&&(cuaca.sisa-=dt)<=0){cuaca.hujan=!cuaca.hujan;cuaca.sisa=acakAntara(cuaca.hujan?CUACA.hujan:CUACA.cerah)}
+  cuaca.kuat=jepit(cuaca.kuat+(cuaca.hujan?dt:-dt)/3,0,1);
+  $("jam").classList.toggle("hujan",cuaca.kuat>.3);
+  aturSuaraHujan($("mulai").hidden?cuaca.kuat*VOLUME_HUJAN:0);
+}
+let hujanTerakhir=0;
+function aturSuaraHujan(v){if(suaraHujan&&Math.abs(v-hujanTerakhir)>.004||(suaraHujan&&!v&&hujanTerakhir)){hujanTerakhir=v;suaraHujan.gain.setTargetAtTime(v,audio.currentTime,.15)}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)aturSuaraHujan(0)});
+const sisaBagi=(a,b)=>((a%b)+b)%b, acakTetap=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+// Garis hujan yang jatuh miring di seluruh layar
+function gambarHujan(kx,ky,t){
+  if(!cuaca.kuat||diam.matches) return;
+  const w=layar.width, h=layar.height, n=w*h/750*cuaca.kuat;
+  for(let i=0;i<n;i++){
+    const laju=230+acakTetap(i)*90, x=Math.floor(kx+sisaBagi(acakTetap(i+.3)*w*3-t*laju*.22-kx,w)), y=Math.floor(ky+sisaBagi(acakTetap(i+.6)*h*3+t*laju-ky,h));
+    c.fillStyle=i%3?"#cfe6f566":"#e8f6ff99"; c.fillRect(x+1,y,1,3); c.fillRect(x,y+3,1,3);
+  }
+}
+// Rintik di tanah: cipratan kecil, atau lingkaran kalau jatuh di air
+function gambarRintik(kx,ky,t){
+  if(!cuaca.kuat||diam.matches) return;
+  const w=layar.width, h=layar.height, n=w*h/1100*cuaca.kuat;
+  for(let i=0;i<n;i++){
+    const waktu=t*2.2+acakTetap(i+.9), ke=Math.floor(waktu), umur=waktu-ke;
+    const x=Math.floor(kx+sisaBagi(acakTetap(i*3.1+ke*1.7)*w-kx,w)), y=Math.floor(ky+sisaBagi(acakTetap(i*5.3+ke*2.9)*h-ky,h));
+    if(ubin(x/K|0,y/K|0)===AIR){
+      const l=1+Math.floor(umur*4); c.fillStyle=umur<.6?"#d6f1fbcc":"#d6f1fb66"; c.fillRect(x-l,y,1,1); c.fillRect(x+l,y,1,1); c.fillRect(x-l+1,y-1,l*2-1,1); c.fillRect(x-l+1,y+1,l*2-1,1);
+    }else if(umur<.45){
+      const l=umur<.2?1:2; c.fillStyle="#e4f3fbb0"; c.fillRect(x-l,y-l,1,1); c.fillRect(x+l,y-l,1,1); if(umur<.2)c.fillRect(x,y,1,1);
+    }
+  }
+}
+// ---- Ayam & kupu-kupu ----
+const duaArah=a=>{const k=kanvas(a.width,a.height),t=k.getContext("2d");t.scale(-1,1);t.drawImage(a,-a.width,0);return {1:a,"-1":k}};
+// Tiga gambar tiap ayam: dua langkah dan satu mematuk
+const gbrAyam=Object.fromEntries(Object.entries({coklat:["#b8502c","#e08a3e","#2f5b53"],putih:["#e9e2d0","#fffaf0","#8d8f94"]}).map(([nama,[badan,terang,ekor]])=>[nama,[0,1,2].map(n=>duaArah(buat(14,14,g=>{
+  g(badan,3,6,7,4);g(terang,4,7,4,2);g(ekor,2,3,2,5);
+  if(n===2){g(terang,9,7,3,3);g("#d8402f",9,6,2,1);g("#f2c14e",11,10,1,2);g("#f2c14e",5,10,1,2);g("#f2c14e",8,10,1,2)}
+  else{g(terang,9,4,2,4);g("#d8402f",9,2,2,2);g("#f2c14e",11,5);g("#f2c14e",n?4:5,10,1,2);g("#f2c14e",n?9:7,10,1,2)}
+})))]));
+gbrAyam.anak=[0,1,2].map(n=>duaArah(buat(9,9,g=>{const y=n===2?1:0;g("#f7d257",2,4,4,3);g("#ffe98a",4,2+y,3,3);g("#e0862a",7,3+y);g("#e0862a",n===1?2:3,7);g("#e0862a",5,7)})));
+const gbrKupu=["#f08fb4","#ffd34d","#8fc7ff","#f6f1e0"].map(w=>[0,1].map(n=>{     // sayap terbuka dan tertutup, tanpa garis tebal
+  const k=kanvas(7,6), t=k.getContext("2d"), g=(a,x,y,l,h)=>{t.fillStyle=a;t.fillRect(x,y,l,h)};
+  if(n){g(w,2,0,1,5);g(w,4,0,1,5)}else{g(w,0,0,3,3);g(w,4,0,3,3);g(w,1,3,2,2);g(w,4,3,2,2);g("#2b1a1799",1,1,1,1);g("#2b1a1799",5,1,1,1)}
+  g(GARIS,3,1,1,4); return k;
+}));
+const ayam=AYAM.map(a=>({...a,rumah:[a.x,a.y],arah:1,tuju:null,tunggu:Math.random()*3,langkah:0,patuk:false,kaget:0}));
+const tempatBunga=DUNIA.desa.benda.filter(b=>b.jenis==="bunga").map(b=>[b.x+9,b.y+10]);
+const kupu=Array.from({length:JUMLAH_KUPU},(_,i)=>{const [x,y]=tempatBunga[i%tempatBunga.length];return{x,y,bunga:i%tempatBunga.length,tuju:[x,y],warna:i%gbrKupu.length,fase:i*1.7,tunggu:0}});
+function majukanHewan(dt){
+  if(mapAktif!=="desa"||diam.matches) return;
+  for(const a of ayam){
+    const dx=a.x-pemain.x, dy=a.y-pemain.y, j=Math.hypot(dx,dy)||1;
+    if(bermain&&!a.kaget&&j<20){                       // pemain terlalu dekat: lari menjauh
+      a.kaget=.9; a.patuk=false; a.tuju=[a.x+dx/j*50,a.y+dy/j*50]; if(a.warna!=="anak")bunyi.ayam(); debu(a.x,a.y,2);
+    }
+    a.kaget=Math.max(0,a.kaget-dt);
+    if(!a.tuju){
+      if((a.tunggu-=dt)>0) continue;
+      if(Math.random()<.45){a.patuk=!a.patuk;a.tunggu=.4+Math.random()*1.2;continue}
+      a.patuk=false; a.tuju=[a.rumah[0]+rentang(-42,42),a.rumah[1]+rentang(-26,26)];
+    }
+    const tx=a.tuju[0]-a.x, ty=a.tuju[1]-a.y, sisa=Math.hypot(tx,ty), v=(a.kaget?62:a.warna==="anak"?20:15)*dt;
+    const x=a.x+tx/(sisa||1)*v, y=a.y+ty/(sisa||1)*v;
+    if(sisa<2||menabrak(x,y)){a.tuju=null;a.tunggu=.5+Math.random()*2.5;continue}
+    a.x=x; a.y=y; a.langkah+=dt*(a.kaget?16:7); if(Math.abs(tx)>1)a.arah=tx<0?-1:1;
+  }
+  for(const k of kupu){                                 // terbang dari bunga ke bunga
+    k.fase+=dt;
+    const tx=k.tuju[0]-k.x, ty=k.tuju[1]-k.y, j=Math.hypot(tx,ty);
+    if(j<3){
+      if((k.tunggu-=dt)>0) continue;
+      if(Math.random()<.2) k.bunga=Math.random()*tempatBunga.length|0;
+      const [x,y]=tempatBunga[k.bunga]; k.tuju=[x+rentang(-30,30),y+rentang(-20,20)]; k.tunggu=Math.random()<.4?rentang(.5,2):0; continue;
+    }
+    const v=Math.min(24*dt,j); k.x+=tx/j*v+Math.sin(k.fase*5)*8*dt; k.y+=ty/j*v;
+  }
+}
+function urutkanHewan(urut){
+  if(mapAktif!=="desa") return;
+  for(const a of ayam) urut.push({y:a.y,f(){
+    const g=gbrAyam[a.warna][a.patuk?2:a.tuju?(a.langkah|0)%2:0][a.arah], x=Math.round(a.x-g.width/2);
+    c.fillStyle="#1d3b2a55"; c.fillRect(x+2,Math.round(a.y)-1,g.width-4,2); c.drawImage(g,x,Math.round(a.y)-g.height+1);
+  }});
+  const tampak=(1-cuaca.kuat)*(1-terangLampu(jam));     // kupu-kupu berteduh saat hujan dan malam
+  if(tampak>0) for(const k of kupu) urut.push({y:k.y+12,f(){
+    const g=gbrKupu[k.warna][(k.fase*9|0)%2], x=Math.round(k.x), y=Math.round(k.y-12+Math.sin(k.fase*3)*3);
+    c.globalAlpha=tampak; c.fillStyle="#1d3b2a44"; c.fillRect(x-2,Math.round(k.y),4,1); c.drawImage(g,x-3,y-3); c.globalAlpha=1;
+  }});
 }
 
 /* =====================================================================
@@ -1943,11 +2053,12 @@ function gambar(waktu){
     if(ubin(i,y/K|0)!==AIR)continue;
     c.fillStyle=a%2?"#8fd6e6":"#5fb0d6";c.fillRect(i*K+4+a%5,y,a%2?4:6,1);
   }
+  gambarRintik(kx,ky,t);
   gambarPartikel(true);                                 // debu ada di bawah kaki
   const urut=benda.map(b=>({y:b.dasar,f(){
     const {padat:pad,tanpaBayangan}=GAMBAR[b.jenis];
     if(pad&&!tanpaBayangan){c.fillStyle="#1d3b2a44";c.fillRect(b.x+pad[0],b.dasar-3,pad[2]+5,4)}
-    c.drawImage(b.img,b.x,b.y+(b.jenis==="ayam"&&(t+b.x)%3<.4?1:0));
+    c.drawImage(b.img,b.x,b.y);
     const kaca=GAMBAR[b.jenis].kaca, lampu=terangLampu(jam);
     if(kaca&&lampu){c.globalAlpha=lampu;c.fillStyle="#ffdf7e";for(const [x,y,w,h] of kaca)c.fillRect(b.x+x,b.y+y,w,h);c.globalAlpha=1}
   }}));
@@ -1969,6 +2080,7 @@ function gambar(waktu){
     const t=Math.min(1,(k.t||0)*2), lompat=Math.round(Math.sin(t*3.14)*22);          // melompat keluar lalu jatuh
     c.fillStyle="#1d3b2a55"; c.fillRect(k.x-4|0,(k.y|0)-1,8,2); c.drawImage(GAMBAR.koin.img,Math.round(k.x)-5,Math.round(k.y)-9-lompat);
   }});
+  urutkanHewan(urut);
   for(const m of adaMonster()) urut.push({y:m.y,f(){gambarMonster(m)}});
   urut.sort((a,b)=>a.y-b.y).forEach(o=>o.f());          // yang lebih bawah digambar di depan
   gambarCahaya(kx,ky,t);
@@ -1977,6 +2089,7 @@ function gambar(waktu){
     c.globalAlpha=lampuKini(); c.fillStyle=m.jenis==="penunggu"?"#b8ff6a":"#ffe066";
     for(const q of MATA[m.jenis]) c.fillRect(Math.round(m.x-a.width/2)+(m.arah>0?q[0]:a.width-q[0]-2),Math.round(m.y-a.height+1)-melayangSetinggi(m)+q[1],2,2); c.globalAlpha=1;
   }
+  gambarHujan(kx,ky,t);
   gambarPartikel(false); angkaTerbang.forEach(gambarAngka);    // setelah cahaya, jadi tetap jelas saat malam
   if(bermain&&!obrolan&&!tokoBuka&&!tasBuka&&!bukuBuka&&!bengkelBuka&&!mancing){                     // balon petunjuk
     const s=sasaran(), naik=Math.round(Math.sin(t*4));
@@ -2120,7 +2233,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)simpan()});
 let lalu=0;
 function putaran(ms){
   const dt=Math.min((ms-lalu)/1000,.05); lalu=ms;
-  mainkanMusik(); majukanWaktu(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
+  mainkanMusik(); majukanWaktu(dt); majukanCuaca(dt); majukanHewan(dt); gerak(dt); perbaruiMonster(dt); prosesPindah(dt); majukanMancing(dt); majukanPanen(dt); majukanEfek(dt); tulisDialog(dt); gambar(ms/1000); gambarMini();
   requestAnimationFrame(putaran);
 }
 requestAnimationFrame(putaran);
