@@ -461,6 +461,23 @@ const BARANG = {
   "Ikan Kakap":     {jenis:"ikan", jual:18, peluang:32, laut:true},
   "Gurita":         {jenis:"ikan", jual:40, peluang:10, laut:true}
 };
+// ---- Misi harian di Papan Pengumuman ----
+const JAM_MISI_BARU = 6;         // tiap jam 06:00 pagi, 3 misi diganti yang baru
+// {n} diganti angka acak dari jumlah. level = level minimal supaya misinya bisa muncul
+const MISI_HARIAN = [
+  {jenis:"monster",  teks:"Kalahkan {n} monster",          tempat:"Di luar desa",                    jumlah:[3,5], koin:50, xp:25},
+  {jenis:"ikan",     teks:"Pancing {n} ikan",              tempat:"Di tepi sungai, telaga, atau laut", jumlah:[2,4], koin:45, xp:20},
+  {jenis:"kayu",     teks:"Kumpulkan {n} kayu",            tempat:"Dari batang kayu di hutan",       jumlah:[4,6], koin:40, xp:20},
+  {jenis:"batu",     teks:"Kumpulkan {n} batu",            tempat:"Dari batu di Area Hutan & Sungai", jumlah:[4,8], koin:40, xp:20},
+  {jenis:"tanam",    teks:"Tanam {n} bibit",               tempat:"Di ladang timur desa",            jumlah:[3,6], koin:40, xp:15},
+  {jenis:"panen",    teks:"Petik {n} hasil panen",         tempat:"Di ladang timur desa",            jumlah:[3,6], koin:50, xp:20},
+  {jenis:"masak",    teks:"Minta Bu Sari memasak {n} makanan", tempat:"Di warung, tab Panen",        jumlah:[1,2], koin:60, xp:25},
+  {jenis:"belanja",  teks:"Beli {n} makanan",              tempat:"Di warung, tab Belanja",          jumlah:[2,3], koin:30, xp:10},
+  {jenis:"kristal",  teks:"Kumpulkan {n} Kristal Hutan",   tempat:"Di Hutan Dalam",                  jumlah:[2,3], koin:90, xp:40, level:5},
+  {jenis:"mutiara",  teks:"Kumpulkan {n} Mutiara Laut",    tempat:"Di Pesisir Karang",               jumlah:[2,3], koin:150, xp:70, level:9}
+];
+const HADIAH_LANGKA = ["Kristal Hutan","Karang Merah","Mutiara Laut","Cangkang Keras"];   // tiap misi memberi 1, dipilih acak
+
 // ---- Bertani ----
 const BIBIT = [                  // bibit di warung. hari = lama tumbuh (1 hari = PANJANG_HARI), jumlah = hasil sekali petik
   {nama:"Bibit Kangkung", harga:5,  hasil:"Kangkung", hari:0.5, jumlah:3},
@@ -555,6 +572,7 @@ for(const [x,y] of [[280,20],[444,20],[4,168],[28,176],[250,150],[76,236],[340,3
 for(const [x,y] of [[100,160],[272,160],[121,296],[326,236],[452,90],[280,410],[121,404]]) taruh("pisang",x,y);
 for(const [x,y] of [[140,110],[232,110],[90,118],[366,122],[92,358],[240,240],[190,240]]) taruh("bunga",x,y);
 taruhPagar();
+taruh("mading",264,236);                              // papan pengumuman di tepi lapangan
 taruh("papanTani",564,179); taruh("sawahan",621,112);   // papan dan orang-orangan sawah di ladang
 taruh("papanKanan",662,179);                         // papan petunjuk di ujung jalan keluar
 for(const [x,y] of [[556,256],[628,272],[668,268],[560,314],[640,316],[672,312],[604,352],[636,364],[668,356],[568,400],[612,404],[650,402],[678,398]]) taruh("jati",x,y);
@@ -871,6 +889,14 @@ const GAMBAR={
   })},
   papanKanan:{padat:[9,21,12,6],img:papanKayu("HUTAN",false)},
   papanRimba:{padat:[9,21,12,6],img:papanKayu("RIMBA",false)},
+  mading:{padat:[4,27,34,6],img:buat(42,35,g=>{         // papan pengumuman beratap
+    for(const x of [5,33]){g("#8f5a2f",x,10,4,24);g("#c98a45",x,10,1,24)}
+    g("#a8683a",3,9,36,18);g("#7a4826",3,25,36,2);g("#d8b070",5,11,32,13);
+    g("#fff6dc",7,12,8,10);g("#fffdf5",17,13,9,9);g("#fff6dc",28,12,7,10);
+    for(const [x,y,w] of [[8,15,6],[8,17,5],[8,19,6],[18,16,7],[18,18,5],[29,15,5],[29,17,4],[29,19,5]])g("#9a7a5a",x,y,w,1);
+    g("#d8402f",10,12,2,2);g("#3f7fc0",21,13,2,2);g("#4f9346",31,12,2,2);
+    atap(g,21,3,30,40,6,GENTENG);
+  })},
   papanTani:{padat:[9,21,12,6],img:papanKayu("TANI",false)},
   sawahan:{padat:[9,28,5,4],img:buat(23,33,g=>{         // orang-orangan sawah
     g("#8f5a2f",10,12,3,20);g("#a8683a",2,13,19,2);g("#d8402f",6,12,11,10);g("#a52a26",6,19,11,3);g("#f2c14e",8,15,2,2);g("#f2c14e",13,17,2,2);
@@ -1184,7 +1210,7 @@ addEventListener("keydown",e=>{
     else if(/^[1-9]$/.test(e.key)&&!e.repeat)$("isiBengkel").children[e.key-1]?.click();
     return;
   }
-  if(bukuBuka){if(e.code==="KeyQ"||e.code==="Escape"){e.preventDefault();if(!e.repeat)tutupBuku()}return}
+  if(bukuBuka){if(["KeyQ","KeyE","Escape"].includes(e.code)){e.preventDefault();if(!e.repeat)tutupBuku()}return}
   if(e.code==="KeyI"){if(!e.repeat)bukaTas();return}
   if(e.code==="KeyQ"){if(!e.repeat)bukaBuku();return}
   if(TOMBOL[e.code]){ditekan.add(e.code);e.preventDefault()}
@@ -1354,7 +1380,7 @@ function serang(){
       if(m.bos){if(m===raja)bosKalah=true;else if(m===buto)butoKalah=true;else yuyuKalah=true;gelembung=[];jatuhkanKoin(m)}
       else{koin+=m.bonus;bunyi.koin();melayang={img:GAMBAR.koin.img,t:0}}
       jatuhkanBarang(m);
-      tambahXp(m.xp); tampilStatus();
+      tambahXp(m.xp); catatHarian("monster"); tampilStatus();
     }
   }
 }
@@ -1707,6 +1733,7 @@ function sasaran(){
   for(const b of benda)if(b.bahan)daftar.push({jenis:"bahan",x:b.x+9,y:b.y+14,atas:b.y-16,benda:b});
   for(const b of benda)if(PANEN[b.jenis]&&!b.sisa)daftar.push({jenis:"panen",x:b.x+b.img.width/2,y:b.y+b.img.height-2,atas:b.y-16,benda:b});
   if(mapAktif==="desa"&&proyekJadi())daftar.push({jenis:"pos",x:396,y:320,atas:244});
+  for(const b of benda)if(b.jenis==="mading")daftar.push({jenis:"mading",x:b.x+21,y:b.y+38,atas:b.y-16});
   if(mapAktif==="desa")PETAK.forEach(([kx,ky],i)=>{const x=kx*K+8,y=ky*K+10;if(Math.hypot(pemain.x-x,pemain.y-y)<17)daftar.push({jenis:"petak",x,y,atas:y-34,nomor:i})});
   let pilih=null,dekat=JARAK_NGOBROL;
   for(const d of daftar){const j=Math.hypot(pemain.x-d.x,pemain.y-d.y);if(j<dekat){dekat=j;pilih=d}}
@@ -1719,6 +1746,7 @@ function aksi(){
     const s=sasaran();
     if(s?.warga) s.warga.bicara();
     else if(s?.jenis==="panen") panen(s.benda);
+    else if(s?.jenis==="mading") bukaBuku(true);
     else if(s?.jenis==="petak") garapPetak(s.nomor);
     else if(s?.jenis==="papanTani") ngobrol("Ladang desa",["Tanah ini boleh kamu garap. Beli bibit di warung Bu Sari, lalu tekan E di petak tanah.","Tanaman tumbuh seiring siang dan malam, dan lebih cepat saat hujan. Kalau sudah berkilau, tekan E untuk memetik."]);
     else if(s?.jenis==="pos") istirahat();
@@ -1794,7 +1822,7 @@ function tarikKail(){
   let undi=Math.random()*ikan.reduce((a,n)=>a+BARANG[n].peluang,0);
   const dapat=ikan.find(n=>(undi-=BARANG[n].peluang)<0)||ikan[0];
   cipratan(); mancing=null; masukTas(dapat); bunyi.ambil();
-  melayang={img:IKON[dapat],t:0}; pengumuman(`Dapat ${dapat}!`); tampilStatus();
+  melayang={img:IKON[dapat],t:0}; pengumuman(`Dapat ${dapat}!`); if(dapat!=="Sandal Jepit")catatHarian("ikan"); tampilStatus();
 }
 const isiIkan=()=>Object.keys(tas).filter(n=>BARANG[n].jenis==="ikan");
 function jualIkan(){
@@ -1836,12 +1864,12 @@ function garapPetak(i){
     const {hasil,jumlah}=dataBibit(p.bibit); ladang[i]=null;
     for(let n=0;n<jumlah;n++) masukTas(hasil);
     for(const arah of [-1,1]) percikan(x,y-6,arah,["#9bdc62","#4cae4a","#fff3b0"]);
-    bunyi.ambil(); melayang={img:IKON[hasil],t:0}; pengumuman(`Panen ${hasil} +${jumlah}`); return tampilStatus();
+    bunyi.ambil(); melayang={img:IKON[hasil],t:0}; pengumuman(`Panen ${hasil} +${jumlah}`); catatHarian("panen",jumlah); return tampilStatus();
   }
   const bibit=bibitDipakai();
   if(!bibit) return ngobrol("Petak tanah",["Tanahnya gembur dan siap ditanami, tapi kamu belum punya bibit.","Beli bibit di warung Bu Sari, lalu kembali ke sini dan tekan E."]);
   kurangi(bibit,1); ladang[i]={bibit,t:0}; gesekTanah(); debu(x,y,5);
-  pengumuman(`${dataBibit(bibit).hasil} ditanam. Sisa bibit: ${tas[bibit]||0}`); tampilStatus();
+  pengumuman(`${dataBibit(bibit).hasil} ditanam. Sisa bibit: ${tas[bibit]||0}`); catatHarian("tanam"); tampilStatus();
 }
 const gesekTanah=()=>{if(siap())gesek(450,.16,.35)};
 // Tanaman tumbuh mengikuti jam di game, di map mana pun pemain berada, dan lebih cepat saat hujan
@@ -1903,7 +1931,8 @@ function panen(b){
   b.sisa=TUMBUH_LAGI; gambarKristal(b); bunyi.kena(); bunyi.ambil();
   const warna=b.jenis==="karang"?["#ffb3bd","#f0627a","#c8354a"]:b.jenis==="kerang"?["#fffdf5","#f7c9d4","#a68cc4"]:b.jenis==="kristal"?["#dfe6ff","#8fa6ff","#5b6fd8"]:b.jenis==="batu"?["#b9bcbc","#8d8f94","#676a73"]:["#f0cf94","#b57a42","#8f5a2f"];
   for(const arah of [-1,1]) percikan(b.x+b.img.width/2,b.y+6,arah,warna);
-  melayang={img:IKON[bahan],t:0}; pengumuman(`${bahan} +${jumlah}`); tampilStatus();
+  melayang={img:IKON[bahan],t:0}; pengumuman(`${bahan} +${jumlah}`);
+  catatHarian({"Kayu Keras":"kayu","Batu Kali":"batu","Kristal Hutan":"kristal","Mutiara Laut":"mutiara"}[bahan],jumlah); tampilStatus();
 }
 function majukanPanen(dt){if(bermain)for(const b of tempatPanen)if(b.sisa&&(b.sisa=Math.max(0,b.sisa-dt))===0)gambarKristal(b)}
 const jumlahPunya=n=>n==="Koin"?koin:tas[n]||0;
@@ -1978,6 +2007,31 @@ $("tabProyek").onclick=()=>{tabBengkel="proyek";bunyi.tombol();gambarBengkel();$
 $("tutupBengkel").onclick=tutupBengkel;
 $("bengkel").onclick=e=>{if(e.target===$("bengkel"))tutupBengkel()};
 
+// ---- Misi harian ----
+let harian=[], harianDilihat=false;     // harian = 3 misi hari ini: {jenis, n, punya, beres, bahan}
+const dataHarian=jenis=>MISI_HARIAN.find(m=>m.jenis===jenis);
+const teksHarian=h=>dataHarian(h.jenis).teks.replace("{n}",h.n);
+const hadiahHarian=h=>`${dataHarian(h.jenis).koin} koin, ${dataHarian(h.jenis).xp} XP, 1 ${h.bahan}`;
+function acakHarian(){
+  const sisa=MISI_HARIAN.filter(m=>level>=(m.level||1)); harian=[]; harianDilihat=false;
+  while(harian.length<3&&sisa.length){
+    const m=sisa.splice(Math.random()*sisa.length|0,1)[0], [a,b]=m.jumlah;
+    harian.push({jenis:m.jenis,n:a+(Math.random()*(b-a+1)|0),punya:0,beres:false,bahan:pilih(HADIAH_LANGKA)});
+  }
+}
+function hariBaru(){
+  acakHarian(); if(bukuBuka) gambarBuku();
+  const pesan="Pagi! Ada misi harian baru di papan desa"; if(lamaNama>0) antrePesan.push(pesan); else pengumuman(pesan);
+  simpan();
+}
+// Dipanggil setiap pemain melakukan sesuatu yang bisa dihitung, misalnya catatHarian("ikan")
+function catatHarian(jenis,jumlah=1){
+  for(const h of harian) if(h.jenis===jenis&&!h.beres&&(h.punya=Math.min(h.n,h.punya+jumlah))>=h.n){
+    const d=dataHarian(jenis); h.beres=true; koin+=d.koin; masukTas(h.bahan); bunyi.peti(); melayang={img:IKON[h.bahan],t:0};
+    pengumuman(`Misi harian selesai! +${d.koin} koin & ${h.bahan}`); tambahXp(d.xp);
+  }
+}
+
 // ---- Buku misi ----
 const daftarMisi=()=>[
   {judul:"Kayu untuk Pos Ronda", dari:PAK_WIRA.nama, tahap:misi.tahap, siap:misi.kayu>=JUMLAH_KAYU, hadiah:`${UPAH_KOIN} koin`,
@@ -1989,7 +2043,19 @@ const daftarMisi=()=>[
   ...(misi.tahap==="selesai"?[{judul:"Membangun Pos Ronda", dari:PAK_WIRA.nama, tahap:proyekJadi()?"selesai":"cari", label:"Proyek desa", hadiah:"Tempat istirahat gratis",
     isi:"Sumbangkan di bengkel: "+Object.keys(PROYEK.butuh).map(n=>`${n} ${sumbangan[n]||0}/${PROYEK.butuh[n]}`).join(", ")}]:[])
 ];
+let bukaPapan=false;                     // panel yang sama dipakai untuk buku misi dan papan pengumuman
+function kartuHarian(h){
+  const el=(jenis,teks,kelas)=>{const e=document.createElement(jenis);e.textContent=teks;if(kelas)e.className=kelas;return e};
+  const k=el("div","","misi"+(h.beres?" beres":"")), b=el("b",teksHarian(h)), d=dataHarian(h.jenis);
+  b.append(el("span",h.beres?"Selesai":`${h.punya}/${h.n}`));
+  k.append(b,el("small",h.beres?`Hadiah diterima: ${hadiahHarian(h)}`:`${d.tempat}. Hadiah: ${hadiahHarian(h)}`)); return k;
+}
 function gambarBuku(){
+  $("judulBuku").textContent=bukaPapan?"Papan pengumuman":"Buku misi"; $("tutupBuku").textContent=bukaPapan?"Tutup (E)":"Tutup buku";
+  if(bukaPapan){
+    const p=document.createElement("p"); p.textContent=harian.every(h=>h.beres)?"Semua beres, hebat! Misi baru datang besok pagi.":`Hadiah langsung diterima begitu misi selesai. Misi berganti tiap jam ${String(JAM_MISI_BARU).padStart(2,"0")}:00 pagi.`;
+    return $("isiBuku").replaceChildren(p,...harian.map(kartuHarian));
+  }
   const el=(jenis,teks,kelas)=>{const e=document.createElement(jenis);e.textContent=teks;if(kelas)e.className=kelas;return e};
   const semua=daftarMisi(), isi=[];
   const kartu=m=>{
@@ -2002,14 +2068,15 @@ function gambarBuku(){
   const aktif=semua.filter(m=>m.tahap==="cari"), beres=semua.filter(m=>m.tahap==="selesai"), baru=semua.filter(m=>m.tahap==="belum");
   isi.push(el("h3",`Sedang aktif (${aktif.length})`),...(aktif.length?aktif.map(kartu):[el("p","Belum ada misi yang aktif.")]));
   if(baru.length) isi.push(el("p",`Ada misi baru dari ${baru.map(m=>m.dari.split(",")[0]).join(", ").replace(/, ([^,]*)$/," dan $1")} di desa. Cari tanda !`));
+  isi.push(el("h3",`Misi harian (${harian.filter(h=>h.beres).length}/${harian.length})`),...harian.map(kartuHarian));
   isi.push(el("h3",`Sudah selesai (${beres.length})`),...(beres.length?beres.map(kartu):[el("p","Belum ada.")]));
   $("isiBuku").replaceChildren(...isi);
 }
-function bukaBuku(){
+function bukaBuku(papan){
   if(!bermain||obrolan||tokoBuka||tasBuka||bukuBuka||bengkelBuka||pindah) return;
-  mancing=null; bunyi.tombol(); bukuBuka=true; ditekan.clear(); lepasPad(); gambarBuku(); $("buku").hidden=false; $("isiBuku").scrollTop=0; $("tutupBuku").focus();
+  mancing=null; bunyi.tombol(); bukuBuka=true; bukaPapan=papan===true; if(bukaPapan)harianDilihat=true; ditekan.clear(); lepasPad(); gambarBuku(); $("buku").hidden=false; $("isiBuku").scrollTop=0; $("tutupBuku").focus();
 }
-function tutupBuku(){bunyi.tombol();bukuBuka=false;$("buku").hidden=true;document.activeElement?.blur()}
+function tutupBuku(){bunyi.tombol();bukuBuka=false;$("buku").hidden=true;document.activeElement?.blur();simpan()}
 $("tombolBuku").onclick=()=>{$("tombolBuku").blur();bukaBuku()};
 $("tutupBuku").onclick=tutupBuku;
 $("buku").onclick=e=>{if(e.target===$("buku"))tutupBuku()};
@@ -2030,7 +2097,7 @@ function bukaPeti(b){
 function ambilKayu(b){
   if(misi.tahap==="belum") return ngobrol("Seikat kayu",["Kayunya bagus dan kering. Mungkin ada warga yang membutuhkannya."]);
   benda.splice(benda.indexOf(b),1); misi.kayu++; kayuDiambil.push(b.nomor); bunyi.ambil();   // kayu hilang dari peta
-  melayang={img:b.img,t:0}; tampilStatus();
+  melayang={img:b.img,t:0}; catatHarian("kayu"); tampilStatus();
 }
 // Satu petunjuk langkah berikutnya, yang paling penting dulu
 function tujuan(){
@@ -2102,7 +2169,7 @@ function masak(m){
   const kurang=Object.entries(m.butuh).filter(([n,j])=>jumlahPunya(n)<j).map(([n,j])=>`${n} ${j-jumlahPunya(n)}`);
   if(kurang.length) return gambarToko(`Bahannya masih kurang: ${kurang.join(", ")}.`);
   for(const [n,j] of Object.entries(m.butuh)) kurangi(n,j);
-  masukTas(m.nama); bunyi.minum(); gambarToko(`${m.nama} matang! Sudah masuk tasmu.`); tampilStatus();
+  masukTas(m.nama); bunyi.minum(); catatHarian("masak"); gambarToko(`${m.nama} matang! Sudah masuk tasmu.`); tampilStatus();
 }
 let tabToko="Belanja";
 function pilihTabToko(t){
@@ -2114,6 +2181,7 @@ function beli(n){
   if(sudahPunya(b)) return gambarToko(`Kamu sudah punya ${b.nama}.`);
   if(koin<b.harga) return gambarToko(misi.tahap==="selesai"?`Koinmu kurang untuk ${b.nama}.`:"Koinmu belum cukup. Coba bantu Pak Wira dulu, dia lagi cari kayu.");
   bunyi.ambil(); koin-=b.harga; masukTas(b.nama); sudahBelanja=true; if(dataBibit(b.nama)) bibitPilihan=b.nama;
+  if(BARANG[b.nama].jenis==="makanan") catatHarian("belanja");
   gambarToko(`${b.nama} masuk ke tasmu. ${BARANG[b.nama].jenis==="makanan"?"Terima kasih!":dataBibit(b.nama)?"Tekan E di petak ladang untuk menanam.":"Buka tas untuk memasangnya."}`); simpan();
 }
 
@@ -2191,7 +2259,8 @@ function warnaLangit(j){
 const terangLampu=j=>j>12?jepit(j-17.5,0,1):jepit(6-j,0,1);
 const namaWaktu=j=>j<5?"Malam":j<11?"Pagi":j<15?"Siang":j<18?"Sore":"Malam";
 function majukanWaktu(dt){
-  if(bermain) jam=(jam+dt*24/PANJANG_HARI)%24;
+  const tadi=jam; if(bermain) jam=(jam+dt*24/PANJANG_HARI)%24;
+  if(bermain&&tadi<JAM_MISI_BARU&&jam>=JAM_MISI_BARU) hariBaru();
   const m=Math.floor(jam*6+1e-6)*10, teks=`${String(m/60|0).padStart(2,"0")}:${String(m%60).padStart(2,"0")} - ${namaWaktu(jam)}`;   // per 10 menit
   if($("teksJam").textContent!==teks){$("teksJam").textContent=teks;$("jam").classList.toggle("malam",namaWaktu(jam)==="Malam")}
 }
@@ -2446,6 +2515,7 @@ function gambar(waktu){
   gambarPartikel(false); angkaTerbang.forEach(gambarAngka);    // setelah cahaya, jadi tetap jelas saat malam
   if(bermain&&!obrolan&&!tokoBuka&&!tasBuka&&!bukuBuka&&!bengkelBuka&&!mancing){                     // balon petunjuk
     const s=sasaran(), naik=Math.round(Math.sin(t*4));
+    if(mapAktif==="desa"&&!harianDilihat&&s?.jenis!=="mading") balon(285,220+naik,"!");   // misi harian baru belum dibaca
     if(mapAktif==="desa") for(const w of WARGA) if(s?.warga!==w) balon(w.npc.x,w.npc.y-40+naik,w.ada()?"!":".");
     for(const b of benda) if(PANEN[b.jenis]&&!b.sisa&&b!==s?.benda){               // kilat singkat = bahannya bisa diambil
       const k=(t*.6+b.x*.013+b.y*.007)%1; if(k<.22){const u=k<.07||k>.15?0:1, x=b.x+(b.img.width>>1)+2, y=b.y+4; c.fillStyle="#fffbe0"; c.fillRect(x-u,y,1+u*2,1); c.fillRect(x,y-u,1,1+u*2)}
@@ -2479,7 +2549,7 @@ const mini=$("minimap").getContext("2d"), dasarMini={};
 function gambarDasarMini(id){
   const k=kanvas(176,112), t=k.getContext("2d");
   DUNIA[id].peta.forEach((baris,y)=>baris.forEach((u,x)=>{t.fillStyle=WARNA_MINI[u];t.fillRect(x*4,y*4,4,4)}));
-  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahA","rumahB","warung","posRonda","gubuk","perahu"].includes(b.jenis)){
+  for(const b of DUNIA[id].benda) if(["balai","langgar","rumahA","rumahB","warung","posRonda","gubuk","perahu","mading"].includes(b.jenis)){
     t.fillStyle="#7a3b26"; t.fillRect(Math.round(b.x/4)+1,Math.round(b.y/4)+2,Math.round(b.img.width/4)-2,Math.round(b.img.height/4)-2);
   }
   return k;
@@ -2516,7 +2586,7 @@ const semuaKayu=DUNIA.hutan.benda.filter(b=>b.jenis==="kayu");
 const ambilData=()=>({
   map:mapAktif, x:pemain.x, y:pemain.y, arah:pemain.arah, jam, nyawa, koin,
   level, xp, bosKalah, butoKalah, yuyuKalah, misiSari, misiKades, sumbangan:{...sumbangan}, panen:tempatPanen.map(b=>Math.ceil(b.sisa||0)), bahanDiambil:[...bahanDiambil], koinJatuh:koinJatuh.map(({x,y,n,map})=>({x,y,n,map})),
-  ladang:ladang.map(p=>p&&{bibit:p.bibit,t:+p.t.toFixed(4)}), bibitPilihan,
+  ladang:ladang.map(p=>p&&{bibit:p.bibit,t:+p.t.toFixed(4)}), bibitPilihan, harian:harian.map(h=>({...h})), harianDilihat,
   tas:{...tas}, pakai:{...pakai}, sudahBelanja, tahap:misi.tahap, kayuDiambil:[...kayuDiambil], petiDibuka:[...petiDibuka]
 });
 const DATA_AWAL=ambilData();            // keadaan saat game baru, dipakai untuk reset
@@ -2538,6 +2608,9 @@ function pasangData(d){
   nyawa=Math.floor(angka(d.nyawa,0,nyawaMaks(),nyawaMaks()));
   PETAK.forEach((_,i)=>{const p=d.ladang?.[i]; ladang[i]=p&&dataBibit(p.bibit)&&Number.isFinite(p.t)?{bibit:p.bibit,t:jepit(p.t,0,1)}:null});
   bibitPilihan=dataBibit(d.bibitPilihan)?d.bibitPilihan:null; jedaKabar=0;
+  harian=(Array.isArray(d.harian)?d.harian:[]).filter(h=>h&&dataHarian(h.jenis)&&Number.isInteger(h.n)&&h.n>0&&h.n<100&&HADIAH_LANGKA.includes(h.bahan))
+    .slice(0,3).map(h=>({jenis:h.jenis,n:h.n,punya:Math.floor(angka(h.punya,0,h.n,0)),beres:h.beres===true,bahan:h.bahan}));
+  harianDilihat=d.harianDilihat===true; if(harian.length<3) acakHarian();          // game baru atau simpanan lama
   for(const n in tas) delete tas[n];
   for(const [n,j] of Object.entries(d.tas||{})) if(Object.hasOwn(BARANG,n)&&Number.isInteger(j)&&j>0) tas[n]=Math.min(j,999);
   if(bosKalah&&!d.pakai) tas["Jubah Raja"]=1;                                      // simpanan lama yang sudah mengalahkan boss
